@@ -60,6 +60,16 @@
   color: #646970;
   font-size: 12px
 }
+.wpbc_settings_message_duration_control {
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 8px
+}
+.wpbc_settings_message_duration_control input[type=number] {
+  width: 90px
+}
 .wpbc_messages_sidebar_body {
   padding: 16px
 }

@@ -209,6 +209,57 @@ function wpbc_frontend_messages__get_registry() {
 }
 
 /**
+ * Get the supported booking-form error-message duration limits.
+ *
+ * The default preserves the historical ten-second transient-message behavior.
+ * Zero is intentionally supported so administrators can keep validation
+ * messages visible without automatic dismissal.
+ *
+ * @return array{minimum:int,maximum:int,default:int} Duration limits in seconds.
+ */
+function wpbc_frontend_messages__get_error_duration_limits() {
+	return array(
+		'minimum' => 0,
+		'maximum' => 3600,
+		'default' => 10,
+	);
+}
+
+/**
+ * Validate a booking-form error-message duration.
+ *
+ * @param mixed $raw_duration Raw duration value in seconds.
+ * @return int|WP_Error Validated duration in seconds, or an error for malformed or out-of-range input.
+ */
+function wpbc_frontend_messages__validate_error_duration( $raw_duration ) {
+	$limits = wpbc_frontend_messages__get_error_duration_limits();
+
+	if ( ! is_int( $raw_duration ) && ! is_string( $raw_duration ) ) {
+		return new WP_Error( 'invalid_error_message_duration', __( 'Error message duration must be a whole number of seconds.', 'booking' ) );
+	}
+
+	$duration_string = trim( wp_unslash( (string) $raw_duration ) );
+	if ( '' === $duration_string || ! preg_match( '/^\d+$/', $duration_string ) ) {
+		return new WP_Error( 'invalid_error_message_duration', __( 'Error message duration must be a whole number of seconds.', 'booking' ) );
+	}
+
+	$duration = (int) $duration_string;
+	if ( $duration < $limits['minimum'] || $duration > $limits['maximum'] ) {
+		return new WP_Error(
+			'error_message_duration_out_of_range',
+			sprintf(
+				/* translators: 1: Minimum number of seconds. 2: Maximum number of seconds. */
+				__( 'Error message duration must be between %1$d and %2$d seconds.', 'booking' ),
+				$limits['minimum'],
+				$limits['maximum']
+			)
+		);
+	}
+
+	return $duration;
+}
+
+/**
  * Get normalized saved message settings.
  *
  * @return array
@@ -226,11 +277,32 @@ function wpbc_frontend_messages__get_settings() {
 		$settings = array( 'version' => 1, 'messages' => $flat, 'enabled' => array() );
 	}
 
+	$duration_limits = wpbc_frontend_messages__get_error_duration_limits();
+	$error_duration  = isset( $settings['error_message_duration'] )
+		? wpbc_frontend_messages__validate_error_duration( $settings['error_message_duration'] )
+		: $duration_limits['default'];
+
+	if ( is_wp_error( $error_duration ) ) {
+		$error_duration = $duration_limits['default'];
+	}
+
 	return array(
-		'version'  => 1,
-		'messages' => ( isset( $settings['messages'] ) && is_array( $settings['messages'] ) ) ? $settings['messages'] : array(),
-		'enabled'  => ( isset( $settings['enabled'] ) && is_array( $settings['enabled'] ) ) ? $settings['enabled'] : array(),
+		'version'                => 1,
+		'messages'               => ( isset( $settings['messages'] ) && is_array( $settings['messages'] ) ) ? $settings['messages'] : array(),
+		'enabled'                => ( isset( $settings['enabled'] ) && is_array( $settings['enabled'] ) ) ? $settings['enabled'] : array(),
+		'error_message_duration' => $error_duration,
 	);
+}
+
+/**
+ * Get the configured transient booking-form error-message duration.
+ *
+ * @return int Duration in seconds. Zero disables automatic dismissal.
+ */
+function wpbc_frontend_messages__get_error_duration() {
+	$settings = wpbc_frontend_messages__get_settings();
+
+	return $settings['error_message_duration'];
 }
 
 /**

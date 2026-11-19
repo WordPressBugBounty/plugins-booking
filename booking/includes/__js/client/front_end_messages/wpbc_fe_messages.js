@@ -144,6 +144,53 @@ function wpbc_front_end__log_unexpected_ajax_response( ajax_action, response_dat
 }
 
 /**
+ * Get the configured duration for transient booking-form error messages.
+ *
+ * The server provides a validated number of seconds. The defensive browser
+ * checks preserve the historical ten-second default if cached markup or a
+ * third-party script supplies a missing or malformed value.
+ *
+ * @param {HTMLElement|jQuery|string} [jq_node] Optional message target used to preserve timing outside booking forms.
+ * @return {number} Duration in milliseconds. Zero disables automatic dismissal.
+ */
+function wpbc_front_end__get_error_message_duration_ms( jq_node ) {
+	var default_duration_seconds = 10;
+	var maximum_duration_seconds = 3600;
+	var duration_seconds         = default_duration_seconds;
+	var booking_form_selector    = '.booking_form, .booking_form_div, [id^="booking_form"], [id^="booking_form_div"]';
+	var jq_target;
+
+	if ( 'undefined' !== typeof jq_node ) {
+		try {
+			jq_target = jQuery( jq_node );
+			if (
+				! jq_target.length ||
+				( ! jq_target.is( booking_form_selector ) && ! jq_target.closest( booking_form_selector ).length )
+			) {
+				return default_duration_seconds * 1000;
+			}
+		} catch ( target_error ) {
+			return default_duration_seconds * 1000;
+		}
+	}
+
+	if ( 'undefined' !== typeof _wpbc && 'function' === typeof _wpbc.get_other_param ) {
+		duration_seconds = _wpbc.get_other_param( 'booking_form_error_message_duration' );
+	}
+
+	if ( ! /^\d+$/.test( String( duration_seconds ) ) ) {
+		duration_seconds = default_duration_seconds;
+	}
+
+	duration_seconds = parseInt( duration_seconds, 10 );
+	if ( isNaN( duration_seconds ) || 0 > duration_seconds || maximum_duration_seconds < duration_seconds ) {
+		duration_seconds = default_duration_seconds;
+	}
+
+	return duration_seconds * 1000;
+}
+
+/**
  * Show message in content
  *
  * @param message				Message HTML
@@ -156,7 +203,7 @@ function wpbc_front_end__log_unexpected_ajax_response( ajax_action, response_dat
  *								'is_append': true,								// Apply  only if 	'where'   : 'inside'
  *								'style'    : 'text-align:left;',				// styles, if needed
  *							    'css_class': '',								// For example can  be: 'wpbc_fe_message_alt'
- *								'delay'    : 0,									// how many microsecond to  show,  if 0  then  show forever
+ *								'delay'    : 0,									// how many milliseconds to show; 0 means show indefinitely
  *								'if_visible_not_show': false					// if true,  then do not show message,  if previos message was not hided (not apply if 'where'   : 'inside' )
  *				};
  * Examples:
@@ -187,7 +234,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 								'is_append': true,								// Apply  only if 	'where'   : 'inside'
 								'style'    : 'text-align:left;',				// styles, if needed
 							    'css_class': '',								// For example can  be: 'wpbc_fe_message_alt'
-								'delay'    : 0,									// how many microsecond to  show,  if 0  then  show forever
+								'delay'    : 0,									// how many milliseconds to show; 0 means show indefinitely
 								'if_visible_not_show': false,					// if true,  then do not show message,  if previos message was not hided (not apply if 'where'   : 'inside' )
 								'is_scroll': true,								// is scroll  to  this element
 								'content_mode': 'html'							// 'html' for trusted legacy content | 'text' for editable/user content
@@ -325,7 +372,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 																message,
 																{
 																	'type'               : 'error',
-																	'delay'              : 10000,
+																	'delay'              : wpbc_front_end__get_error_message_duration_ms( jq_node ),
 																			'if_visible_not_show': true,
 																			'content_mode'       : content_mode,
 																	'show_here'          : {
@@ -379,7 +426,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 	function wpbc_front_end__show_message__error_above_element( jq_node, message, message_delay, content_mode ){
 
 		if ( 'undefined' === typeof (message_delay) ){
-			message_delay = 10000
+			message_delay = wpbc_front_end__get_error_message_duration_ms( jq_node );
 		}
 		content_mode = ( 'undefined' === typeof content_mode ) ? 'html' : content_mode;
 
@@ -415,7 +462,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 																message,
 																{
 																	'type'               : 'warning',
-																	'delay'              : 10000,
+																	'delay'              : wpbc_front_end__get_error_message_duration_ms( jq_node ),
 																			'if_visible_not_show': true,
 																			'content_mode'       : content_mode,
 																	'show_here'          : {
@@ -444,7 +491,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 																message,
 																{
 																	'type'               : 'warning',
-																	'delay'              : 10000,
+																	'delay'              : wpbc_front_end__get_error_message_duration_ms( jq_node ),
 																			'if_visible_not_show': true,
 																			'content_mode'       : content_mode,
 																	'show_here'          : {
@@ -472,7 +519,7 @@ function wpbc_front_end__show_message( message, params = {} ){
 																message,
 																{
 																	'type'               : 'warning',
-																	'delay'              : 10000,
+																	'delay'              : wpbc_front_end__get_error_message_duration_ms( jq_node ),
 																			'if_visible_not_show': true,
 																			'content_mode'       : content_mode,
 																	'show_here'          : {
@@ -502,18 +549,17 @@ function wpbc_front_end__show_message( message, params = {} ){
 			}
 			jq_node = jq_node_arr.get( 0 );
 		}
-		var params = {};
-		params[ 'delay' ] = 10000;
+		var error_message_duration_ms = wpbc_front_end__get_error_message_duration_ms( jq_node );
 
 		if ( !jQuery( jq_node ).hasClass( 'wpbc_form_field_error' ) ){
 
 			jQuery( jq_node ).addClass( 'wpbc_form_field_error' )
 
-			if ( parseInt( params[ 'delay' ] ) > 0 ){
+			if ( error_message_duration_ms > 0 ){
 				var closed_timer = setTimeout( function (){
 															 jQuery( jq_node ).removeClass( 'wpbc_form_field_error' );
 														  }
-											   , parseInt( params[ 'delay' ] )
+											   , error_message_duration_ms
 									);
 
 			}

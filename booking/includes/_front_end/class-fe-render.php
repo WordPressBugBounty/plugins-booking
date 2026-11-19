@@ -122,6 +122,28 @@ class WPBC_FE_Render {
 			return self::echo_or_return( $my_result, $is_echo );
 		}
 
+		// Resolve visitor-edit Booking Form identity before signing the calendar
+		// context. The form body must not be the first layer to discover the form
+		// saved with the authorized booking, because calendar and submission AJAX
+		// requests use this signed value before the body is rendered.
+		$edit_form_identity = array();
+		if ( '' !== (string) $params_arr['booking_hash'] && method_exists( 'WPBC_FE_Form_Source', 'resolve_booking_form_identity' ) ) {
+			$custom_params        = WPBC_FE_Options_Parser::parse_for_parameter__in_shortcode_options( $params_arr['shortcode_param__options'] );
+			$edit_legacy_instance = wpbc_get_legacy_booking_instance();
+			$edit_form_identity   = WPBC_FE_Form_Source::resolve_booking_form_identity(
+				$params_arr['resource_id'],
+				$params_arr['custom_booking_form'],
+				$params_arr['form_status'],
+				$custom_params,
+				$params_arr['booking_hash'],
+				$edit_legacy_instance
+			);
+
+			if ( ! empty( $edit_form_identity['form_slug'] ) ) {
+				$params_arr['custom_booking_form'] = $edit_form_identity['form_slug'];
+			}
+		}
+
 		// ---------------------------------------------------------------------
 		// Normalize calendar_dates_start/end.
 		// ---------------------------------------------------------------------
@@ -194,6 +216,7 @@ class WPBC_FE_Render {
 				'cal_count'                       => $params_arr['cal_count'],
 				'shortcode_param__options'                       => $params_arr['shortcode_param__options'],
 				'booking_hash'                    => $params_arr['booking_hash'],
+				'edit_form_identity'               => $edit_form_identity,
 				'legacy_instance'                 => $legacy,
 			)
 		);

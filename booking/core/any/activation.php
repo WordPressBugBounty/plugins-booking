@@ -174,7 +174,7 @@ abstract class WPBC_Install {
 			$links = array_merge( $links, array(
 					'<a class="wpbc_plugins_links__start_tour" title="' . esc_attr( sprintf( __('We\'ll guide you through the steps to set up WP Booking Calendar on your site.','booking'), '<strong>WP Booking Calendar</strong>' ) ) . '" href="'
 					 . esc_url( wpbc_get_setup_wizard_page_url() )
-					//. esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'index.php' ) ) )
+					//. esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'admin.php' ) ) )
 					. '">' . esc_attr__( 'Start Setup Wizard', 'booking' ) . '</a>'
 				)
 			);

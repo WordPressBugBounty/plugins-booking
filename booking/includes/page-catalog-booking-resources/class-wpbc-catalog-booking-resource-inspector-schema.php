@@ -38,6 +38,7 @@ final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
 			$this->get_publishing_sections( $resource ),
 			array(
 				$this->get_booking_setup_section( $resource ),
+				$this->get_changeover_section( $resource ),
 				$this->get_pricing_section( $resource ),
 				$this->get_structure_section( $resource ),
 				$this->get_availability_section( $resource ),
@@ -372,6 +373,103 @@ final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
 	}
 
 	/**
+	 * Return the Resource-specific changeover policy controls.
+	 *
+	 * The field schema is presentation data only. The Business Small policy
+	 * service reloads the Resource and independently validates every submitted
+	 * mode and time before persistence.
+	 *
+	 * @param array<string,mixed> $resource Authorized Resource.
+	 *
+	 * @return array<string,mixed>|null Changeover section or null below Business Small.
+	 */
+	private function get_changeover_section( $resource ) {
+		if ( ! class_exists( 'wpdev_bk_biz_s' ) || ! function_exists( 'wpbc_resource_changeover_policy' ) ) {
+			return null;
+		}
+
+		$policy_contract = wpbc_resource_changeover_policy()->get_inspector_contract( $resource );
+		$parent_id       = ! empty( $policy_contract['can_inherit'] ) && isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0;
+		$configured_mode = isset( $policy_contract['configured_mode'] ) ? sanitize_key( $policy_contract['configured_mode'] ) : ( $parent_id ? 'inherit' : 'global' );
+		$global_times    = sprintf(
+			/* translators: 1: Global check-in time. 2: Global check-out time. */
+			__( 'Current global times: check-in %1$s, check-out %2$s.', 'booking' ),
+			isset( $policy_contract['global_check_in_time'] ) && '' !== $policy_contract['global_check_in_time'] ? $policy_contract['global_check_in_time'] : __( 'not configured', 'booking' ),
+			isset( $policy_contract['global_check_out_time'] ) && '' !== $policy_contract['global_check_out_time'] ? $policy_contract['global_check_out_time'] : __( 'not configured', 'booking' )
+		);
+		$mode_options = array(
+			array( 'value' => 'global', 'label' => __( 'Use global changeover times', 'booking' ) ),
+			array( 'value' => 'custom', 'label' => __( 'Use Resource-specific times', 'booking' ) ),
+			array( 'value' => 'form', 'label' => __( 'Use times from the Booking Form', 'booking' ) ),
+		);
+		if ( $parent_id ) {
+			$mode_options[] = array( 'value' => 'inherit', 'label' => __( 'Inherit from parent Resource', 'booking' ) );
+		}
+
+		$fields = array(
+			$this->get_field( 'changeover_policy_touched', '', 'hidden', '0', true ),
+			$this->get_field(
+				'changeover_policy_mode',
+				__( 'Changeover time policy', 'booking' ),
+				'select',
+				$configured_mode,
+				true,
+				__( 'Booking Form mode keeps the form starttime and endtime fields active.', 'booking' ),
+				array( 'options' => $mode_options )
+			),
+			$this->get_field(
+				'changeover_global_times',
+				__( 'Global times', 'booking' ),
+				'readonly',
+				$global_times,
+				false,
+				'',
+				array( 'hidden' => 'global' !== $configured_mode )
+			),
+			$this->get_field(
+				'changeover_check_in_time',
+				__( 'Check-in time', 'booking' ),
+				'time',
+				isset( $policy_contract['check_in_time'] ) ? $policy_contract['check_in_time'] : '',
+				true,
+				__( 'Enter a 24-hour time with minute precision.', 'booking' ),
+				array( 'hidden' => 'custom' !== $configured_mode, 'step' => 60, 'required' => 'custom' === $configured_mode )
+			),
+			$this->get_field(
+				'changeover_check_out_time',
+				__( 'Check-out time', 'booking' ),
+				'time',
+				isset( $policy_contract['check_out_time'] ) ? $policy_contract['check_out_time'] : '',
+				true,
+				__( 'The check-out time may be earlier than check-in when departure is on the following date.', 'booking' ),
+				array( 'hidden' => 'custom' !== $configured_mode, 'step' => 60, 'required' => 'custom' === $configured_mode )
+			),
+		);
+		if ( empty( $policy_contract['master_enabled'] ) ) {
+			$fields[] = $this->get_field(
+				'changeover_master_notice',
+				__( 'Changeover days are currently disabled', 'booking' ),
+				'notice',
+				__( 'This Resource policy is saved but becomes active only after Use changeover days is enabled in the global Calendar settings.', 'booking' ),
+				false
+			);
+		}
+		if ( ! empty( $policy_contract['warning'] ) ) {
+			$fields[] = $this->get_field(
+				'changeover_policy_warning',
+				__( 'Saved policy needs attention', 'booking' ),
+				'notice',
+				$policy_contract['warning'],
+				false,
+				'',
+				array( 'notice_type' => 'error' )
+			);
+		}
+
+		return $this->get_section( 'changeover_times', __( 'Changeover times', 'booking' ), false, $fields, 'wpbc-bi-clock-history' );
+	}
+
+	/**
 	 * Return edition-aware pricing controls.
 	 *
 	 * @param array $resource Authorized Resource.
@@ -558,7 +656,7 @@ final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
 	 * @return array<string,mixed> Field contract.
 	 */
 	private function get_field( $field_key, $label, $type, $value, $editable, $help = '', $extra = array() ) {
-		$allowed_types = array( 'code', 'hidden', 'media', 'number', 'radio', 'readonly', 'select', 'text', 'textarea' );
+		$allowed_types = array( 'code', 'hidden', 'media', 'notice', 'number', 'radio', 'readonly', 'select', 'text', 'textarea', 'time' );
 		$default_layout = $editable || 'code' === $type ? 'field' : 'summary';
 		$field = array(
 			'key'           => sanitize_key( $field_key ),
@@ -584,6 +682,8 @@ final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
 			'readonly_input' => false,
 			'link_url'      => '',
 			'link_label'    => '',
+			'hidden'        => ! empty( $extra['hidden'] ),
+			'notice_type'   => isset( $extra['notice_type'] ) && 'error' === $extra['notice_type'] ? 'error' : 'warning',
 		);
 		foreach ( array( 'prefix', 'suffix' ) as $text_property ) {
 			if ( isset( $extra[ $text_property ] ) && is_scalar( $extra[ $text_property ] ) ) {

@@ -38,6 +38,10 @@
 				$textarea.val($textarea.attr('data-default-message') || '');
 			});
 			$form.find('.wpbc_message_enabled input[type="checkbox"]').prop('checked', true);
+			$form.find('[data-default-error-message-duration]').each(function () {
+				var $durationInput = $(this);
+				$durationInput.val($durationInput.attr('data-default-error-message-duration') || '10');
+			});
 		}
 
 		function saveSettings() {
@@ -117,7 +121,7 @@
 		});
 
 		$(document).on('click', '[data-wpbc-messages-reset-all="1"]', function () {
-			if (!w.confirm(config.i18n && config.i18n.reset_confirm ? config.i18n.reset_confirm : 'Restore every form message to its plugin default?')) {
+			if (!w.confirm(config.i18n && config.i18n.reset_confirm ? config.i18n.reset_confirm : 'Restore all form messages and display options to their plugin defaults?')) {
 				return;
 			}
 			$form.find('[data-wpbc-messages-reset-input="1"]').val('1');

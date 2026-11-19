@@ -49,6 +49,7 @@ require_once __DIR__ . '/timeline-ajax.php';
 
 add_filter( 'wpbc_booking_modes_canonical_pages', 'wpbc_timeline_register_canonical_page' );
 add_filter( 'wpbc_booking_modes_resolved_navigation', 'wpbc_timeline_filter_sidebar_navigation', 20, 5 );
+add_filter( 'wpbc_booking_modes_resolved_horizontal_navigation', 'wpbc_timeline_filter_horizontal_navigation', 20, 5 );
 add_filter( 'wpbc_ui__horis_menu__item_main__title', 'wpbc_timeline_filter_navigation_title', 20, 3 );
 add_action( 'hook__wpbc_ui__top_horisontal_nav__end', 'wpbc_timeline_render_email_toggle', 10, 2 );
 add_action( 'wpbc_menu_created', 'wpbc_timeline_attach_page_controller', 10, 1 );

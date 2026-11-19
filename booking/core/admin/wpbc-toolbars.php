@@ -246,7 +246,7 @@ function wpbc_bs_dropdown_menu_help() {
                                              , array( 'type' => 'link', 'title' => __('Contact Support', 'booking'), 'url'  => 'mailto:support@wpbookingcalendar.com'
 																												   , 'attr' => array( 'style' => 'font-weight: 600;' ) )
                                              , array( 'type' => 'divider' )
-                                             , array( 'type' => 'link', 'title' => "What's New"/*__('Get Started')*/, 'url' => esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'index.php' ) ) ) )
+                                             , array( 'type' => 'link', 'title' => "What's New"/*__('Get Started')*/, 'url' => esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'admin.php' ) ) ) )
                                              , array( 'type' => 'link', 'title' => __('About', 'booking')
 																		// , 'url' => wpbc_up_link()
 																		, 'url' =>  'https://wpbookingcalendar.com/' //esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about-premium' ), 'index.php' ) ) )

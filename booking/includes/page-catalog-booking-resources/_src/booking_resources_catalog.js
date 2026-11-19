@@ -1658,6 +1658,61 @@
 	}
 
 	/**
+	 * Synchronize Resource-specific changeover controls with the selected mode.
+	 *
+	 * Visibility is a usability aid only. The Resource mutation service reloads
+	 * and validates the policy, ownership, edition, and exact time values.
+	 *
+	 * @return {void}
+	 */
+	function synchronize_changeover_policy_controls() {
+		var form = document.querySelector( '[data-wpbc-catalog-resource-inspector-form][data-mode="edit"]' );
+		var policy_field = form ? form.querySelector( '[data-wpbc-catalog-resource-field="changeover_policy_mode"]' ) : null;
+		var is_custom = !! policy_field && 'custom' === String( policy_field.value || '' );
+		var global_times_wrap = form ? form.querySelector( '[data-wpbc-catalog-resource-field-wrap="changeover_global_times"]' ) : null;
+
+		if ( global_times_wrap ) {
+			global_times_wrap.hidden = ! policy_field || 'global' !== String( policy_field.value || '' );
+			global_times_wrap.classList.toggle( 'is-conditionally-hidden', global_times_wrap.hidden );
+		}
+
+		[ 'changeover_check_in_time', 'changeover_check_out_time' ].forEach( function ( field_key ) {
+			var field_wrap = form ? form.querySelector( '[data-wpbc-catalog-resource-field-wrap="' + field_key + '"]' ) : null;
+			var field = form ? form.querySelector( '[data-wpbc-catalog-resource-field="' + field_key + '"]' ) : null;
+			if ( field_wrap ) {
+				field_wrap.hidden = ! is_custom;
+				field_wrap.classList.toggle( 'is-conditionally-hidden', ! is_custom );
+			}
+			if ( field ) {
+				field.disabled = ! is_custom;
+				field.required = is_custom;
+			}
+		} );
+	}
+
+	/**
+	 * Record a deliberate change to the Resource changeover fields.
+	 *
+	 * Untouched Inspector submissions preserve absent metadata and therefore do
+	 * not migrate the legacy exception list merely because another field changed.
+	 *
+	 * @param {HTMLElement} field Changed control.
+	 * @return {void}
+	 */
+	function mark_changeover_policy_touched( field ) {
+		var field_key = field ? String( field.getAttribute( 'data-wpbc-catalog-resource-field' ) || '' ) : '';
+		var touched_field;
+
+		if ( -1 === [ 'changeover_policy_mode', 'changeover_check_in_time', 'changeover_check_out_time' ].indexOf( field_key ) ) {
+			return;
+		}
+		touched_field = document.querySelector( '[data-wpbc-catalog-resource-inspector-form] [data-wpbc-catalog-resource-field="changeover_policy_touched"]' );
+		if ( touched_field ) {
+			touched_field.value = '1';
+		}
+	}
+
+	/**
 	 * Synchronize dirty state and the sticky primary action.
 	 *
 	 * @return {void}
@@ -2074,6 +2129,7 @@
 		}
 		synchronize_all_inspector_numeric_ranges();
 		synchronize_create_inspector_controls();
+		synchronize_changeover_policy_controls();
 		inspector_original_fields = serialize_inspector_fields();
 		inspector_dirty = false;
 		synchronize_inspector_dirty_state();
@@ -3704,6 +3760,7 @@
 				return;
 			}
 			if ( event.target.matches( '[data-wpbc-catalog-resource-inspector-form] [data-wpbc-catalog-resource-field]' ) ) {
+				mark_changeover_policy_touched( event.target );
 				if ( 'picture_url' === event.target.getAttribute( 'data-wpbc-catalog-resource-field' ) ) {
 					synchronize_inspector_image( event.target );
 				}
@@ -3766,9 +3823,11 @@
 				return;
 			}
 			if ( event.target.matches( '[data-wpbc-catalog-resource-inspector-form] [data-wpbc-catalog-resource-field]' ) ) {
+				mark_changeover_policy_touched( event.target );
 				if ( 'create' === inspector_mode ) {
 					synchronize_create_inspector_controls();
 				}
+				synchronize_changeover_policy_controls();
 				synchronize_inspector_dirty_state();
 			}
 		} );

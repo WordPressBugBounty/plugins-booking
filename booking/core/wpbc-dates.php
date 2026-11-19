@@ -1007,7 +1007,7 @@ function wpbc__sql__get_booked_dates( $params ){
 				( ! class_exists( 'wpdev_bk_biz_l' ) )
              || ( ( class_exists( 'wpdev_bk_biz_l' ) ) && ( ! wpbc_is_this_parent_resource( $resource_id ) ) )
         ){                                                                                                      // FixIn: 9.1.2.7.
-            list( $blocked_days_range, $prior_check_out_date ) = apply_filters( 'wpbc_get_extended_block_dates_filter', array( $blocked_days_range, $prior_check_out_date ) );
+            list( $blocked_days_range, $prior_check_out_date ) = apply_filters( 'wpbc_get_extended_block_dates_filter', array( $blocked_days_range, $prior_check_out_date, absint( $resource_id ) ) );
 		}
 
 		foreach ( $blocked_days_range as $date_ymd_his ) {

@@ -53,6 +53,7 @@ function wpbc_bs_button( $item ) {
                               , 'attr' => array()
                         ); 
     $item_params = wp_parse_args( $item, $default_item_params );
+	$action_link_target = wpbc_get_pseudo_action_target( $item_params['link'], $item_params['attr'] );
 
     ?><a  class="button <?php 
                               echo ( ! empty( $item_params['hint'] ) ) ? ' tooltip_' . esc_attr( $item_params['hint']['position'] ) . ' ' : '' ;
@@ -62,6 +63,9 @@ function wpbc_bs_button( $item ) {
                   title="<?php  echo esc_attr( $item_params['hint']['title'] ); ?>"
               <?php } ?>                 
               href="<?php echo esc_attr( $item_params['link'] ); ?>"
+		  <?php if ( '' !== $action_link_target ) { ?>
+			  target="<?php echo esc_attr( $action_link_target ); ?>"
+		  <?php } ?>
           <?php if ( ! empty( $item_params['action'] ) ) { ?>
               onclick="javascript:<?php
               // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -487,7 +491,7 @@ function wpbc_bs_dropdown( $item ) {
         }    
     }    
     
-    ?><a href="javascript:void(0)" 
+	?><a href="javascript:void(0)" target="_self"
          <?php if (! $is_this_simple_list ) { ?>
          onclick="javascript:jQuery('#<?php echo esc_js( $params['id'] ); ?>_container').show();"
          <?php } ?>
@@ -688,9 +692,9 @@ function wpbc_bs_list_of_options_for_dropdown( $params, $dropdown_type = 'simple
 
             } else {                             
                     ?><li role="presentation" <?php if ( in_array( $value,  $params['disabled'] ) === true ) { echo ' class="disabled"';  } ?> >
-                          <a  role="menuitem"
+						  <a  role="menuitem"
                               tabindex="-1"
-                              href="javascript:void(0)" 
+							  href="javascript:void(0)" target="_self"
                               <?php 
                                 if ( in_array( $value,  $params['disabled'] ) !== true ) { 
                                   

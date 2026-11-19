@@ -259,7 +259,7 @@ class WPBC_Emails_API_Deny extends WPBC_Emails_API  {                       // O
                                                         <th scope="row">
                                                             <label class="wpbc-form-email" for="' 
                                                                              . esc_attr( 'deny_from' ) 
-                                                            . '">' . wp_kses_post(  __('From' ,'booking') ) 
+                                                            . '">' . wp_kses_post(  _x( 'From', 'email sender', 'booking' ) ) 
                                                             . '</label>
                                                         </th>
                                                         <td><fieldset style="float:left;width:50%;margin-right:5%;">'

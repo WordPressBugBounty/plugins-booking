@@ -95,7 +95,7 @@ class WPBC_BookingInstall extends WPBC_Install {
                 , 'link_settings'                       => '<a class="wpbc_plugins_links__settings" href="' . esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-settings' ), 'admin.php' ) ) )
                                                                        . '">'. "Settings" .'</a>'
                 , 'link_whats_new'                      => '<a title="'. "Check new functionality in this plugin update." .'" href="' 
-                                                                       . esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about'  ), 'index.php' ) ) ) 
+                                                                       . esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about'  ), 'admin.php' ) ) ) 
                                                                        .'">'. "What's New".'</a>'
                 , 'link_faq' => '<a title="FAQ" href="https://wpbookingcalendar.com/faq/">FAQ</a>'
                 , 'link_up'  => '<a title="Check Pro functionality" href="https://wpbookingcalendar.com/features/#link_up" style="color: rgb(0, 163, 42);font-weight:700;">Get Pro</a>'
@@ -1019,7 +1019,7 @@ if ( class_exists( 'wpdev_bk_biz_m' ) ) {
  $mu_option4delete[]='booking_form_custom_button_border_radius';
 	$default_options['booking_is_use_captcha'] = 'Off';
  $mu_option4delete[]='booking_is_use_captcha';
-	$default_options['booking_frontend_messages'] = array( 'version' => 1, 'messages' => array(), 'enabled' => array() );
+	$default_options['booking_frontend_messages'] = array( 'version' => 1, 'messages' => array(), 'enabled' => array(), 'error_message_duration' => 10 );
 	$mu_option4delete[]='booking_frontend_messages';
 	$default_options['booking_is_show_legend'] = 'On';
  $mu_option4delete[]='booking_is_show_legend';

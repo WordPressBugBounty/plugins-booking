@@ -304,13 +304,15 @@ function wpbc_hook__init_booking_form_wizard_buttons() {
 
 	jQuery( '.wpbc_wizard_step_button' ).attr(
 		{
-			href: 'javascript:void(0)',
+			href  : 'javascript:void(0)',
+			target: '_self',
 		}
 	);
 
 	jQuery( '.wpbc_wizard_step_button' ).off( 'click.wpbc_booking_form_wizard' ).on(
 		'click.wpbc_booking_form_wizard',
 		function (event) {
+			event.preventDefault();
 			var found_steps_arr = jQuery( this ).attr( 'class' ).match( /wpbc\_wizard\_step\_([\d]+)([\s'"]+|$)/ );
 
 			if ( (null !== found_steps_arr) && (found_steps_arr.length > 2) ) {

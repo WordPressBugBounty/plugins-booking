@@ -1285,8 +1285,9 @@ function wpbc_db__booking_save( &$create_params, &$where_to_save_booking ) {
 			if( 'On' === get_bk_option( 'booking_last_checkout_day_available' )){
 				$error_message .= '<br>' . 'You have enabled <strong>"Set check out date as available"</strong> option at Booking > Settings General page in "Calendar" section. ';
 			}
-			if ( 'On' === get_bk_option( 'booking_range_selection_time_is_active' ) ){
-				$error_message .= '<br>' . 'You have enabled <strong>"Use changeover days"</strong> option at Booking > Settings General page in "Calendar" section with check-in/out times: ' . get_bk_option( 'booking_range_selection_start_time' ) . '/' . get_bk_option( 'booking_range_selection_end_time' );
+			$changeover_contract = wpbc_get_changeover_time_field_contract_compat( absint( $create_params['resource_id'] ), false );
+			if ( ! empty( $changeover_contract['is_active'] ) && ! empty( $changeover_contract['is_valid'] ) ) {
+				$error_message .= '<br>' . 'You have enabled <strong>"Use changeover days"</strong> option at Booking > Settings General page in "Calendar" section with effective check-in/out times: ' . esc_html( $changeover_contract['start_time'] ) . '/' . esc_html( $changeover_contract['end_time'] );
 			}
 			if ( $create_params['is_use_booking_recurrent_time'] ) {
 				$error_message .= '<br>' . 'You have enabled <strong>"Use time selections as recurrent time slots"</strong> option at Booking > Settings General page in "Calendar" section. ';

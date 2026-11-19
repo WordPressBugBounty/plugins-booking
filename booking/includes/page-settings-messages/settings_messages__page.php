@@ -51,6 +51,7 @@ function wpbc_settings_messages__get_manage_cap() {
  */
 function wpbc_settings_messages__get_groups() {
 	return array(
+		'display'         => array( 'title' => __( 'Display', 'booking' ), 'icon' => 'wpbc-bi-stopwatch' ),
 		'date_selection'  => array( 'title' => __( 'Date Selection', 'booking' ), 'icon' => 'wpbc-bi-calendar3-week' ),
 		'form_validation' => array( 'title' => __( 'Form Validation', 'booking' ), 'icon' => 'wpbc-bi-ui-checks' ),
 		'time_validation' => array( 'title' => __( 'Time Validation', 'booking' ), 'icon' => 'wpbc-bi-clock' ),
@@ -107,7 +108,7 @@ function wpbc_settings_messages_enqueue_js_files( $where_to_load ) {
 				'saving' => __( 'Saving', 'booking' ),
 				'saved' => __( 'Form messages updated.', 'booking' ),
 				'save_failed' => __( 'Unable to save form messages.', 'booking' ),
-				'reset_confirm' => __( 'Restore every form message to its plugin default?', 'booking' ),
+				'reset_confirm' => __( 'Restore all form messages and display options to their plugin defaults?', 'booking' ),
 			),
 		)
 	);
@@ -126,11 +127,19 @@ function wpbc_settings_messages__validate_data( $post_data ) {
 	$current_settings = wpbc_frontend_messages__get_settings();
 	$messages = ! empty( $current_settings['messages'] ) && is_array( $current_settings['messages'] ) ? $current_settings['messages'] : array();
 	$enabled = ! empty( $current_settings['enabled'] ) && is_array( $current_settings['enabled'] ) ? $current_settings['enabled'] : array();
+	$error_message_duration = $current_settings['error_message_duration'];
 	$defaults = isset( $post_data['message_default'] ) && is_array( $post_data['message_default'] ) ? $post_data['message_default'] : array();
 	$translations = isset( $post_data['message_translations'] ) && is_array( $post_data['message_translations'] ) ? $post_data['message_translations'] : array();
 	$raw_messages = isset( $post_data['message_raw'] ) && is_array( $post_data['message_raw'] ) ? $post_data['message_raw'] : array();
 	$raw_modes = isset( $post_data['message_raw_mode'] ) && is_array( $post_data['message_raw_mode'] ) ? $post_data['message_raw_mode'] : array();
 	$enabled_post = isset( $post_data['message_enabled'] ) && is_array( $post_data['message_enabled'] ) ? $post_data['message_enabled'] : array();
+
+	if ( array_key_exists( 'error_message_duration', $post_data ) ) {
+		$error_message_duration = wpbc_frontend_messages__validate_error_duration( $post_data['error_message_duration'] );
+		if ( is_wp_error( $error_message_duration ) ) {
+			return $error_message_duration;
+		}
+	}
 
 	foreach ( $registry as $message_key => $config ) {
 		$is_message_posted = array_key_exists( $message_key, $defaults ) || array_key_exists( $message_key, $translations ) || array_key_exists( $message_key, $raw_messages ) || array_key_exists( $message_key, $raw_modes );
@@ -179,7 +188,12 @@ function wpbc_settings_messages__validate_data( $post_data ) {
 		}
 	}
 
-	return array( 'version' => 1, 'messages' => $messages, 'enabled' => $enabled );
+	return array(
+		'version'                => 1,
+		'messages'               => $messages,
+		'enabled'                => $enabled,
+		'error_message_duration' => $error_message_duration,
+	);
 }
 
 /**
@@ -314,6 +328,7 @@ Nachricht auf Deutsch</pre>
 		$registry = wpbc_frontend_messages__get_registry();
 		$settings = wpbc_frontend_messages__get_settings();
 		$groups   = wpbc_settings_messages__get_groups();
+		$duration_limits = wpbc_frontend_messages__get_error_duration_limits();
 		?>
 		<div class="wpbc_settings_messages_page">
 			<form id="wpbc_settings_messages_form" class="wpbc_settings_messages_form">
@@ -323,6 +338,27 @@ Nachricht auf Deutsch</pre>
 				<?php foreach ( $groups as $group_key => $group ) : ?>
 					<section class="wpbc_settings_messages_group" aria-labelledby="wpbc_messages_group_<?php echo esc_attr( $group_key ); ?>">
 						<h2 id="wpbc_messages_group_<?php echo esc_attr( $group_key ); ?>"><i class="<?php echo esc_attr( $group['icon'] ); ?>"></i><?php echo esc_html( $group['title'] ); ?></h2>
+						<?php if ( 'display' === $group_key ) : ?>
+							<div class="wpbc_settings_message_row wpbc_settings_message_duration_row">
+								<label for="wpbc_error_message_duration"><strong><?php esc_html_e( 'Error message display duration', 'booking' ); ?></strong></label>
+								<p id="wpbc_error_message_duration_description" class="description"><?php esc_html_e( 'Enter the number of seconds that transient validation messages remain visible in the booking form. Enter 0 to keep them visible.', 'booking' ); ?></p>
+								<div class="wpbc_settings_message_duration_control">
+									<input
+										type="number"
+										id="wpbc_error_message_duration"
+										name="error_message_duration"
+										value="<?php echo esc_attr( $settings['error_message_duration'] ); ?>"
+										min="<?php echo esc_attr( $duration_limits['minimum'] ); ?>"
+										max="<?php echo esc_attr( $duration_limits['maximum'] ); ?>"
+										step="1"
+										inputmode="numeric"
+										aria-describedby="wpbc_error_message_duration_description"
+										data-default-error-message-duration="<?php echo esc_attr( $duration_limits['default'] ); ?>"
+									>
+									<span><?php esc_html_e( 'seconds', 'booking' ); ?></span>
+								</div>
+							</div>
+						<?php endif; ?>
 						<?php foreach ( $registry as $message_key => $config ) : ?>
 							<?php if ( $group_key !== $config['group'] ) { continue; } ?>
 							<?php

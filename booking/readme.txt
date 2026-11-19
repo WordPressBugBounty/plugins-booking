@@ -5,7 +5,7 @@ Tags: booking calendar, appointment booking, online booking, availability calend
 Requires at least: 5.3
 Requires PHP: 5.6
 Tested up to: 7.1
-Stable tag: 12.0
+Stable tag: 12.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -318,7 +318,25 @@ If you have some questions, which you haven't found at [FAQ](https://wpbookingca
 11. **Calendar Availability**: Mark dates available or unavailable in just three clicks.
 12. **Setup Wizard**: Setup Wizard starts with one practical question: how should customers book? After you choose the answer, it presents only the settings needed for that booking flow instead of asking you to configure every Booking Calendar option.
 
+
 == Changelog ==
+= 12.0.1 =
+- Changes in **all** versions:
+	* **Improvement**: Added a Form Messages setting to control how long booking-form validation errors remain visible, including an option to keep them displayed without automatic dismissal.
+	* **Improvement**: Added What's New to the native Booking Calendar menu after Settings and Setup Wizard, using the same configured Settings access role and remaining before Upgrade to Pro in Free.
+	* **Improvement**: Added a consistent divider above Setup Wizard in the native Booking Calendar menu across Free and paid editions, independent of menu length or Upgrade visibility.
+	* **Improvement**: Renamed the Advanced compatibility choice to **Use legacy pages** and now shows Timeline Legacy in administration navigation only while legacy pages are selected. The direct legacy Timeline URL remains available for compatibility.
+	* **Security**: Prevented authenticated post authors from using Booking Form shortcode options to rewrite Form Builder HTML attributes, while preserving escaped custom defaults for supported form fields.
+	* **Fix**: Made Setup Wizard Booking Form previews use a scalar WordPress AJAX request and show clear live-demo, server-blocked, or unexpected-response guidance instead of a raw JSON parsing error.
+	* **Fix**: Kept calendar date selection and previous or next month controls on the current page in WordPress Playground and other embedded environments.
+	* **Fix**: Kept Booking Calendar action controls on the current page across public multi-step forms, administration menus, dynamically updated interfaces, and other embedded WordPress environments without changing real navigation links.
+	* **Fix**: Updated the WordPress admin bar to use the effective Timeline and Seasons pages, preserve the configured default Bookings destination, respect Appointment and Rental menu choices, and keep edition-specific page access.
+- Changes in **Business Medium / Business Large / MultiUser** versions:
+	* **Fix**: Restored visitor editing for bookings created with different custom Booking Forms, so one `[bookingedit]` page now loads each booking's saved form while retaining strict form and calendar validation.
+- Changes in **Business Small / Business Medium / Business Large / MultiUser** versions:
+	* **New**: Added per-Resource changeover policies with global, custom, Booking Form, and parent-inherited check-in/check-out behavior across booking forms, calendars, capacity, Google Calendar import, and availability search.
+	* **Fix**: Moved Payment Description to the payment area of booking confirmations, after customer and booking information and immediately before the payment gateways.
+
 = 12.0 =
 - Changes in **all** versions:
 	* **New**: Introduced a redesigned administration Timeline with a fixed Resource pane, compact collision-aware booking cards, responsive day-to-month views, zoom and density controls, site-local time markers, keyboard navigation, mobile and RTL support, and clear unavailable-time backgrounds. The previous Timeline remains available as Timeline Legacy.

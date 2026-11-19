@@ -54,6 +54,7 @@ class WPBC_FE_Form_Body_Renderer {
 	 *     @type string        $selected_dates_without_calendar Preselected dates string (legacy format).
 	 *     @type int           $cal_count                       Number of months to show in calendar.
 	 *     @type mixed         $shortcode_param__options                       Shortcode options string (legacy: options="...") or array.
+	 *     @type array         $edit_form_identity              Pre-resolved authorized visitor-edit form context.
 	 *     @type wpdev_booking $legacy_instance                 Legacy plugin booking object (Phase #1/compat).
 	 * }
 	 *
@@ -69,6 +70,7 @@ class WPBC_FE_Form_Body_Renderer {
 			'cal_count'                       => 1,
 			'shortcode_param__options'                       => '',
 			'booking_hash'                    => '',
+			'edit_form_identity'               => array(),
 			'legacy_instance'                 => null,
 		);
 
@@ -80,6 +82,7 @@ class WPBC_FE_Form_Body_Renderer {
 		$cal_count                       = (int) $args['cal_count'];
 		$shortcode_param__options        = $args['shortcode_param__options'];
 		$booking_hash                    = sanitize_text_field( wp_unslash( (string) $args['booking_hash'] ) );
+		$edit_form_identity               = is_array( $args['edit_form_identity'] ) ? $args['edit_form_identity'] : array();
 		$legacy_instance                 = $args['legacy_instance'];
 		$form_status                     = isset( $args['form_status'] ) ? (string) $args['form_status'] : 'published';
 
@@ -89,7 +92,7 @@ class WPBC_FE_Form_Body_Renderer {
 
 		$calendar_html = WPBC_FE_Calendar_Markup::build( $resource_id, $cal_count, $shortcode_param__options, $selected_dates_without_calendar );
 
-		$source_res = WPBC_FE_Form_Source::get_form_body_html( $resource_id, $custom_booking_form, $form_status, $custom_params, $legacy_instance, $booking_hash );
+		$source_res = WPBC_FE_Form_Source::get_form_body_html( $resource_id, $custom_booking_form, $form_status, $custom_params, $legacy_instance, $booking_hash, $edit_form_identity );
 
 		$form_html = $source_res['body_html'];
 
@@ -221,6 +224,96 @@ class WPBC_FE_Calendar_Markup {
  * }
  */
 class WPBC_FE_Form_Source {
+
+	/**
+	 * Resolve the authoritative Booking Form identity for visitor editing.
+	 *
+	 * The booking hash authorizes one booking and Resource. The booking's stored
+	 * form marker takes precedence over the shortcode default, while an existing
+	 * legacy `booking_form` override remains supported only when the canonical
+	 * form-source resolver can load it for the effective Resource owner. Missing,
+	 * deleted, foreign-owner, or otherwise unavailable forms follow that
+	 * resolver's established Standard-form fallback.
+	 *
+	 * This method is read-only. It loads booking details and form metadata but
+	 * does not update booking data, settings, hashes, or Form Builder records.
+	 *
+	 * @param int    $render_resource_id  Resource ID used by the rendered calendar, which may be a parent Resource.
+	 * @param string $requested_form_slug Form selected by the shortcode or calling component.
+	 * @param string $form_status         Requested Form Builder status, normally `published`.
+	 * @param array  $custom_params       Parsed shortcode parameters used by form-source filters.
+	 * @param string $booking_hash        Authorized visitor-edit booking credential.
+	 * @param mixed  $legacy_instance     Legacy booking instance supplied to source-resolution filters.
+	 *
+	 * @return array<string,mixed> Resolved identity containing the effective form, booking, and source resolution.
+	 */
+	public static function resolve_booking_form_identity( $render_resource_id, $requested_form_slug, $form_status, $custom_params, $booking_hash, $legacy_instance = null ) {
+
+		$render_resource_id  = absint( $render_resource_id );
+		$requested_form_slug = sanitize_text_field( wp_unslash( (string) $requested_form_slug ) );
+		$form_status         = sanitize_key( (string) $form_status );
+		$custom_params       = is_array( $custom_params ) ? $custom_params : array();
+		$booking_hash        = sanitize_text_field( wp_unslash( (string) $booking_hash ) );
+
+		if ( '' === $requested_form_slug ) {
+			$requested_form_slug = 'standard';
+		}
+
+		$identity = array(
+			'booking_id'          => 0,
+			'booking_resource_id' => 0,
+			'render_resource_id'  => $render_resource_id,
+			'form_slug'           => $requested_form_slug,
+			'current_edit_booking' => false,
+			'source_resolution'   => array(),
+		);
+
+		$booking_scope = self::maybe_check_if_booking_edit( $booking_hash );
+		if ( false === $booking_scope ) {
+			return $identity;
+		}
+
+		$current_edit_booking = self::get_booking_data( $booking_scope['booking_id'] );
+		if ( false === $current_edit_booking ) {
+			return $identity;
+		}
+
+		$booking_resource_id = absint( $booking_scope['resource_id'] );
+		$form_slug           = $requested_form_slug;
+		$override_form_slug  = WPBC_GET_Request::has_non_empty_get( 'booking_form' )
+			? WPBC_GET_Request::get_sanitized( 'booking_form' )
+			: '';
+		$stored_form_key     = 'wpbc_custom_booking_form' . $booking_resource_id;
+
+		if ( '' !== $override_form_slug ) {
+			$form_slug = $override_form_slug;
+		} elseif ( ! empty( $current_edit_booking['parsed_form'][ $stored_form_key ]['value'] ) ) {
+			$form_slug = sanitize_text_field( (string) $current_edit_booking['parsed_form'][ $stored_form_key ]['value'] );
+		}
+
+		$source_request = array(
+			'resource_id'     => $render_resource_id,
+			'form_slug'       => $form_slug,
+			'form_status'     => $form_status,
+			'custom_params'   => $custom_params,
+			'legacy_instance' => $legacy_instance,
+		);
+		$source_resolution = WPBC_FE_Form_Source_Resolver::resolve( $source_request );
+		if (
+			'bfb_db' === ( isset( $source_resolution['engine'] ) ? $source_resolution['engine'] : '' )
+			&& ! empty( $source_resolution['bfb_loader_args']['form_slug'] )
+		) {
+			$form_slug = sanitize_text_field( (string) $source_resolution['bfb_loader_args']['form_slug'] );
+		}
+
+		$identity['booking_id']           = absint( $booking_scope['booking_id'] );
+		$identity['booking_resource_id']  = $booking_resource_id;
+		$identity['form_slug']            = '' === $form_slug ? 'standard' : $form_slug;
+		$identity['current_edit_booking'] = $current_edit_booking;
+		$identity['source_resolution']    = $source_resolution;
+
+		return $identity;
+	}
 
 	/**
 	 * Check if the booking editing,  and return -> [ 'booking_id': booking_id, 'resource_id': resource_id]  otherwise -> false
@@ -372,16 +465,18 @@ class WPBC_FE_Form_Source {
 	 * @param array         $custom_params
 	 * @param wpdev_booking $legacy_instance
 	 * @param string        $booking_hash
+	 * @param array         $edit_form_identity Pre-resolved visitor-edit form context.
 	 *
 	 * @return array
 	 */
-	public static function get_form_body_html( $resource_id, $custom_booking_form, $form_status, $custom_params, $legacy_instance, $booking_hash = '' ) {
+	public static function get_form_body_html( $resource_id, $custom_booking_form, $form_status, $custom_params, $legacy_instance, $booking_hash = '', $edit_form_identity = array() ) {
 
 		$resource_id         = (int) $resource_id;
 		$custom_booking_form = (string) $custom_booking_form;
 		$form_status         = (string) $form_status;
 		$custom_params       = ( is_array( $custom_params ) ) ? $custom_params : array();
 		$booking_hash        = sanitize_text_field( wp_unslash( (string) $booking_hash ) );
+		$edit_form_identity  = is_array( $edit_form_identity ) ? $edit_form_identity : array();
 
 		$req = array(
 			'resource_id'     => $resource_id,
@@ -399,7 +494,16 @@ class WPBC_FE_Form_Source {
 		// == If Booking Edit ? ==
 		// =============================================================================================================
 		// Maybe get the "custom booking form"  and child "booking resource ID", if the booking edited. And this booking was created in custom  booking form.
-		$maybe_edited__booking_id__resource_id = self::maybe_check_if_booking_edit( $booking_hash );
+		if ( empty( $edit_form_identity ) && '' !== $booking_hash ) {
+			$edit_form_identity = self::resolve_booking_form_identity( $resource_id, $custom_booking_form, $form_status, $custom_params, $booking_hash );
+		}
+
+		$maybe_edited__booking_id__resource_id = ! empty( $edit_form_identity['booking_id'] ) && ! empty( $edit_form_identity['booking_resource_id'] )
+			? array(
+				'booking_id'  => absint( $edit_form_identity['booking_id'] ),
+				'resource_id' => absint( $edit_form_identity['booking_resource_id'] ),
+			)
+			: self::maybe_check_if_booking_edit( $booking_hash );
 
 		if ( ! empty( $maybe_edited__booking_id__resource_id ) ) {
 
@@ -409,22 +513,12 @@ class WPBC_FE_Form_Source {
 			$req['current_edit_booking_id'] = $maybe_edited__booking_id__resource_id['booking_id'];
 
 			// Parsed booking form values.
-			$req['current_edit_booking'] = self::get_booking_data( $maybe_edited__booking_id__resource_id['booking_id'] );
+			$req['current_edit_booking'] = ! empty( $edit_form_identity['current_edit_booking'] )
+				? $edit_form_identity['current_edit_booking']
+				: self::get_booking_data( $maybe_edited__booking_id__resource_id['booking_id'] );
 
-			// -- Is use custom form ? ---------------------------------------------------------------------------------
-
-			// Get 'custom booking form name' from  URL.
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$my_booking_form = ( ( isset( $_GET['booking_form'] ) ) ? sanitize_text_field( wp_unslash( $_GET['booking_form'] ) ) : '' );
-
-			// Otherwise get 'custom booking form name' from  EDIT booking details.
-			if ( ( empty( $my_booking_form ) ) && ( ! empty( $req['current_edit_booking']['parsed_form'][ 'wpbc_custom_booking_form' . $req['resource_id'] ] ) ) ) {
-				$my_booking_form = $req['current_edit_booking']['parsed_form'][ 'wpbc_custom_booking_form' . $req['resource_id'] ]['value'];
-			}
-
-			// If not '' then OVVERIDE.
-			if ( ! empty( $my_booking_form ) ) {
-				$req['form_slug'] = $my_booking_form;
+			if ( ! empty( $edit_form_identity['form_slug'] ) ) {
+				$req['form_slug'] = $edit_form_identity['form_slug'];
 			}
 
 
@@ -477,7 +571,9 @@ class WPBC_FE_Form_Source {
 		 *                      'bfb_loader_args'         : array()
 		 *                      'fallback_chain'          : array()
 		 */
-		$resolved = WPBC_FE_Form_Source_Resolver::resolve( $req );
+		$resolved = ! empty( $edit_form_identity['source_resolution'] )
+			? $edit_form_identity['source_resolution']
+			: WPBC_FE_Form_Source_Resolver::resolve( $req );
 
 		// -----------------------------------------------------------------
 		// BFB DB engine (only if resolver decided it).
@@ -595,7 +691,13 @@ class WPBC_FE_Form_Source {
 
 			if ( '' === $bfb_form_html ) {
 
-				$render_args = array_merge( $custom_params, array( 'booking_type' => (int) $resource_id ) );
+				$render_args = array_merge(
+					$custom_params,
+					array(
+						'booking_type' => (int) $resource_id,
+						'custom_params' => $custom_params,
+					)
+				);
 
 				/*
 				 * Do not pass the complete Builder form through wpbc_lang(). Builder
@@ -606,13 +708,6 @@ class WPBC_FE_Form_Source {
 				 * custom forms and are selected by their form slug.
 				 */
 				$bfb_source = (string) $bfb_source;
-
-				// Replace custom params in the source (legacy behavior).
-				if ( ! empty( $custom_params ) ) {
-					foreach ( $custom_params as $custom_params_key => $custom_params_value ) {
-						$bfb_source = str_replace( $custom_params_key, $custom_params_value, $bfb_source );
-					}
-				}
 
 				$bfb_source = wpbc_bf__replace_custom_html_shortcodes( $bfb_source );
 

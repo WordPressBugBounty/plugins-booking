@@ -235,7 +235,7 @@ function wpbc_booking_resources_catalog_get_effective_renderer() {
 }
 
 /**
- * Return the renderer shared by catalog pages upgraded in Booking Calendar 11.6.
+ * Return the renderer shared by administration pages upgraded since Booking Calendar 11.6.
  *
  * The existing `booking_resources_catalog_renderer` option remains the
  * canonical stored preference to avoid a data migration. Runtime gates, paid
@@ -255,9 +255,9 @@ function wpbc_catalogs_get_effective_renderer() {
 }
 
 /**
- * Determine whether upgraded 11.6 catalog pages should use their new renderer.
+ * Determine whether upgraded administration pages should use their new renderer.
  *
- * @return bool True when new catalog renderers are selected.
+ * @return bool True when new administration-page renderers are selected.
  */
 function wpbc_catalogs_should_use_new_renderer() {
 	return 'new' === wpbc_catalogs_get_effective_renderer();

@@ -284,6 +284,7 @@ function wpbc_gutenberg_handle_preview_edit_click( event ) {
 								className : btnClassName,
 								// href      : 'javascript:void(0)',													//FixIn: 8.7.3.17	href: '#!'
 							    href         : '#!',
+								target       : '_self',
 								data_block_id: cid,
 							    popup_tab_index: 0,						// Will be index for active tab in popup dialog
 							    popup_shortcode_id: '',
@@ -1951,6 +1952,7 @@ function wpbc_gb_tpl_header( props ){
 		el( 'a',   {
 			className: 'wpbc_gb_block_preview_inner_title_edit',
 			href: '#!',
+			target: '_self',
 			onClick: wpbc_gutenberg_handle_preview_edit_click,
 			key: 'a_clickedit_' + props[ 'cid_key' ]
 		}, wp.i18n.__( 'Click to edit' ) ),

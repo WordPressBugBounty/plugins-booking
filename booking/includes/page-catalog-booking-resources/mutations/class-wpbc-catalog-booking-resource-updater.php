@@ -44,18 +44,29 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 	private $availability;
 
 	/**
+	 * Business Small Resource changeover policy service.
+	 *
+	 * @var WPBC_Resource_Changeover_Policy|null
+	 */
+	private $changeover_policy;
+
+	/**
 	 * Initialize independent collaborators.
 	 *
 	 * @param WPBC_Catalog_Booking_Resources_Repository|null       $repository    Optional read repository.
 	 * @param WPBC_Catalog_Booking_Resource_Inspector_Schema|null $schema        Optional schema service.
 	 * @param WPBC_Catalog_Booking_Resource_Content_Store|null       $content_store Optional content store.
-	 * @param WPBC_Catalog_Booking_Resource_Availability|null        $availability  Optional availability adapter.
+	 * @param WPBC_Catalog_Booking_Resource_Availability|null $availability      Optional availability adapter.
+	 * @param WPBC_Resource_Changeover_Policy|null            $changeover_policy Optional Resource changeover service.
 	 */
-	public function __construct( $repository = null, $schema = null, $content_store = null, $availability = null ) {
+	public function __construct( $repository = null, $schema = null, $content_store = null, $availability = null, $changeover_policy = null ) {
 		$this->repository    = $repository instanceof WPBC_Catalog_Booking_Resources_Repository ? $repository : new WPBC_Catalog_Booking_Resources_Repository();
 		$this->schema        = $schema instanceof WPBC_Catalog_Booking_Resource_Inspector_Schema ? $schema : new WPBC_Catalog_Booking_Resource_Inspector_Schema();
 		$this->content_store = $content_store instanceof WPBC_Catalog_Booking_Resource_Content_Store ? $content_store : new WPBC_Catalog_Booking_Resource_Content_Store();
 		$this->availability  = $availability instanceof WPBC_Catalog_Booking_Resource_Availability ? $availability : new WPBC_Catalog_Booking_Resource_Availability();
+		$this->changeover_policy = $changeover_policy instanceof WPBC_Resource_Changeover_Policy
+			? $changeover_policy
+			: ( function_exists( 'wpbc_resource_changeover_policy' ) ? wpbc_resource_changeover_policy() : null );
 	}
 
 	/**
@@ -225,6 +236,17 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 		}
 		$validated = array_merge( $validated, $availability_fields );
 
+		if ( class_exists( 'wpdev_bk_biz_s' ) && $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			$policy_resource                  = $resource;
+			$policy_resource['parent_id']     = $validated['parent_id'];
+			$policy_resource['owner_user_id'] = $validated['owner_user_id'];
+			$changeover_policy = $this->changeover_policy->validate_submission( $policy_resource, $submitted_fields );
+			if ( is_wp_error( $changeover_policy ) ) {
+				return $changeover_policy;
+			}
+			$validated['changeover_policy'] = $changeover_policy;
+		}
+
 		return $validated;
 	}
 
@@ -243,14 +265,24 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 
 		global $wpdb;
 
+		$changeover_rollback = array( 'changed' => false );
+		if ( isset( $validated['changeover_policy'] ) && $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			$changeover_rollback = $this->changeover_policy->save_validated_policy( absint( $resource['id'] ), $validated['changeover_policy'] );
+			if ( is_wp_error( $changeover_rollback ) ) {
+				return $changeover_rollback;
+			}
+		}
+
 		$availability_rollback = $this->availability->save_fields( $resource, array_intersect_key( $validated, array( 'availability_mode' => true, 'searchable_status' => true ) ) );
 		if ( is_wp_error( $availability_rollback ) ) {
-			return $availability_rollback;
+			$changeover_restored = $this->restore_changeover_policy( $changeover_rollback );
+
+			return is_wp_error( $changeover_restored ) ? $changeover_restored : $availability_rollback;
 		}
 
 		$update_values  = array();
 		$update_formats = array();
-		$rollback       = array( 'availability' => $availability_rollback );
+		$rollback       = array( 'availability' => $availability_rollback, 'changeover_policy' => $changeover_rollback );
 		if ( class_exists( 'wpdev_bk_biz_s' ) ) {
 			$update_values['cost'] = $validated['base_cost'];
 			$update_formats[]      = '%s';
@@ -280,9 +312,13 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 			$updated = $wpdb->update( $wpdb->prefix . 'bookingtypes', $update_values, array( 'booking_type_id' => absint( $resource['id'] ) ), $update_formats, array( '%d' ) );
 			if ( false === $updated ) {
 				$availability_restored = $this->availability->restore_fields( absint( $resource['id'] ), $availability_rollback );
+				$changeover_restored   = $this->restore_changeover_policy( $changeover_rollback );
 
-				return is_wp_error( $availability_restored )
-					? $availability_restored
+				if ( is_wp_error( $availability_restored ) ) {
+					return $availability_restored;
+				}
+				return is_wp_error( $changeover_restored )
+					? $changeover_restored
 					: new WP_Error( 'wpbc_catalog_resource_settings_not_saved', __( 'The Booking Resource settings could not be saved.', 'booking' ) );
 			}
 		}
@@ -293,6 +329,9 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 			$settings_restored = $this->restore_settings( $resource, $rollback );
 
 			return is_wp_error( $settings_restored ) ? $settings_restored : $shortcode_saved;
+		}
+		if ( $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			$this->changeover_policy->invalidate_resource_context( absint( $resource['id'] ) );
 		}
 
 		return $rollback;
@@ -331,8 +370,32 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 				return $availability_restored;
 			}
 		}
+		if ( isset( $rollback['changeover_policy'] ) ) {
+			$changeover_restored = $this->restore_changeover_policy( $rollback['changeover_policy'] );
+			if ( is_wp_error( $changeover_restored ) ) {
+				return $changeover_restored;
+			}
+		}
+		if ( $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			$this->changeover_policy->invalidate_resource_context( absint( $resource['id'] ) );
+		}
 
 		return true;
+	}
+
+	/**
+	 * Restore Resource changeover metadata during bounded compensation.
+	 *
+	 * @param array<string,mixed> $before_image Policy before-image.
+	 *
+	 * @return true|WP_Error True or a safe recovery error.
+	 */
+	private function restore_changeover_policy( $before_image ) {
+		if ( ! $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			return true;
+		}
+
+		return $this->changeover_policy->restore_policy( $before_image );
 	}
 
 	/**

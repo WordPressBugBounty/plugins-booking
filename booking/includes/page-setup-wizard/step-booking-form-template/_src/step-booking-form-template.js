@@ -256,23 +256,63 @@
 		}
 
 		/**
+		 * Return a safe message when an upstream server returns non-JSON content.
+		 *
+		 * WordPress JSON errors are parsed normally and retain their server-authored
+		 * message. This path handles web-server, proxy, and firewall responses that
+		 * never reached the authenticated WordPress AJAX endpoint.
+		 *
+		 * @param {Response|null} response Fetch response.
+		 * @return {string} Localized plain-text error message.
+		 */
+		function get_preview_transport_error_message( response ) {
+			if ( response && 403 === Number( response.status ) ) {
+				if ( true === config.is_live_demo ) {
+					return get_message( 'preview_live_demo_blocked_error', 'The interactive Booking Form preview is limited in this Booking Calendar live demo. This limitation does not apply to Booking Calendar installed on your own site.' );
+				}
+
+				return get_message( 'preview_blocked_error', 'The web server blocked the preview request before Booking Calendar could process it. Ask your server administrator to allow this WordPress AJAX request, then try again.' );
+			}
+
+			return get_message( 'preview_response_error', 'The preview server returned an unexpected response instead of JSON. Try again or contact your server administrator.' );
+		}
+
+		/**
+		 * Parse one preview response without exposing browser JSON parser errors.
+		 *
+		 * @param {Response} response Fetch response.
+		 * @return {Promise<Object>} Parsed WordPress AJAX response.
+		 */
+		function parse_preview_response( response ) {
+			return response.text().then( function ( response_text ) {
+				try {
+					return JSON.parse( response_text );
+				} catch ( parse_error ) {
+					throw new Error( get_preview_transport_error_message( response ) );
+				}
+			} );
+		}
+
+		/**
 		 * Build the authenticated request body for one server-owned preview.
 		 *
 		 * @param {string} template_slug      Selected template slug.
 		 * @param {string} booking_form_usage Selected usage identifier.
 		 * @param {string} preview_target     Embedded or window target.
-		 * @return {FormData} Request body.
+		 * @return {string} URL-encoded request body.
 		 */
 		function build_preview_request_body( template_slug, booking_form_usage, preview_target ) {
-			var request_body = new window.FormData();
+			var request_fields = {
+				action: config.preview_action,
+				nonce: config.nonce || '',
+				template_slug: template_slug,
+				booking_form_usage: booking_form_usage,
+				preview_target: preview_target
+			};
 
-			request_body.append( 'action', config.preview_action );
-			request_body.append( 'nonce', config.nonce || '' );
-			request_body.append( 'template_slug', template_slug );
-			request_body.append( 'booking_form_usage', booking_form_usage );
-			request_body.append( 'preview_target', preview_target );
-
-			return request_body;
+			return Object.keys( request_fields ).map( function ( field_name ) {
+				return window.encodeURIComponent( field_name ) + '=' + window.encodeURIComponent( String( request_fields[ field_name ] ) );
+			} ).join( '&' );
 		}
 
 		/**
@@ -336,11 +376,14 @@
 
 			window.fetch( config.ajax_url, {
 				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
 				body: request_body,
 				credentials: 'same-origin',
 				signal: preview_abort_controller ? preview_abort_controller.signal : undefined
 			} ).then( function ( response ) {
-				return response.json();
+				return parse_preview_response( response );
 			} ).then( function ( response ) {
 				var response_data;
 				var preview_kind;
@@ -439,11 +482,14 @@
 
 			window.fetch( config.ajax_url, {
 				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
 				body: build_preview_request_body( template_slug, booking_form_usage, 'window' ),
 				credentials: 'same-origin',
 				signal: open_abort_controller ? open_abort_controller.signal : undefined
 			} ).then( function ( response ) {
-				return response.json();
+				return parse_preview_response( response );
 			} ).then( function ( response ) {
 				var response_data;
 

@@ -159,6 +159,7 @@ function wpbc_get_localized_js_vars() {
 	foreach ( array_keys( wpbc_frontend_messages__get_registry() ) as $message_key ) {
 		$script .= '_wpbc.set_message( ' . wp_json_encode( $message_key ) . ', ' . wp_json_encode( wpbc_frontend_messages__get( $message_key ) ) . ' ); ';
 	}
+	$script .= "_wpbc.set_other_param( 'booking_form_error_message_duration', " . wp_json_encode( wpbc_frontend_messages__get_error_duration() ) . ' ); ';
 
 	// Internal/admin progress messages remain gettext-controlled and cannot be customized from the booking-form page.
 	$script .= "_wpbc.set_message( 'message_processing', "                     . wp_json_encode( __( 'Processing', 'booking' ) ) . " ); ";

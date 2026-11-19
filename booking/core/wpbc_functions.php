@@ -15,6 +15,56 @@
 if ( ! defined( 'ABSPATH' ) ) exit;                                             // Exit if accessed directly
 
 	/**
+	 * Determine whether a link value represents an in-page user-interface action.
+	 *
+	 * Pseudo-action links must remain in the current browsing context when a host
+	 * document defines a different default target, as WordPress Playground may do.
+	 * Real HTTP, email, telephone, and other protocol links are not action links.
+	 *
+	 * @param mixed $href Link value to classify.
+	 *
+	 * @return bool True for an empty, fragment, or JavaScript action link.
+	 */
+	function wpbc_is_pseudo_action_href( $href ) {
+
+		if ( ! is_scalar( $href ) ) {
+			return false;
+		}
+
+		$normalized_href = strtolower( trim( (string) $href ) );
+
+		return '' === $normalized_href
+			|| 0 === strpos( $normalized_href, '#' )
+			|| 0 === strpos( $normalized_href, 'javascript:' );
+	}
+
+	/**
+	 * Return the safe browsing-context target for a generated action link.
+	 *
+	 * Existing explicit targets remain authoritative for backward compatibility.
+	 * Otherwise, pseudo-action links receive `_self` before browser event dispatch,
+	 * preventing an embedding document's default target from opening another page.
+	 *
+	 * @param mixed $href       Link value to classify.
+	 * @param array $attributes Optional attributes already supplied by the caller.
+	 *
+	 * @return string `_self` for an un-targeted pseudo-action link, otherwise empty.
+	 */
+	function wpbc_get_pseudo_action_target( $href, $attributes = array() ) {
+
+		if (
+			is_array( $attributes )
+			&& isset( $attributes['target'] )
+			&& is_scalar( $attributes['target'] )
+			&& '' !== trim( (string) $attributes['target'] )
+		) {
+			return '';
+		}
+
+		return wpbc_is_pseudo_action_href( $href ) ? '_self' : '';
+	}
+
+	/**
 	 * Get Logo for conversation.
 	 *
 	 * @param string $svg_color - main color.

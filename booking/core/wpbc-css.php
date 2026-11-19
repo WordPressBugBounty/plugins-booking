@@ -80,12 +80,12 @@ class WPBC_CSS extends WPBC_JS_CSS {
 			$wpbc_inline_css = '';
 			if ( wpbc_mu__is_simulated_login_as_user() ) {
 				// Mark last item in menu as a button.
-				$wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) a { font-weight: 600;background-color: #075c00;color: #fff;margin: 10px 10px 0;display: block;text-align: center;border-radius: 3px;transition: all .3s;box-shadow: none; } ';
-				$wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) { margin-top: 10px;border-top: 1px solid #535454; } ';
+				 $wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) a { background-color: #42464f; color: #fff; margin: 15px 5px 5px; display: block; text-align: center; border-radius: 3px; transition: all .3s; box-shadow: none; font-size: 0.9em; } ';
+				// $wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) { margin-top: 10px;border-top: 1px solid rgba(255, 255, 255, 0.18); } ';
 			} else {
 				// Horizontal Lines in Menu. // FixIn: 10.1.3.1.
-				$wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-child(4) a { border-top: 1px solid #535454;padding-top: 10px;margin-top: 6px; } ';
-				$wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) a { border-top: 1px solid #535454;padding-top: 10px;margin-top: 6px; } ';
+				// $wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-child(4) a { border-top: 1px solid rgba(255, 255, 255, 0.18);padding-top: 10px;margin-top: 6px; } ';
+				// $wpbc_inline_css .= ' #adminmenu #toplevel_page_wpbc .wp-submenu li:nth-last-child(1) a { border-top: 1px solid #535454;padding-top: 10px;margin-top: 6px; } ';
 			}
 			wp_add_inline_style( 'wpbc-admin-pages', $wpbc_inline_css );
 		}

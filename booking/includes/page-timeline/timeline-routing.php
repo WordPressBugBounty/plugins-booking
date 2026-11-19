@@ -81,6 +81,57 @@ function wpbc_timeline_get_versioned_navigation_title( $version ) {
 }
 
 /**
+ * Determine whether legacy Timeline navigation should be visible.
+ *
+ * The Advanced setting now represents the administration page generation as a
+ * whole. Its effective renderer includes feature availability, paid-version
+ * compatibility, and temporary support overrides, so the Timeline must follow
+ * that resolved policy rather than reading the stored option directly. Missing
+ * compatibility helpers fail open to the released legacy navigation.
+ *
+ * @return bool True when legacy administration pages are effective.
+ */
+function wpbc_timeline_should_show_legacy_admin_navigation() {
+	if ( ! function_exists( 'wpbc_catalogs_should_use_new_renderer' ) ) {
+		return true;
+	}
+
+	return ! wpbc_catalogs_should_use_new_renderer();
+}
+
+/**
+ * Remove the legacy Timeline peer while new administration pages are active.
+ *
+ * The legacy controller and direct `vm_calendar` route remain registered for
+ * compatibility. This adapter changes only the source-authorized horizontal
+ * presentation returned by Booking Modes.
+ *
+ * @param array  $navigation   Source-authorized horizontal navigation tree.
+ * @param string $mode_id      Selected Booking Mode identifier.
+ * @param string $active_page  Current page slug.
+ * @param string $active_tab   Current tab slug.
+ * @param string $active_subtab Current subtab slug.
+ *
+ * @return array Horizontal navigation with the legacy Timeline peer removed when required.
+ */
+function wpbc_timeline_filter_horizontal_navigation( $navigation, $mode_id, $active_page, $active_tab, $active_subtab ) {
+	unset( $mode_id, $active_page, $active_tab, $active_subtab );
+
+	if (
+		wpbc_timeline_should_show_legacy_admin_navigation()
+		|| ! is_array( $navigation )
+		|| empty( $navigation['wpbc'] )
+		|| ! is_array( $navigation['wpbc'] )
+	) {
+		return is_array( $navigation ) ? $navigation : array();
+	}
+
+	unset( $navigation['wpbc']['vm_calendar'] );
+
+	return $navigation;
+}
+
+/**
  * Adapt compiled V3 titles only inside the Timeline white navigation pack.
  *
  * Existing pages keep their translated labels and ordering. The new host uses
@@ -149,7 +200,9 @@ function wpbc_timeline_filter_sidebar_navigation( $navigation, $mode_id, $placem
 		$navigation['wpbc']['timeline']['title'] = wpbc_timeline_get_versioned_navigation_title( 'new' );
 	}
 
-	if ( isset( $navigation['wpbc']['calendar'] ) && is_array( $navigation['wpbc']['calendar'] ) ) {
+	if ( ! wpbc_timeline_should_show_legacy_admin_navigation() ) {
+		unset( $navigation['wpbc']['calendar'] );
+	} elseif ( isset( $navigation['wpbc']['calendar'] ) && is_array( $navigation['wpbc']['calendar'] ) ) {
 		$navigation['wpbc']['calendar']['title'] = wpbc_timeline_get_versioned_navigation_title( 'legacy' );
 	}
 

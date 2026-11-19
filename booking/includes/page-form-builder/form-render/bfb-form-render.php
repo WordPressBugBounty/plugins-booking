@@ -27,6 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  *     @type int|string $booking_type         Booking resource ID.
  *     @type array      $current_edit_booking Parsed booking data for "edit booking" mode.
+	 *     @type array      $custom_params        Validated shortcode custom parameters.
  * }
  * @return string Parsed HTML of the booking form.
  */
@@ -39,6 +40,7 @@ function wpbc_render_booking_form_shortcodes( $form, $args = array(), $req = arr
 	$defaults = array(
 		'booking_type'         => 1,
 		'current_edit_booking' => array(),
+		'custom_params'        => array(),
 	);
 
 	$args = wp_parse_args( $args, $defaults );
@@ -67,6 +69,7 @@ function wpbc_render_booking_form_shortcodes( $form, $args = array(), $req = arr
 	// === Pass runtime context regarding,  booking editing ===
 	$engine->current_resource_id  = (string) $req['current_resource_id'];
 	$engine->current_edit_booking = isset( $req['current_edit_booking'] ) ? (array) $req['current_edit_booking'] : array();
+	$engine->custom_params        = isset( $args['custom_params'] ) && is_array( $args['custom_params'] ) ? $args['custom_params'] : array();
 
 	// Info: Hook for addons. Filter raw form content just before shortcode parsing.
 	$form = apply_filters( 'wpbc_booking_form_content__before_shortcodes', $form, $args );

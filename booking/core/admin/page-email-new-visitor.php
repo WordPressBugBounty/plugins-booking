@@ -241,7 +241,7 @@ class WPBC_Emails_API_NewVisitor extends WPBC_Emails_API  {                     
                                                         <th scope="row">
                                                             <label class="wpbc-form-email" for="' 
                                                                              . esc_attr( 'new_visitor_from' ) 
-                                                            . '">' . wp_kses_post(  __('From' ,'booking') ) 
+                                                            . '">' . wp_kses_post(  _x( 'From', 'email sender', 'booking' ) ) 
                                                             . '</label>
                                                         </th>
                                                         <td><fieldset style="float:left;width:50%;margin-right:5%;">'

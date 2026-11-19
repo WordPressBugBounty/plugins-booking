@@ -79,6 +79,77 @@ function wpbc_get_wpbc_versions_numbers() {
 
 
 /**
+ * Get a changeover-time contract across mixed Free and Pro versions.
+ *
+ * Booking Calendar Free may be updated before Booking Calendar Pro. Pro
+ * versions that predate the data-only contract still expose the established
+ * changeover predicate and global time options. Prefer the current Pro
+ * contract when available; otherwise adapt those released legacy APIs into
+ * the minimum compatible contract used by Free runtime consumers.
+ *
+ * This function must remain Free-owned and must not use the Pro function name:
+ * defining a fallback under the Pro name could cause a redeclaration fatal
+ * when a current Pro version loads later in the same request.
+ *
+ * @param int          $resource_id Booking Resource ID.
+ * @param string|false $request_uri Request URI used for legacy page exceptions,
+ *                                  or false to use the current request.
+ *
+ * @return array<string,mixed> Normalized, data-only changeover contract.
+ */
+function wpbc_get_changeover_time_field_contract_compat( $resource_id, $request_uri = false ) {
+	$resource_id = absint( $resource_id );
+
+	if ( function_exists( 'wpbc_get_changeover_time_field_contract' ) ) {
+		$changeover_contract = wpbc_get_changeover_time_field_contract( $resource_id, $request_uri );
+		if ( is_array( $changeover_contract ) ) {
+			return $changeover_contract;
+		}
+	}
+
+	$is_master_enabled = 'On' === get_bk_option( 'booking_range_selection_time_is_active' );
+	$is_active         = function_exists( 'wpbc_is_booking_used_check_in_out_time' )
+		&& wpbc_is_booking_used_check_in_out_time( $request_uri, $resource_id );
+	$start_time        = sanitize_text_field( (string) get_bk_option( 'booking_range_selection_start_time' ) );
+	$end_time          = sanitize_text_field( (string) get_bk_option( 'booking_range_selection_end_time' ) );
+	$is_valid          = 1 === preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start_time )
+		&& 1 === preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end_time );
+
+	return array(
+		'schema_version'     => 1,
+		'is_active'          => (bool) $is_active,
+		'is_valid'           => $is_valid,
+		'start_time'         => $is_valid ? $start_time : '',
+		'end_time'           => $is_valid ? $end_time : '',
+		'configured_mode'    => 'global',
+		'effective_mode'     => 'global',
+		'source'             => 'global',
+		'source_resource_id' => 0,
+		'inherited'          => false,
+		'fallback_used'      => false,
+		'master_enabled'     => $is_master_enabled,
+		'warning'            => '',
+		'fields'             => array(
+			array(
+				'key'            => 'starttime',
+				'source_type'    => 'starttime',
+				'runtime_source' => 'legacy_changeover_options',
+				'is_editable'    => false,
+				'value'          => $is_valid ? $start_time : '',
+			),
+			array(
+				'key'            => 'endtime',
+				'source_type'    => 'endtime',
+				'runtime_source' => 'legacy_changeover_options',
+				'is_editable'    => false,
+				'value'          => $is_valid ? $end_time : '',
+			),
+		),
+	);
+}
+
+
+/**
  * Prevent the legacy Pro Simple booking form branch from requiring a removed Free file.
  *
  * Pro versions before 11.4 require `page-form-simple.php` only when the legacy

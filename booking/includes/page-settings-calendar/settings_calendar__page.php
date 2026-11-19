@@ -1924,8 +1924,9 @@ class WPBC_Page_Settings_Calendar extends WPBC_Page_Structure {
 								<textarea id="booking_change_over__excerpt_on_pages" name="booking_change_over__excerpt_on_pages" rows="4" placeholder="/page-no-change-over/"><?php echo esc_textarea( $settings['booking_change_over__excerpt_on_pages'] ); ?></textarea>
 							</div>
 							<div class="wpbc_calendar_field_row">
-								<label for="booking_change_over__excerpt_bk_resources"><?php esc_html_e( 'Booking resource IDs', 'booking' ); ?></label>
+								<label for="booking_change_over__excerpt_bk_resources"><?php esc_html_e( 'Legacy Booking Form time exceptions', 'booking' ); ?></label>
 								<textarea id="booking_change_over__excerpt_bk_resources" name="booking_change_over__excerpt_bk_resources" rows="3" placeholder="17, 21, 34"><?php echo esc_textarea( $settings['booking_change_over__excerpt_bk_resources'] ); ?></textarea>
+								<p class="description"><?php esc_html_e( 'These Resource IDs keep Booking Form times for compatibility. Configure new Resource-specific behavior in Booking Calendar > Resources > Edit Resource > Changeover times.', 'booking' ); ?></p>
 							</div>
 						</div>
 					<?php

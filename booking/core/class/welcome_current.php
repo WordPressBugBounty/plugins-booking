@@ -4,6 +4,52 @@
 if ( !defined( 'ABSPATH' ) ) exit;
 
 /**
+ * Render the Booking Calendar 12.0.1 feature introduction.
+ *
+ * @param object $obj Welcome-page renderer and image loader.
+ *
+ * @return void
+ */
+function wpbc_welcome_section_12_0_1( $obj ) {
+	$section_parameters = array( 'version_num' => '12.0.1', 'show_expand' => false );
+	$obj->expand_section_start( $section_parameters );
+	?>
+	<div class="wpbc_wn_container">
+		<div class="wpbc_wn_section" style="gap: 10px 32px;">
+			<h2><?php esc_html_e( 'Set Check-in and Check-out Times per Resource', 'booking' ); ?></h2>
+			<div class="wpbc_wn_col" style="flex: 1 1 100%;margin: 0;">
+				<p><?php esc_html_e( 'Business Small and higher can now let each Booking Resource use the global changeover times, its own custom times, times from its Booking Form, or an inherited parent policy. The same effective times are used by booking forms, calendars, capacity checks, Google Calendar import, and availability search.', 'booking' ); ?></p>
+				<img
+					src="<?php echo esc_attr( $obj->section_img_url( '12.0.1/wp_booking_calendar__resource_changeover_times_placeholder.png' ) ); ?>"
+					width="1600"
+					height="900"
+					loading="lazy"
+					alt="<?php esc_attr_e( 'Booking Resource Inspector showing the Changeover times policy and custom check-in and check-out fields', 'booking' ); ?>"
+					style="margin:10px 0;width:98%;height:auto;"
+				/>
+			</div>
+		</div>
+
+		<div class="wpbc_wn_section" style="gap: 10px 32px;">
+			<h2><?php esc_html_e( 'Cleaner Administration Page Navigation', 'booking' ); ?></h2>
+			<div class="wpbc_wn_col" style="flex: 1 1 100%;margin: 0;">
+				<p><?php esc_html_e( 'The Advanced compatibility option is now named Use legacy pages. New-page mode keeps administration navigation and the WordPress admin bar focused on Timeline New and the new Seasons page, while legacy-page mode restores the previous destinations when you need them. The admin bar also honors your default Bookings destination and the selected Appointment or Rental menu. A subtle divider now separates Setup Wizard and release information from regular administration pages in every edition. Direct legacy URLs remain available for compatibility.', 'booking' ); ?></p>
+				<img
+					src="<?php echo esc_attr( $obj->section_img_url( '12.0.1/wp_booking_calendar__legacy_pages_navigation_placeholder.png' ) ); ?>"
+					width="1600"
+					height="900"
+					loading="lazy"
+					alt="<?php esc_attr_e( 'Booking Calendar administration navigation showing Timeline New without Timeline Legacy while new pages are selected', 'booking' ); ?>"
+					style="margin:10px 0;width:98%;height:auto;"
+				/>
+			</div>
+		</div>
+	</div>
+	<?php
+	$obj->expand_section_end();
+}
+
+/**
  * Render the Booking Calendar 12.0 feature introduction.
  *
  * The release overview intentionally uses English-only strings because this
@@ -230,6 +276,7 @@ function wpbc_welcome_section_12_0( $obj ) {
 				<ul>
 					<li><strong><?php echo esc_html( 'Use one consistent page header.' ); ?></strong> <?php echo esc_html( 'Authorized peer pages share a clear horizontal menu, current-page marker, breadcrumbs, version information, and responsive spacing without redundant one-link navigation rows.' ); ?></li>
 					<li><strong><?php echo esc_html( 'Reach Booking Forms quickly.' ); ?></strong> <?php echo esc_html( 'Booking Forms now appears directly in the native WordPress Booking Calendar submenu in Classic, Appointments, and Rentals, immediately before Settings.' ); ?></li>
+					<li><strong><?php echo esc_html( 'Find release highlights from the main menu.' ); ?></strong> <?php echo esc_html( 'What\'s New now appears after Settings and Setup Wizard with the same configured Settings access role, and remains before Upgrade to Pro in Free.' ); ?></li>
 				</ul>
 			</div>
 		</div>
@@ -818,7 +865,7 @@ function wpbc_welcome_section_11_7( $obj ) {
 					<li><?php echo 'Manage Resource pricing from the familiar Booking Calendar > Prices page with search, filtering, sorting, paging, layouts, customizable columns, and clear pricing previews.'; ?></li>
 					<li><?php echo 'Expand a Resource to open direct links for Base Cost, Seasonal Rates, Duration-Based Costs, Partial Payment, Early Booking, and Last-Minute adjustments, together with owner Pricing context and authorized external settings.'; ?></li>
 					<li><?php echo 'The right-side inspector keeps each pricing area focused, validates current authorized values before saving, and protects changes made by another request.'; ?></li>
-					<li><?php echo 'Need more time before switching? Enable Use legacy catalog pages to temporarily restore the previous Prices listing without migrating or resetting pricing data.'; ?></li>
+					<li><?php echo 'Need more time before switching? Enable Use legacy pages to temporarily restore the previous Prices listing without migrating or resetting pricing data.'; ?></li>
 					<li><?php echo 'Catalog previews cover Resource-owned pricing. Booking Form option costs, coupons, taxes, payment fees, additional Resources, and other later adjustments can still change the final booking total.'; ?></li>
 				</ul>
 			</div>

@@ -280,8 +280,9 @@ final class WPBC_Setup_Wizard_Booking_Form_Template_Module implements WPBC_Setup
 	 * @return void
 	 */
 	public function enqueue_assets( $module_url, $asset_version, $shared_style_handle, $shared_script_handle ) {
-		$module_url = trailingslashit( $module_url );
+		$module_url          = trailingslashit( $module_url );
 		$script_dependencies = array( $shared_script_handle );
+		$is_live_demo        = function_exists( 'wpbc_is_this_demo' ) && wpbc_is_this_demo();
 
 		if ( class_exists( 'WPBC_BFB_Preview_Service' ) ) {
 			WPBC_BFB_Preview_Service::get_instance()->enqueue_inline_preview_assets();
@@ -297,13 +298,17 @@ final class WPBC_Setup_Wizard_Booking_Form_Template_Module implements WPBC_Setup
 				'ajax_url'       => admin_url( 'admin-ajax.php' ),
 				'nonce'          => wp_create_nonce( WPBC_Setup_Wizard_Ajax::NONCE_ACTION ),
 				'preview_action' => WPBC_Setup_Wizard_Booking_Form_Preview_Ajax::ACTION,
-				'i18n' => array(
-					'template_required'     => __( 'Choose a booking form template.', 'booking' ),
-					'usage_required'        => __( 'Choose how customers will open the booking form.', 'booking' ),
-					'no_matching_templates' => __( 'No templates match this search and filter.', 'booking' ),
-					'preview_loading'       => __( 'Loading the interactive booking form preview.', 'booking' ),
-					'preview_error'         => __( 'The interactive preview could not be loaded. Try refreshing it.', 'booking' ),
-					'preview_open_error'    => __( 'The full-site preview could not be opened. Try again.', 'booking' ),
+				'is_live_demo'   => $is_live_demo,
+				'i18n'           => array(
+					'template_required'               => __( 'Choose a booking form template.', 'booking' ),
+					'usage_required'                  => __( 'Choose how customers will open the booking form.', 'booking' ),
+					'no_matching_templates'           => __( 'No templates match this search and filter.', 'booking' ),
+					'preview_loading'                 => __( 'Loading the interactive booking form preview.', 'booking' ),
+					'preview_error'                   => __( 'The interactive preview could not be loaded. Try refreshing it.', 'booking' ),
+					'preview_open_error'              => __( 'The full-site preview could not be opened. Try again.', 'booking' ),
+					'preview_live_demo_blocked_error' => __( 'The interactive Booking Form preview is limited in this Booking Calendar live demo. This limitation does not apply to Booking Calendar installed on your own site.', 'booking' ),
+					'preview_blocked_error'           => __( 'The web server blocked the preview request before Booking Calendar could process it. Ask your server administrator to allow this WordPress AJAX request, then try again.', 'booking' ),
+					'preview_response_error'          => __( 'The preview server returned an unexpected response instead of JSON. Try again or contact your server administrator.', 'booking' ),
 				),
 			)
 		);

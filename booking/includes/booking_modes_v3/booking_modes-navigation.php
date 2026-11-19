@@ -81,15 +81,95 @@ function wpbc_booking_modes_v3_compile_root_navigation( $legacy_roots, $sidebar 
  */
 function wpbc_booking_modes_v3_compile_horizontal_navigation( $source_navigation, $active_page, $active_tab, $active_subtab ) {
 	WPBC_Booking_Modes_V3_Source_Index::get_instance()->capture( $source_navigation );
+	$definition = wpbc_booking_modes_v3_get_selected_definition();
 
-	return WPBC_Booking_Modes_V3_Compiler::get_instance()->compile_horizontal(
+	$compiled_navigation = WPBC_Booking_Modes_V3_Compiler::get_instance()->compile_horizontal(
 		$source_navigation,
-		wpbc_booking_modes_v3_get_selected_definition(),
+		$definition,
 		WPBC_Booking_Modes_V3_Compiler::get_current_edition_id(),
 		$active_page,
 		$active_tab,
 		$active_subtab
 	);
+
+	/**
+	 * Filter source-authorized horizontal navigation for the current host.
+	 *
+	 * Callbacks may remove or reorder existing peers. The constraint pass below
+	 * restores every node from the compiled source, so a callback cannot forge a
+	 * URL, capability, callback, route, or presentation payload.
+	 *
+	 * @since 12.0.1
+	 *
+	 * @param array  $compiled_navigation Compiled horizontal navigation tree.
+	 * @param string $mode_id             Selected Booking Mode identifier.
+	 * @param string $active_page         Current page slug.
+	 * @param string $active_tab          Current tab slug.
+	 * @param string $active_subtab       Current subtab slug.
+	 */
+	$filtered_navigation = apply_filters(
+		'wpbc_booking_modes_resolved_horizontal_navigation',
+		$compiled_navigation,
+		$definition['id'],
+		$active_page,
+		$active_tab,
+		$active_subtab
+	);
+
+	return wpbc_booking_modes_v3_enforce_horizontal_navigation_constraints(
+		is_array( $filtered_navigation ) ? $filtered_navigation : $compiled_navigation,
+		$compiled_navigation
+	);
+}
+
+/**
+ * Reapply source authority after horizontal-navigation filtering.
+ *
+ * The filter may remove or reorder registered roots and peers, but every
+ * retained node is restored from the compiler-owned tree. This keeps domain
+ * visibility adapters presentation-only and prevents forged destinations.
+ *
+ * @since 12.0.1
+ *
+ * @param array $filtered_navigation Navigation returned by the result filter.
+ * @param array $compiled_navigation Source-authorized navigation before filtering.
+ *
+ * @return array Safe horizontal navigation containing only compiled nodes.
+ */
+function wpbc_booking_modes_v3_enforce_horizontal_navigation_constraints( $filtered_navigation, $compiled_navigation ) {
+	if ( ! is_array( $filtered_navigation ) || ! is_array( $compiled_navigation ) ) {
+		return is_array( $compiled_navigation ) ? $compiled_navigation : array();
+	}
+
+	$normalized_navigation = array();
+	$filtered_roots = array_slice(
+		$filtered_navigation,
+		0,
+		WPBC_Booking_Modes_V3_Definition_Validator::MAX_COLLECTION_ENTRIES,
+		true
+	);
+
+	foreach ( $filtered_roots as $root_key => $filtered_nodes ) {
+		if (
+			! isset( $compiled_navigation[ $root_key ] )
+			|| ! is_array( $compiled_navigation[ $root_key ] )
+			|| ! is_array( $filtered_nodes )
+		) {
+			continue;
+		}
+
+		$normalized_nodes = array();
+		foreach ( array_slice( $filtered_nodes, 0, WPBC_Booking_Modes_V3_Definition_Validator::MAX_COLLECTION_ENTRIES, true ) as $node_key => $filtered_node ) {
+			unset( $filtered_node );
+			if ( array_key_exists( $node_key, $compiled_navigation[ $root_key ] ) ) {
+				$normalized_nodes[ $node_key ] = $compiled_navigation[ $root_key ][ $node_key ];
+			}
+		}
+
+		$normalized_navigation[ $root_key ] = $normalized_nodes;
+	}
+
+	return $normalized_navigation;
 }
 
 /**
@@ -160,6 +240,7 @@ function wpbc_booking_modes_v3_filter_wordpress_submenu() {
 		$compiled
 	);
 	$authorized_submenu = wpbc_booking_modes_v3_add_native_booking_forms_action( $authorized_submenu, $definition );
+	$authorized_submenu = wpbc_booking_modes_v3_add_native_whats_new_action( $authorized_submenu );
 	$submenu['wpbc']     = wpbc_booking_modes_v3_add_native_upgrade_action( $authorized_submenu );
 }
 add_action( 'admin_menu', 'wpbc_booking_modes_v3_filter_wordpress_submenu', 9999 );
@@ -266,6 +347,76 @@ function wpbc_booking_modes_v3_filter_native_booking_forms_submenu_file( $submen
 add_filter( 'submenu_file', 'wpbc_booking_modes_v3_filter_native_booking_forms_submenu_file', 10, 2 );
 
 /**
+ * Place the WPBC-owned What's New page after Settings and Setup Wizard.
+ *
+ * The page controller is registered independently, but the selected Booking
+ * Mode compiles the visible native submenu at a later priority. Rebuilding this
+ * one WPBC-owned row after source-constraint enforcement preserves the page
+ * while copying the exact capability from the authorized Settings row. If
+ * Settings is unavailable, What's New is omitted instead of broadening access.
+ * Existing rows are removed before insertion so filters cannot duplicate or
+ * leave the page at its former Dashboard-era position.
+ *
+ * @since 12.0.1
+ *
+ * @param array $native_submenu Authorized native Booking Calendar submenu rows.
+ *
+ * @return array Native submenu rows with What's New in its authorized position.
+ */
+function wpbc_booking_modes_v3_add_native_whats_new_action( $native_submenu ) {
+	if ( ! is_array( $native_submenu ) || empty( $native_submenu ) ) {
+		return is_array( $native_submenu ) ? $native_submenu : array();
+	}
+
+	$native_submenu_without_whats_new = array();
+	foreach ( $native_submenu as $native_submenu_row ) {
+		$row_slug = is_array( $native_submenu_row ) && isset( $native_submenu_row[2] ) && is_scalar( $native_submenu_row[2] )
+			? sanitize_key( (string) $native_submenu_row[2] )
+			: '';
+		if ( 'wpbc-about' !== $row_slug ) {
+			$native_submenu_without_whats_new[] = $native_submenu_row;
+		}
+	}
+
+	$settings_row_index  = null;
+	$setup_row_index     = null;
+	$settings_capability = '';
+	foreach ( $native_submenu_without_whats_new as $row_index => $native_submenu_row ) {
+		if ( ! is_array( $native_submenu_row ) || ! isset( $native_submenu_row[2] ) || ! is_scalar( $native_submenu_row[2] ) ) {
+			continue;
+		}
+
+		$row_slug = sanitize_key( (string) $native_submenu_row[2] );
+		if ( 'wpbc-settings' === $row_slug ) {
+			$settings_row_index  = $row_index;
+			$settings_capability = isset( $native_submenu_row[1] ) && is_string( $native_submenu_row[1] )
+				? $native_submenu_row[1]
+				: '';
+		}
+		if ( 'wpbc-setup' === $row_slug ) {
+			$setup_row_index = $row_index;
+		}
+	}
+
+	if ( null === $settings_row_index || '' === $settings_capability ) {
+		return $native_submenu_without_whats_new;
+	}
+
+	$anchor_row_index = null !== $setup_row_index
+		? max( (int) $settings_row_index, (int) $setup_row_index )
+		: (int) $settings_row_index;
+	$whats_new_row    = array(
+		esc_html__( 'What\'s New', 'booking' ),
+		$settings_capability,
+		'wpbc-about',
+	);
+
+	array_splice( $native_submenu_without_whats_new, $anchor_row_index + 1, 0, array( $whats_new_row ) );
+
+	return $native_submenu_without_whats_new;
+}
+
+/**
  * Check whether the native WordPress submenu should show the Free upgrade action.
  *
  * The existing Booking Calendar preference and edition checks remain authoritative,
@@ -323,14 +474,22 @@ function wpbc_booking_modes_v3_add_native_upgrade_action( $native_submenu ) {
 }
 
 /**
- * Enqueue the scoped native-menu upgrade style wherever WordPress renders it.
+ * Enqueue scoped Booking Calendar native-menu styles.
+ *
+ * The WordPress administration menu remains visible on unrelated admin pages,
+ * and paid editions do not render the Free upgrade action. Load the small,
+ * WPBC-scoped stylesheet whenever the current user has an authorized Booking
+ * Calendar submenu so shared structural styling remains consistent everywhere.
  *
  * @since 11.8.0
+ * @since 12.0.1 Loads structural native-menu styles in every edition.
  *
  * @return void
  */
-function wpbc_booking_modes_v3_enqueue_native_upgrade_style() {
-	if ( ! wpbc_booking_modes_v3_should_show_native_upgrade_action() ) {
+function wpbc_booking_modes_v3_enqueue_native_menu_style() {
+	global $submenu;
+
+	if ( ! isset( $submenu['wpbc'] ) || ! is_array( $submenu['wpbc'] ) || empty( $submenu['wpbc'] ) ) {
 		return;
 	}
 
@@ -340,6 +499,22 @@ function wpbc_booking_modes_v3_enqueue_native_upgrade_style() {
 		array(),
 		WP_BK_VERSION_NUM
 	);
+}
+
+/**
+ * Retain the native upgrade-style action callback as a compatibility wrapper.
+ *
+ * Existing integrations may inspect or remove this exact callback from
+ * `admin_enqueue_scripts`, so it continues to delegate without a deprecation
+ * notice while the accurately named function owns the implementation.
+ *
+ * @since 11.8.0
+ * @since 12.0.1 Delegates to the all-edition native-menu style loader.
+ *
+ * @return void
+ */
+function wpbc_booking_modes_v3_enqueue_native_upgrade_style() {
+	wpbc_booking_modes_v3_enqueue_native_menu_style();
 }
 add_action( 'admin_enqueue_scripts', 'wpbc_booking_modes_v3_enqueue_native_upgrade_style', 20 );
 

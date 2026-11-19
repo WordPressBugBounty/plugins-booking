@@ -21,8 +21,17 @@ function wpbc_settings_messages_ajax_save() {
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing
 	if ( isset( $_POST['reset_all'] ) && is_scalar( $_POST['reset_all'] ) && '1' === wp_unslash( $_POST['reset_all'] ) ) {
-		update_bk_option( 'booking_frontend_messages', array( 'version' => 1, 'messages' => array(), 'enabled' => array() ) );
-		wp_send_json_success( array( 'message' => __( 'All form messages were restored to plugin defaults.', 'booking' ) ) );
+		$duration_limits = wpbc_frontend_messages__get_error_duration_limits();
+		update_bk_option(
+			'booking_frontend_messages',
+			array(
+				'version'                => 1,
+				'messages'               => array(),
+				'enabled'                => array(),
+				'error_message_duration' => $duration_limits['default'],
+			)
+		);
+		wp_send_json_success( array( 'message' => __( 'All form messages and display options were restored to plugin defaults.', 'booking' ) ) );
 	}
 
 	$settings = wpbc_settings_messages__validate_data( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing

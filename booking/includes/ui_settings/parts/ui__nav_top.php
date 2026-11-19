@@ -219,7 +219,7 @@ function wpbc_ui__top_nav__dropdown__wpbc() {
 	$el_arr['items'][] = array(
 		'type'  => 'link',
 		'title' => __( 'What\'s New', 'booking' ) . ' <span style="float:right">' . esc_attr( WP_BK_VERSION_NUM ) . '</span>',
-		'url'   => esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'index.php' ) ) ),
+		'url'   => esc_url( admin_url( add_query_arg( array( 'page' => 'wpbc-about' ), 'admin.php' ) ) ),
 	);
 //	$el_arr['items'][] = array(
 //		'type'  => 'link',
