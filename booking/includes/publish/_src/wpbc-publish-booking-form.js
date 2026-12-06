@@ -174,7 +174,7 @@
 		).done(
 			function( response ) {
 				var result = response && response.data ? response.data : {};
-				var pages = $.isArray( result.pages ) ? result.pages : [];
+				var pages = Array.isArray( result.pages ) ? result.pages : [];
 
 				if ( ! response || ! response.success ) {
 					show_error( result.message || i18n.generic_error || 'Unable to load pages.' );
@@ -280,7 +280,7 @@
 			show_error( i18n.select_page || 'Please select an existing page.' );
 			return;
 		}
-		if ( 'create' === publish_mode && ! $.trim( request_data.page_title ) ) {
+		if ( 'create' === publish_mode && '' === String( request_data.page_title ).trim() ) {
 			show_error( i18n.enter_page_title || 'Please enter a page title.' );
 			return;
 		}

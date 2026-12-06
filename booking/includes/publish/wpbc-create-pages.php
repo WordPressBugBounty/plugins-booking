@@ -590,6 +590,25 @@ function wpbc_get_activation_booking_form_page_configs() {
 
 
 /**
+ * Get the shortcode for an automatically configured Appointment page.
+ *
+ * Free publishing defaults to selecting the sole compatible Provider at
+ * runtime. Callers that already opt into this behavior may pass true explicitly.
+ * This does not change the default for manually authored shortcodes.
+ *
+ * @param bool|null $auto_select_provider Whether to opt in, or null to use the edition default.
+ * @return string Appointment shortcode for the page.
+ */
+function wpbc_get_appointment_page_shortcode( $auto_select_provider = null ) {
+	if ( null === $auto_select_provider ) {
+		$auto_select_provider = 'free' === wpbc_get_version_type__and_mu();
+	}
+
+	return $auto_select_provider ? "[booking_appointment auto_select_provider='on']" : '[booking_appointment]';
+}
+
+
+/**
  * Get starter page definitions created during plugin activation.
  *
 	 * Legacy starter pages keep using their dedicated custom booking forms. The
@@ -632,7 +651,7 @@ function wpbc_get_activation_booking_page_configs() {
 		'legacy_page_slugs' => array( 'wpbc-appointment-booking' ),
 		'page_title'        => esc_html__( 'Book an Appointment', 'booking' ),
 		'button_title'      => esc_html__( 'Appointment booking form', 'booking' ),
-		'shortcode'         => '[booking_appointment]',
+		'shortcode'         => wpbc_get_appointment_page_shortcode( true ),
 		'shortcode_checks'  => array( '[booking_appointment]', '[booking_appointment ' ),
 		'resource_id'       => 0,
 	);

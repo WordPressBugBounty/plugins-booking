@@ -98,7 +98,7 @@ function wpbc_ui__timeline__resource_selection() {
 	?>
 	<script type="text/javascript">
 		function wpbc_timeline_view__choozen__remove_all_options(selectbox_id) {
-			jQuery( selectbox_id + ' option' ).removeAttr( 'selected' );    	// Disable selection in the real selectbox.
+			jQuery( selectbox_id + ' option' ).prop( 'selected', false );
 			jQuery( selectbox_id ).trigger( 'chosen:updated' );            		// Remove all fields from the Choozen field	// FixIn: 8.7.9.9.
 		}
 		function wpbc_timeline_view__reload_page__for_selected_resources() {
@@ -249,9 +249,9 @@ function wpbc_ui__choosen( $selector_id, $selector_arr, $text_empty_selection ) 
 						// So we are having aready values.
 						jQuery.each( jQuery( "#<?php echo esc_attr( $selector_id ); ?>" ).val(), function (index, value) {
 							if ( value.indexOf( ',' ) > 0 ) {                                                                             // Ok we are have array with  all booking resources ID.
-								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' + ' option' ).removeAttr( 'selected' );                // Disable selection in the real selectbox.
-								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' + ' option:first-child' ).prop( "selected", true );    // Disable selection in the real selectbox.
-								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' ).trigger( 'liszt:updated' );                          // Update all fields from the Choozen field.
+								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' + ' option' ).prop( 'selected', false );
+								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' + ' option:first-child' ).prop( 'selected', true );
+								jQuery( '#<?php echo esc_attr( $selector_id ); ?>' ).trigger( 'chosen:updated' );
 								var my_message = '<?php echo esc_js( __( 'Please note, its not possible to add new resources, if "All resources" option is selected. Please clear the selection, then add new resources.', 'booking' ) ); ?>';
 								wpbc_admin_show_message( my_message, 'warning', 10000 );
 							}

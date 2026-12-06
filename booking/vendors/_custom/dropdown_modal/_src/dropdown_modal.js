@@ -28,7 +28,11 @@ if (typeof jQuery === 'undefined') {
   // MODAL CLASS DEFINITION
   // ======================
 
+  var focus_owner = null
+
   var Modal = function (element, options) {
+    var modal = this
+
     this.options             = options
     this.$body               = $(document.body)
     this.$element            = $(element)
@@ -38,13 +42,53 @@ if (typeof jQuery === 'undefined') {
     this.originalBodyPad     = null
     this.scrollbarWidth      = 0
     this.ignoreBackdropClick = false
+    this.show_sequence       = 0
+    this.focus_return_target  = null
+
+    this.dismiss_handler = function (e) {
+      modal.hide(e)
+    }
+
+    this.focus_handler = function (e) {
+      if (modal.$element[0] !== e.target && !modal.$element.has(e.target).length) {
+        modal.$element.trigger('focus')
+      }
+    }
+
+    this.escape_handler = function (e) {
+      if (e.key === 'Escape' || e.which === 27) modal.hide()
+    }
+
+    this.resize_handler = function (e) {
+      modal.handleUpdate(e)
+    }
+
+    this.backdrop_handler = function (e) {
+      if (modal.ignoreBackdropClick) {
+        modal.ignoreBackdropClick = false
+        return
+      }
+      if (e.target !== e.currentTarget) return
+      if (modal.options.backdrop === 'static') modal.$element[0].focus()
+      else modal.hide()
+    }
+
+    this.dialog_mouseup_handler = function (e) {
+      if ($(e.target).is(modal.$element)) modal.ignoreBackdropClick = true
+    }
+
+    this.dialog_mousedown_handler = function () {
+      modal.$element
+        .off('mouseup.dismiss.wpbc.modal', modal.dialog_mouseup_handler)
+        .one('mouseup.dismiss.wpbc.modal', modal.dialog_mouseup_handler)
+    }
 
     if (this.options.remote) {
       this.$element
         .find('.modal-content')
-        .load(this.options.remote, $.proxy(function () {
-          this.$element.trigger('loaded.wpbc.modal')
-        }, this))
+        .load(this.options.remote, function () {
+          modal.$element.trigger('loaded.wpbc.modal')
+        })
     }
   }
 
@@ -64,6 +108,11 @@ if (typeof jQuery === 'undefined') {
     return this.isShown ? this.hide() : this.show(_relatedTarget)
   }
 
+  /**
+   * Show the dialog and remember its opener for the completed close.
+   * @param {HTMLElement} [_relatedTarget] Visible control that should regain focus.
+   * @returns {void}
+   */
   Modal.prototype.show = function (_relatedTarget) {
     var that = this
     var e    = $.Event('show.wpbc.modal', { relatedTarget: _relatedTarget })
@@ -72,7 +121,14 @@ if (typeof jQuery === 'undefined') {
 
     if (this.isShown || e.isDefaultPrevented()) return
 
+    var show_sequence = ++this.show_sequence
     this.isShown = true
+    this.ignoreBackdropClick = false
+    this.focus_return_target = _relatedTarget
+
+    // A reopen can supersede the previous modal and backdrop transitions.
+    if (this.originalBodyPad !== null) this.resetScrollbar()
+    if (this.$backdrop) this.removeBackdrop()
 
     this.checkScrollbar()
     this.setScrollbar()
@@ -81,15 +137,12 @@ if (typeof jQuery === 'undefined') {
     this.escape()
     this.resize()
 
-    this.$element.on('click.dismiss.wpbc.modal', '[data-dismiss="modal"]', $.proxy(this.hide, this))
-
-    this.$dialog.on('mousedown.dismiss.wpbc.modal', function () {
-      that.$element.one('mouseup.dismiss.wpbc.modal', function (e) {
-        if ($(e.target).is(that.$element)) that.ignoreBackdropClick = true
-      })
-    })
+    this.$element.on('click.dismiss.wpbc.modal', '[data-dismiss="modal"]', this.dismiss_handler)
+    this.$dialog.on('mousedown.dismiss.wpbc.modal', this.dialog_mousedown_handler)
 
     this.backdrop(function () {
+      if (!that.isShown || that.show_sequence !== show_sequence) return
+
       var transition = $.support.transition && that.$element.hasClass('fade')
 
       if (!that.$element.parent().length) {
@@ -97,6 +150,7 @@ if (typeof jQuery === 'undefined') {
       }
 
       that.$element
+        .removeAttr('aria-hidden')
         .show()
         .scrollTop(0)
 
@@ -117,7 +171,9 @@ if (typeof jQuery === 'undefined') {
       transition ?
         that.$dialog // wait for modal to slide in
           .one('bsTransitionEnd', function () {
-            that.$element.trigger('focus').trigger(e)
+            if (that.isShown && that.show_sequence === show_sequence) {
+              that.$element.trigger('focus').trigger(e)
+            }
           })
           .emulateTransitionEnd(Modal.TRANSITION_DURATION) :
         that.$element.trigger('focus').trigger(e)
@@ -125,6 +181,8 @@ if (typeof jQuery === 'undefined') {
   }
 
   Modal.prototype.hide = function (e) {
+    var modal = this
+    var show_sequence = this.show_sequence
     if (e) e.preventDefault()
 
     e = $.Event('hide.wpbc.modal')
@@ -138,60 +196,67 @@ if (typeof jQuery === 'undefined') {
     this.escape()
     this.resize()
 
-	  if ( this.options.enforceFocus !== false ) {
-		  $( document ).off( 'focusin.wpbc.modal' );
-	  }
-
+    if (focus_owner === this) {
+      $(document).off('focusin.wpbc.modal', this.focus_handler)
+      focus_owner = null
+    }
 
     this.$element
       .removeClass('in')
-      .off('click.dismiss.wpbc.modal')
-      .off('mouseup.dismiss.wpbc.modal')
+      .off('click.dismiss.wpbc.modal', '[data-dismiss="modal"]', this.dismiss_handler)
+      .off('click.dismiss.wpbc.modal', this.backdrop_handler)
+      .off('mouseup.dismiss.wpbc.modal', this.dialog_mouseup_handler)
 
-    this.$dialog.off('mousedown.dismiss.wpbc.modal')
+    this.$dialog.off('mousedown.dismiss.wpbc.modal', this.dialog_mousedown_handler)
 
     $.support.transition && this.$element.hasClass('fade') ?
       this.$element
-        .one('bsTransitionEnd', $.proxy(this.hideModal, this))
+        .one('bsTransitionEnd', function () {
+          if (!modal.isShown && modal.show_sequence === show_sequence) modal.hideModal()
+        })
         .emulateTransitionEnd(Modal.TRANSITION_DURATION) :
       this.hideModal()
   }
 
   Modal.prototype.enforceFocus = function () {
-    $(document)
-      .off('focusin.wpbc.modal') // guard against infinite focus loop
-      .on('focusin.wpbc.modal', $.proxy(function (e) {
-        if (this.$element[0] !== e.target && !this.$element.has(e.target).length) {
-          this.$element.trigger('focus')
-        }
-      }, this))
+    // Only the most recently opened modal should redirect document focus.
+    if (focus_owner) $(document).off('focusin.wpbc.modal', focus_owner.focus_handler)
+    focus_owner = this
+    $(document).on('focusin.wpbc.modal', this.focus_handler)
   }
 
   Modal.prototype.escape = function () {
+    this.$element.off('keydown.dismiss.wpbc.modal', this.escape_handler)
     if (this.isShown && this.options.keyboard) {
-      this.$element.on('keydown.dismiss.wpbc.modal', $.proxy(function (e) {
-        e.which == 27 && this.hide()
-      }, this))
-    } else if (!this.isShown) {
-      this.$element.off('keydown.dismiss.wpbc.modal')
+      this.$element.on('keydown.dismiss.wpbc.modal', this.escape_handler)
     }
   }
 
   Modal.prototype.resize = function () {
+    $(window).off('resize.wpbc.modal', this.resize_handler)
     if (this.isShown) {
-      $(window).on('resize.wpbc.modal', $.proxy(this.handleUpdate, this))
-    } else {
-      $(window).off('resize.wpbc.modal')
+      $(window).on('resize.wpbc.modal', this.resize_handler)
     }
   }
 
   Modal.prototype.hideModal = function () {
     var that = this
-    this.$element.hide()
+    var show_sequence = this.show_sequence
+    this.$element.hide().attr('aria-hidden', 'true')
     this.backdrop(function () {
+      if (that.isShown || that.show_sequence !== show_sequence) return
+
       that.$body.removeClass('modal-open')
       that.resetAdjustments()
       that.resetScrollbar()
+      that.originalBodyPad = null
+
+      var $focus_return_target = $(that.focus_return_target)
+      that.focus_return_target = null
+      if (!focus_owner && $focus_return_target.is(':visible') && !$focus_return_target.is(':disabled')) {
+        $focus_return_target.trigger('focus')
+      }
+
       that.$element.trigger('hidden.wpbc.modal')
     })
   }
@@ -212,16 +277,7 @@ if (typeof jQuery === 'undefined') {
         .addClass('modal-backdrop ' + animate)
         .appendTo(this.$body)
 
-      this.$element.on('click.dismiss.wpbc.modal', $.proxy(function (e) {
-        if (this.ignoreBackdropClick) {
-          this.ignoreBackdropClick = false
-          return
-        }
-        if (e.target !== e.currentTarget) return
-        this.options.backdrop == 'static'
-          ? this.$element[0].focus()
-          : this.hide()
-      }, this))
+      this.$element.on('click.dismiss.wpbc.modal', this.backdrop_handler)
 
       if (doAnimate) this.$backdrop[0].offsetWidth // force reflow
 
@@ -236,14 +292,16 @@ if (typeof jQuery === 'undefined') {
         callback()
 
     } else if (!this.isShown && this.$backdrop) {
-      this.$backdrop.removeClass('in')
+      var $closing_backdrop = this.$backdrop.removeClass('in')
 
       var callbackRemove = function () {
+        if (that.$backdrop !== $closing_backdrop) return
+
         that.removeBackdrop()
         callback && callback()
       }
       $.support.transition && this.$element.hasClass('fade') ?
-        this.$backdrop
+        $closing_backdrop
           .one('bsTransitionEnd', callbackRemove)
           .emulateTransitionEnd(Modal.BACKDROP_TRANSITION_DURATION) :
         callbackRemove()
@@ -342,16 +400,11 @@ if (typeof jQuery === 'undefined') {
     var $this   = $(this)
     var href    = $this.attr('href')
     var $target = $($this.attr('data-target') || (href && href.replace(/.*(?=#[^\s]+$)/, ''))) // strip for ie7
-    var option  = $target.data('wpbc.modal') ? 'toggle' : $.extend({ remote: !/#/.test(href) && href }, $target.data(), $this.data())
+    var modal   = $target.data('wpbc.modal')
+    var option  = modal ? 'toggle' : $.extend({ remote: !/#/.test(href) && href }, $target.data(), $this.data())
 
     if ($this.is('a')) e.preventDefault()
 
-    $target.one('show.wpbc.modal', function (showEvent) {
-      if (showEvent.isDefaultPrevented()) return // only register focus restorer if modal will actually get shown
-      $target.one('hidden.wpbc.modal', function () {
-        $this.is(':visible') && $this.trigger('focus')
-      })
-    })
     Plugin.call($target, option, this)
   })
 

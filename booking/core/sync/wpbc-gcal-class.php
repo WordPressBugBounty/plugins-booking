@@ -727,7 +727,7 @@ class WPBC_Google_Calendar {
             ?>
             <?php // Headers  ?>
             <tr>
-                <th style="text-align:center;width:15px;"><input type="checkbox" onclick="javascript:jQuery('#gcal_imported_events<?php echo esc_attr( $this->getResource() ); ?> .events_items').attr('checked', this.checked);" class="" id="events_items_all"  name="events_items_all" /></th>
+                <th style="text-align:center;width:15px;"><input type="checkbox" onclick="javascript:jQuery('#gcal_imported_events<?php echo esc_attr( $this->getResource() ); ?> .events_items').prop('checked', this.checked);" class="" id="events_items_all"  name="events_items_all" /></th>
                 <th style="text-align:center;width:10px;height:35px;"> <?php esc_html_e('ID' ,'booking'); ?> </th>
                 <th style="text-align:center;height:35px;width:220px;" style="border-left: 1px solid #ccc;"> <?php esc_html_e('Title' ,'booking'); ?> </th>
                 <th style="text-align:center;"> <?php esc_html_e('Info' ,'booking'); ?> </th>

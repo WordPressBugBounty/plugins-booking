@@ -451,7 +451,7 @@ $.extend(Datepick.prototype, {
 		var useTR = this._get(inst, 'useThemeRoller') ? 1 : 0;
 		if (inst.inline)
 			$target.children('.' + this._disableClass[useTR]).remove().end().
-				find('select').attr('disabled', '');
+				find('select').prop('disabled', false);
 		else {
 			target.disabled = false;
 			inst.siblings.filter('button.' + this._triggerClass[useTR]).
@@ -485,7 +485,7 @@ $.extend(Datepick.prototype, {
 				'width: ' + inline.width() + 'px; height: ' + inline.height() +
 				'px; left: ' + (offset.left - relOffset.left) +
 				'px; top: ' + (offset.top - relOffset.top) + 'px;"></div>').
-				find('select').attr('disabled', 'disabled');
+				find('select').prop('disabled', true);
 		}
 		else {
 			target.disabled = true;

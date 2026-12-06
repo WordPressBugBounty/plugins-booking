@@ -13,6 +13,11 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;                                             // Exit if accessed directly
 
+if ( ! defined( 'WPBC_BOOKING_DATES_DB_VERSION' ) ) {
+	/** Current version of the canonical booking-date row-identity schema. */
+	define( 'WPBC_BOOKING_DATES_DB_VERSION', '1.0.0' );
+}
+
 
 /**
  * Evaluate whether the current activation starts from a genuinely empty install.
@@ -237,6 +242,167 @@ function wpbc_reindex_booking_db(){ global $wpdb;
 //   A c t i v a t e    &    D e a c t i v a t e
 ////////////////////////////////////////////////////////////////////////////////
 
+/**
+ * Determine whether the booking-date table has its canonical row identity.
+ *
+ * Booking Calendar installations created before 8.7.9 may have a valid
+ * `bookingdates` table without `booking_dates_id`. Newer booking-management
+ * repositories require that stable row identifier for deterministic reads and
+ * safe compensation. This check confirms the complete contract instead of
+ * treating a same-named but non-auto-increment column as migrated.
+ *
+ * @return bool True when `booking_dates_id` is the auto-increment primary key.
+ */
+function wpbc_booking_dates_schema_is_ready() {
+	global $wpdb;
+
+	if ( ! function_exists( 'wpbc_is_table_exists' ) || ! wpbc_is_table_exists( 'bookingdates' ) ) {
+		return false;
+	}
+
+	$table_name = $wpdb->prefix . 'bookingdates';
+	$column_sql = "SHOW COLUMNS FROM {$table_name} WHERE Field = 'booking_dates_id'";
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed current-site table and repository-owned column.
+	$column = $wpdb->get_row( $column_sql, ARRAY_A );
+	if (
+		! is_array( $column )
+		|| ! isset( $column['Extra'] )
+		|| false === strpos( strtolower( (string) $column['Extra'] ), 'auto_increment' )
+	) {
+		return false;
+	}
+
+	$primary_sql = "SHOW INDEX FROM {$table_name} WHERE Key_name = 'PRIMARY'";
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed current-site table and canonical primary-key inspection.
+	$primary_rows = $wpdb->get_results( $primary_sql, ARRAY_A );
+
+	return is_array( $primary_rows )
+		&& 1 === count( $primary_rows )
+		&& isset( $primary_rows[0]['Column_name'] )
+		&& 'booking_dates_id' === $primary_rows[0]['Column_name'];
+}
+
+
+/**
+ * Check whether the booking-date table already owns an auto-increment column.
+ *
+ * The legacy canonical table has no auto-increment column. Refusing to add a
+ * second one protects installations whose table was customized outside
+ * Booking Calendar and leaves those exceptional schemas for manual review.
+ *
+ * @return bool|null True when an auto-increment column exists, false when none
+ *                   exists, or null when the schema could not be inspected.
+ */
+function wpbc_booking_dates_schema_has_auto_increment_column() {
+	global $wpdb;
+
+	if ( ! function_exists( 'wpbc_is_table_exists' ) || ! wpbc_is_table_exists( 'bookingdates' ) ) {
+		return false;
+	}
+
+	$table_name = $wpdb->prefix . 'bookingdates';
+	$column_sql = "SHOW COLUMNS FROM {$table_name}";
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed current-site table schema inspection.
+	$columns = $wpdb->get_results( $column_sql, ARRAY_A );
+	if ( '' !== (string) $wpdb->last_error || ! is_array( $columns ) ) {
+		return null;
+	}
+
+	foreach ( $columns as $column ) {
+		if (
+			isset( $column['Extra'] )
+			&& false !== strpos( strtolower( (string) $column['Extra'] ), 'auto_increment' )
+		) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+/**
+ * Repair the canonical booking-date row identity on legacy installations.
+ *
+ * Existing booking relationships remain keyed by `booking_id`; MySQL assigns
+ * the new surrogate identifier to every existing row. The column and primary
+ * key are added in one ALTER statement so the table is never left with an
+ * unindexed auto-increment column. Unknown primary-key or auto-increment
+ * customizations fail closed and are not rewritten automatically.
+ *
+ * @return bool True when the canonical booking-date schema is ready.
+ */
+function wpbc_activation__booking_dates_schema() {
+	global $wpdb;
+
+	if ( wpbc_booking_dates_schema_is_ready() ) {
+		update_option( 'wpbc_booking_dates_db_version', WPBC_BOOKING_DATES_DB_VERSION, false );
+		return true;
+	}
+
+	if ( ! function_exists( 'wpbc_is_table_exists' ) || ! wpbc_is_table_exists( 'bookingdates' ) ) {
+		return false;
+	}
+
+	$has_row_identity_column = wpbc_is_field_in_table_exists( 'bookingdates', 'booking_dates_id' );
+	if ( '' !== (string) $wpdb->last_error || 0 !== (int) $has_row_identity_column ) {
+		return false;
+	}
+
+	$has_primary_key = wpbc_is_index_in_table_exists( 'bookingdates', 'PRIMARY' );
+	if ( '' !== (string) $wpdb->last_error || 0 !== (int) $has_primary_key ) {
+		return false;
+	}
+
+	$has_auto_increment_column = wpbc_booking_dates_schema_has_auto_increment_column();
+	if ( null === $has_auto_increment_column || true === $has_auto_increment_column ) {
+		return false;
+	}
+
+	$table_name = $wpdb->prefix . 'bookingdates';
+	$sql        = "ALTER TABLE {$table_name}
+		ADD COLUMN booking_dates_id bigint(20) unsigned NOT NULL auto_increment FIRST,
+		ADD PRIMARY KEY (booking_dates_id)";
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One-time idempotent repair of the fixed current-site canonical table.
+	$wpdb->query( $sql );
+
+	if ( ! wpbc_booking_dates_schema_is_ready() ) {
+		return false;
+	}
+
+	update_option( 'wpbc_booking_dates_db_version', WPBC_BOOKING_DATES_DB_VERSION, false );
+
+	return true;
+}
+
+
+/**
+ * Retry an incomplete booking-date schema upgrade for an authorized admin.
+ *
+ * File replacements and interrupted updates can bypass the normal activation
+ * callback. The dedicated schema version is saved only after verification, so
+ * an incomplete migration remains eligible for a later authorized retry. Read
+ * and AJAX repository paths never invoke this schema mutation.
+ *
+ * @return void
+ */
+function wpbc_activation__booking_dates_schema__maybe_upgrade() {
+	if ( ! is_admin() || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	$stored_version = get_option( 'wpbc_booking_dates_db_version', '' );
+	if ( WPBC_BOOKING_DATES_DB_VERSION !== $stored_version ) {
+		wpbc_activation__booking_dates_schema();
+	}
+}
+add_action( 'admin_init', 'wpbc_activation__booking_dates_schema__maybe_upgrade' );
+
+
 /** Activation */
 function wpbc_booking_activate() {
 
@@ -437,6 +603,9 @@ function wpbc_booking_activate() {
 				$is_insert_test_bookings = true;
 			}
 		}
+
+		// Upgrade pre-8.7.9 tables that predate the canonical booking-date row ID.
+		wpbc_activation__booking_dates_schema();
 
 		if ( 0 === wpbc_is_index_in_table_exists( 'bookingdates', 'booking_id_dates' ) ) {
 			// If we remove this index,  so  then its can  significant impact  to the speed of page loading at the Booking Listing and Timelines.

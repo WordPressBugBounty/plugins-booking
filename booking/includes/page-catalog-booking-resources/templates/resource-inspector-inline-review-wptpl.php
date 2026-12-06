@@ -30,6 +30,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<# if ( row.notes && row.notes.length ) { #><div class="wpbc_ui_catalog_inline_review__notes"><# _.each( row.notes, function ( note ) { #><p>{{ note }}</p><# } ); #></div><# } #>
 				</section>
 			<# } ); #>
+			<# if ( data.availability && data.availability.acknowledgement ) { #>
+			<section class="wpbc_ui_catalog_inline_review__row" aria-labelledby="wpbc-resource-inline-capacity-heading">
+				<h3 id="wpbc-resource-inline-capacity-heading">{{ data.availability.heading }}</h3>
+				<dl class="wpbc_ui_catalog_inline_review__fields"><# _.each( data.availability.capacity, function ( parent ) { #>
+					<div class="wpbc_ui_catalog_inline_review__field"><dt>{{ parent.label }}</dt><dd><del>{{ parent.before }}</del><span class="wpbc-bi-arrow-right" aria-hidden="true"></span><ins>{{ parent.after }}</ins></dd></div>
+				<# } ); #></dl>
+				<div class="notice notice-warning inline"><p id="wpbc-resource-inline-availability-notice">{{ data.availability.notice }}</p></div>
+				<p><label>
+					<input type="checkbox" data-wpbc-catalog-inline-availability-acknowledgement aria-describedby="wpbc-resource-inline-availability-notice">
+					{{ data.availability.acknowledgement }}
+				</label></p>
+			</section>
+			<# } #>
 		</div>
 	</form>
 </script>

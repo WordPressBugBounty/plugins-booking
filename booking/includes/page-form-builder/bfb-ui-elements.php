@@ -128,7 +128,7 @@ $items = array(
 			'title' => __( 'Save', 'booking' ),
 		'url'   => 'javascript:void(0);',
 		'attr'  => array(
-			'onclick'                   => 'wpbc_bfb__ajax_save_current_form(this);',
+			'onclick'                   => 'event.preventDefault(); wpbc_bfb__ajax_save_current_form(this);',
 			'data-wpbc-bfb-load-nonce'  => $config['ajax_nonce_load'],
 			'data-wpbc-bfb-load-action' => $config['ajax_action_load'],
 			'data-wpbc-bfb-form-key'    => $config['default_form_key'],
@@ -380,7 +380,7 @@ function wpbc_bfb__top_toolbar__show_save_buttons( $page_tag, $active_page_tab, 
 		<!-- data-wpbc-bfb-save-source="auto|builder|advanced"  -->
 		<a  href="javascript:void(0);"
 			class="button button-primary wpbc_bfb_ui__elements_hide_in_preview"
-			onclick="wpbc_bfb__ajax_save_current_form(this);"
+			onclick="event.preventDefault(); wpbc_bfb__ajax_save_current_form(this);"
 			data-wpbc-bfb-save-source="<?php echo esc_attr( class_exists( 'wpdev_bk_personal' ) ? 'auto' : 'builder' ); ?>"
 			data-wpbc-bfb-save-nonce="<?php echo esc_attr( $ajax_nonce_bfb ); ?>"
 			data-wpbc-bfb-save-action="<?php echo esc_attr( $ajax_action_bfb ); ?>"

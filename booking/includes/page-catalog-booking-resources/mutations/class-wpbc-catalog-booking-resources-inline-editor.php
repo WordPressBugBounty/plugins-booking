@@ -25,17 +25,23 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	/** Maximum bytes accepted for one submitted scalar field. */
 	const MAX_FIELD_BYTES = 10000;
 
+	/** Maximum editable fields on one row, including the relationship. */
+	const MAX_FIELDS = 6;
+
+	/** Lifetime of a signed review, in seconds. */
+	const REVIEW_LIFETIME = 900;
+
 	/** @var WPBC_Catalog_Booking_Resources_Repository Independent read repository. */
 	private $repository;
-
-	/** @var WPBC_Catalog_Booking_Resource_Inspector_Schema Current field allow-lists. */
-	private $schema;
 
 	/** @var WPBC_Catalog_Booking_Resource_Updater Independent validated updater. */
 	private $updater;
 
 	/** @var WPBC_Catalog_Booking_Resources_Inline_Fields Domain field provider. */
 	private $inline_fields;
+
+	/** @var WPBC_Catalog_Booking_Resource_Relationship_Service Reviewed parent changes. */
+	private $relationships;
 
 	/**
 	 * Initialize independent collaborators.
@@ -46,10 +52,11 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	 * @param WPBC_Catalog_Booking_Resources_Inline_Fields|null   $inline_fields Optional field provider for tests.
 	 */
 	public function __construct( $repository = null, $schema = null, $updater = null, $inline_fields = null ) {
-		$this->repository = $repository instanceof WPBC_Catalog_Booking_Resources_Repository ? $repository : new WPBC_Catalog_Booking_Resources_Repository();
-		$this->schema     = $schema instanceof WPBC_Catalog_Booking_Resource_Inspector_Schema ? $schema : new WPBC_Catalog_Booking_Resource_Inspector_Schema();
-		$this->updater    = $updater instanceof WPBC_Catalog_Booking_Resource_Updater ? $updater : new WPBC_Catalog_Booking_Resource_Updater();
-		$this->inline_fields = $inline_fields instanceof WPBC_Catalog_Booking_Resources_Inline_Fields ? $inline_fields : new WPBC_Catalog_Booking_Resources_Inline_Fields( $this->schema );
+		$this->repository    = $repository instanceof WPBC_Catalog_Booking_Resources_Repository ? $repository : new WPBC_Catalog_Booking_Resources_Repository();
+		$schema              = $schema instanceof WPBC_Catalog_Booking_Resource_Inspector_Schema ? $schema : new WPBC_Catalog_Booking_Resource_Inspector_Schema( $this->repository );
+		$this->updater       = $updater instanceof WPBC_Catalog_Booking_Resource_Updater ? $updater : new WPBC_Catalog_Booking_Resource_Updater();
+		$this->inline_fields = $inline_fields instanceof WPBC_Catalog_Booking_Resources_Inline_Fields ? $inline_fields : new WPBC_Catalog_Booking_Resources_Inline_Fields( $schema );
+		$this->relationships = new WPBC_Catalog_Booking_Resource_Relationship_Service( $this->repository );
 	}
 
 	/**
@@ -97,18 +104,33 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 					'after'  => (string) $field['new'],
 				);
 			}
+			$id    = absint( $change['resource_id'] );
+			$notes = array();
+			$count = isset( $plan['relationships']['bookings'][ $id ] ) ? $plan['relationships']['bookings'][ $id ] : 0;
+			if ( $count ) {
+				$notes[] = sprintf(
+					/* translators: %s: Number of bookings with dates today or later. */
+					_n( '%s existing booking still uses this resource for dates from today onward.', '%s existing bookings still use this resource for dates from today onward.', $count, 'booking' ),
+					number_format_i18n( $count )
+				);
+			}
+			if ( isset( $plan['relationships']['changes'][ $id ] ) ) {
+				$notes[] = __( 'If this resource inherits check-in or check-out times, the new connection can change the times used for future bookings.', 'booking' );
+			}
 			$review_rows[] = array(
-				'id'     => absint( $change['resource_id'] ),
+				'id'     => $id,
 				'title'  => (string) $change['title'],
 				'fields' => $review_fields,
-				'notes'  => array(),
+				'notes'  => $notes,
 			);
 		}
 
+		$expires = time() + self::REVIEW_LIFETIME;
 		return array(
 			'changes'      => $plan['client_changes'],
 			'review'       => array( 'rows' => $review_rows ),
-			'review_token' => $this->create_review_token( $plan ),
+			'availability' => $this->get_availability_review( $plan['relationships'] ),
+			'review_token' => $expires . '.' . $this->create_review_token( $plan, $expires ),
 		);
 	}
 
@@ -119,39 +141,56 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	 *
 	 * @param array<int,mixed> $raw_rows     Untrusted row draft envelopes.
 	 * @param string           $review_token Token returned by preview().
+	 * @param bool             $acknowledged Whether the user acknowledged the availability impact.
 	 * @return array<string,mixed>|WP_Error Apply result or safe error.
 	 */
-	public function apply( $raw_rows, $review_token ) {
+	public function apply( $raw_rows, $review_token, $acknowledged = false ) {
 		$plan = $this->build_plan( $raw_rows, true );
 		if ( is_wp_error( $plan ) ) {
 			return $plan;
 		}
-		$expected_token = $this->create_review_token( $plan );
-		if ( '' === $review_token || ! hash_equals( $expected_token, $review_token ) ) {
+		$token_parts = explode( '.', $review_token, 2 );
+		$expires     = ctype_digit( $token_parts[0] ) ? (int) $token_parts[0] : 0;
+		if ( $expires < time() || $expires > time() + self::REVIEW_LIFETIME || ! isset( $token_parts[1] ) || ! hash_equals( $this->create_review_token( $plan, $expires ), $token_parts[1] ) ) {
 			return new WP_Error( 'wpbc_catalog_inline_review_stale', __( 'One or more Booking Resources changed after the review. Review the inline changes again before applying them.', 'booking' ) );
 		}
 		if ( empty( $plan['rows'] ) ) {
 			return new WP_Error( 'wpbc_catalog_inline_no_changes', __( 'The inline editor does not contain any changes.', 'booking' ) );
 		}
+		if ( $plan['relationships'] && ! $acknowledged ) {
+			return new WP_Error( 'wpbc_catalog_inline_availability_acknowledgement', __( 'Acknowledge the effect on availability before applying these changes.', 'booking' ) );
+		}
 
-		$saved_rows = array();
+		$saved_rows     = array();
+		$notifications = $plan['relationship_updates'];
+		$collect_update = $plan['relationships'] ? static function ( $id, $fields ) use ( &$notifications ) {
+			$notifications[ $id ] = $fields;
+		} : null;
 		foreach ( $plan['rows'] as $row_plan ) {
-			$updated = $this->updater->update( absint( $row_plan['resource_id'] ), $row_plan['new_fields'] );
+			if ( $row_plan['new_fields'] === $row_plan['old_fields'] ) {
+				continue;
+			}
+			$updated = $this->updater->update( absint( $row_plan['resource_id'] ), $row_plan['new_fields'], $collect_update );
 			if ( is_wp_error( $updated ) ) {
-				$rollback_errors = $this->rollback( $saved_rows );
-				if ( ! empty( $rollback_errors ) ) {
-					return new WP_Error( 'wpbc_catalog_inline_rollback_failed', __( 'The inline update stopped, and one or more completed changes could not be restored. Reload the catalog and verify the affected Booking Resources.', 'booking' ) );
-				}
-
-				return $updated;
+				return $this->rollback( $saved_rows, $updated, (bool) $plan['relationships'] );
 			}
 			$saved_rows[] = array(
 				'resource_id' => absint( $row_plan['resource_id'] ),
 				'fields'      => $row_plan['old_fields'],
 			);
 		}
+		if ( $plan['relationships'] ) {
+			$relationships_saved = $this->relationships->apply( $plan['relationships'] );
+			if ( is_wp_error( $relationships_saved ) ) {
+				return $this->rollback( $saved_rows, $relationships_saved, true );
+			}
+			foreach ( $plan['relationships']['changes'] as $id => $change ) {
+				$notifications[ $id ]['parent_id'] = $change['after'];
+			}
+			$this->updater->notify_updates( $notifications, $plan['relationships']['resource_ids'] );
+		}
 
-		$updated_ids = array_values( array_map( 'absint', wp_list_pluck( $saved_rows, 'resource_id' ) ) );
+		$updated_ids = array_values( array_map( 'absint', wp_list_pluck( $plan['rows'], 'resource_id' ) ) );
 		do_action( 'wpbc_catalog_booking_resources_inline_updated', $updated_ids );
 
 		return array(
@@ -181,8 +220,10 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 			$resources_by_id[ absint( $resource['id'] ) ] = $resource;
 		}
 
-		$plan_rows      = array();
-		$client_changes = array();
+		$plan_rows            = array();
+		$client_changes       = array();
+		$parent_changes       = array();
+		$relationship_updates = array();
 		foreach ( $requested_rows as $requested_row ) {
 			$resource_id = absint( $requested_row['resource_id'] );
 			$resource    = isset( $resources_by_id[ $resource_id ] ) ? $resources_by_id[ $resource_id ] : null;
@@ -196,10 +237,8 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 				$fields_by_key[ $field['key'] ] = $field;
 			}
 
-			$old_fields    = $this->get_complete_fields( $resource );
-			$new_fields    = $old_fields;
+			$draft_fields  = array();
 			$field_changes = array();
-			$has_changes   = false;
 			foreach ( $requested_row['fields'] as $field_key => $submitted_value ) {
 				if ( ! isset( $fields_by_key[ $field_key ] ) ) {
 					return new WP_Error( 'wpbc_catalog_inline_field_unsupported', __( 'One of the inline fields is no longer available for this Booking Resource.', 'booking' ) );
@@ -213,23 +252,36 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 				if ( (string) $normalized === $current_value ) {
 					continue;
 				}
-				$new_fields[ $field_key ] = $normalized;
-				$has_changes = true;
+				$before = $this->format_value( $current_value, $field );
+				$after  = $this->format_value( $normalized, $field );
+				if ( 'parent_id' === $field_key ) {
+					$parent_changes[ $resource_id ] = array(
+						'before'       => (int) $current_value,
+						'after'        => (int) $normalized,
+						'owner'        => (int) $resource['owner_user_id'],
+						'before_label' => $before,
+						'after_label'  => $after,
+					);
+					$relationship_updates[ $resource_id ] = $this->updater->get_current_update_fields( $resource );
+				} else {
+					$draft_fields[ $field_key ] = $normalized;
+				}
 				$field_changes[] = array(
-					'key' => $field_key,
+					'key'   => $field_key,
 					'label' => $field['label'],
-					'old' => $this->format_value( $current_value, $field ),
-					'new' => $this->format_value( $normalized, $field ),
+					'old'   => $before,
+					'new'   => $after,
 				);
 			}
 
-			if ( ! $has_changes ) {
+			if ( ! $field_changes ) {
 				continue;
 			}
+			$old_fields = $draft_fields ? $this->get_complete_fields( $resource ) : array();
 			$plan_rows[] = array(
 				'resource_id' => absint( $resource['id'] ),
 				'old_fields'  => $old_fields,
-				'new_fields'  => $new_fields,
+				'new_fields'  => array_replace( $old_fields, $draft_fields ),
 			);
 			$client_changes[] = array(
 				'resource_id' => absint( $resource['id'] ),
@@ -242,9 +294,15 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 			return new WP_Error( 'wpbc_catalog_inline_no_changes', __( 'The inline editor does not contain any changes.', 'booking' ) );
 		}
 
+		$relationships = $parent_changes ? $this->relationships->build_plan( $parent_changes ) : array();
+		if ( is_wp_error( $relationships ) ) {
+			return $relationships;
+		}
 		return array(
-			'rows'           => $plan_rows,
-			'client_changes' => $client_changes,
+			'rows'                 => $plan_rows,
+			'client_changes'       => $client_changes,
+			'relationships'        => $relationships,
+			'relationship_updates' => $relationship_updates,
 		);
 	}
 
@@ -264,15 +322,17 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 			if ( ! is_array( $raw_row ) || empty( $raw_row['resource_id'] ) || empty( $raw_row['fields'] ) || ! is_array( $raw_row['fields'] ) ) {
 				return new WP_Error( 'wpbc_catalog_inline_row_invalid', __( 'One of the inline Booking Resource rows is invalid.', 'booking' ) );
 			}
-			$resource_id = absint( $raw_row['resource_id'] );
-			if ( ! $resource_id || isset( $seen_ids[ $resource_id ] ) || count( $raw_row['fields'] ) > 5 ) {
+			$resource_id = $this->normalize_resource_id( $raw_row['resource_id'] );
+			if ( ! $resource_id || isset( $seen_ids[ $resource_id ] ) || count( $raw_row['fields'] ) > self::MAX_FIELDS ) {
 				return new WP_Error( 'wpbc_catalog_inline_row_invalid', __( 'One of the inline Booking Resource rows is invalid.', 'booking' ) );
 			}
 			$normalized_fields = array();
 			foreach ( $raw_row['fields'] as $field_key => $field_value ) {
-				$field_key = sanitize_key( $field_key );
-				if ( '' === $field_key || ! is_scalar( $field_value ) || strlen( (string) $field_value ) > self::MAX_FIELD_BYTES ) {
+				if ( ! is_string( $field_key ) || '' === $field_key || sanitize_key( $field_key ) !== $field_key || ! is_scalar( $field_value ) || strlen( (string) $field_value ) > self::MAX_FIELD_BYTES ) {
 					return new WP_Error( 'wpbc_catalog_inline_value_invalid', __( 'One of the inline Booking Resource values is invalid.', 'booking' ) );
+				}
+				if ( 'parent_id' === $field_key && ! is_int( $field_value ) && ! is_string( $field_value ) ) {
+					return new WP_Error( 'wpbc_catalog_inline_option_invalid', __( 'Select an available parent for this Booking Resource.', 'booking' ) );
 				}
 				$normalized_fields[ $field_key ] = (string) $field_value;
 			}
@@ -290,27 +350,30 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	 * @return array<int,array<string,mixed>>|WP_Error Resources or validation error.
 	 */
 	private function get_authorized_resources( $resource_ids ) {
-		$normalized_ids = array();
-		foreach ( is_array( $resource_ids ) ? $resource_ids : array() as $resource_id ) {
-			$resource_id = absint( $resource_id );
-			if ( $resource_id ) {
-				$normalized_ids[ $resource_id ] = $resource_id;
-			}
-		}
-		$normalized_ids = array_values( $normalized_ids );
-		if ( empty( $normalized_ids ) || count( $normalized_ids ) > self::MAX_ROWS ) {
+		if ( ! is_array( $resource_ids ) || ! $resource_ids || count( $resource_ids ) > self::MAX_ROWS ) {
 			return new WP_Error( 'wpbc_catalog_inline_selection_invalid', __( 'The inline Booking Resource selection is invalid.', 'booking' ) );
 		}
-		$resources = array();
-		foreach ( $normalized_ids as $resource_id ) {
-			$resource = $this->repository->get_resource( $resource_id );
-			if ( is_wp_error( $resource ) ) {
-				return $resource;
+		$normalized_ids = array();
+		foreach ( $resource_ids as $resource_id ) {
+			$resource_id = $this->normalize_resource_id( $resource_id );
+			if ( ! $resource_id ) {
+				return new WP_Error( 'wpbc_catalog_inline_selection_invalid', __( 'The inline Booking Resource selection is invalid.', 'booking' ) );
 			}
-			if ( null === $resource ) {
+			$normalized_ids[ $resource_id ] = $resource_id;
+		}
+		$normalized_ids = array_values( $normalized_ids );
+		$this->inline_fields->reset_field_cache();
+		$records = $this->repository->get_inline_resources( $normalized_ids );
+		if ( is_wp_error( $records ) ) {
+			return $records;
+		}
+		$records_by_id = array_column( $records, null, 'id' );
+		$resources     = array();
+		foreach ( $normalized_ids as $resource_id ) {
+			if ( ! isset( $records_by_id[ $resource_id ] ) ) {
 				return new WP_Error( 'wpbc_catalog_inline_resource_unavailable', __( 'One of the Booking Resources is no longer available to this account.', 'booking' ) );
 			}
-			$resources[] = $resource;
+			$resources[] = $records_by_id[ $resource_id ];
 		}
 		$shortcodes = $this->repository->get_publishing_shortcodes( $normalized_ids );
 		foreach ( $resources as $resource_index => $resource ) {
@@ -318,6 +381,20 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 		}
 
 		return $resources;
+	}
+
+	/**
+	 * Accept a positive numeric resource ID from the inline transport.
+	 *
+	 * @param mixed $value Submitted resource identifier.
+	 * @return int Resource ID, or zero for invalid input.
+	 */
+	private function normalize_resource_id( $value ) {
+		if ( ( ! is_int( $value ) && ! is_string( $value ) ) || ! ctype_digit( (string) $value ) ) {
+			return 0;
+		}
+		$id = (int) $value;
+		return (string) $id === ltrim( (string) $value, '0' ) ? $id : 0;
 	}
 
 	/**
@@ -370,13 +447,9 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 			'description' => isset( $resource['description'] ) ? (string) $resource['description'] : '',
 			'picture_url' => isset( $resource['picture_url'] ) ? (string) $resource['picture_url'] : '',
 		);
-		$edit_schema = $this->schema->get_edit_schema( $resource );
-		foreach ( ! is_wp_error( $edit_schema ) && isset( $edit_schema['sections'] ) ? $edit_schema['sections'] : array() as $section ) {
-			foreach ( isset( $section['fields'] ) ? (array) $section['fields'] : array() as $field ) {
-				$field_key = isset( $field['key'] ) ? sanitize_key( $field['key'] ) : '';
-				if ( '' !== $field_key && ! empty( $field['editable'] ) && array_key_exists( 'value', $field ) && is_scalar( $field['value'] ) ) {
-					$fields[ $field_key ] = (string) $field['value'];
-				}
+		foreach ( $this->inline_fields->get_indexed_fields( $resource ) as $field_key => $field ) {
+			if ( 'parent_id' !== $field_key && ! empty( $field['editable'] ) && array_key_exists( 'value', $field ) && is_scalar( $field['value'] ) ) {
+				$fields[ $field_key ] = (string) $field['value'];
 			}
 		}
 
@@ -444,17 +517,52 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	}
 
 	/**
-	 * Sign current old values and normalized replacements for this user.
+	 * Prepare the availability notice and affected parent capacities for review.
+	 * Every valid relationship change alters which calendar includes the unit.
 	 *
-	 * @param array<string,mixed> $plan Current inline plan.
+	 * @param array $relationships Verified relationship plan or an empty array.
+	 * @return array Plain review data or an empty array for ordinary edits.
+	 */
+	private function get_availability_review( $relationships ) {
+		if ( ! $relationships ) {
+			return array();
+		}
+		$capacity = array();
+		foreach ( $relationships['capacity'] as $parent ) {
+			$capacity[] = array(
+				'label'  => $parent['label'],
+				'before' => number_format_i18n( $parent['before'] ),
+				'after'  => number_format_i18n( $parent['after'] ),
+			);
+		}
+		return array(
+			'heading'         => __( 'Parent calendar capacity', 'booking' ),
+			'notice'          => __( 'Changing these relationships affects which calendars include the selected resources and their availability. Existing bookings keep their assigned resources.', 'booking' ),
+			'acknowledgement' => __( 'I understand that these changes affect calendar availability.', 'booking' ),
+			'capacity'        => $capacity,
+		);
+	}
+
+	/**
+	 * Sign the reviewed values and hierarchy for the user, effective owner, and site.
+	 *
+	 * @param array<string,mixed> $plan    Current inline plan.
+	 * @param int                 $expires Unix expiry from the review token.
 	 * @return string Review token.
 	 */
-	private function create_review_token( $plan ) {
+	private function create_review_token( $plan, $expires ) {
+		$effective_user = function_exists( 'wpbc_mu__wp_get_current_user' ) ? wpbc_mu__wp_get_current_user() : wp_get_current_user();
 		return wp_hash(
 			wp_json_encode(
 				array(
-					'user_id' => get_current_user_id(),
-					'rows'    => isset( $plan['rows'] ) ? $plan['rows'] : array(),
+					'action'         => 'wpbc_resources_inline_review',
+					'user_id'        => get_current_user_id(),
+					'effective_id'   => isset( $effective_user->ID ) ? (int) $effective_user->ID : 0,
+					'site_id'        => get_current_blog_id(),
+					'expires'        => $expires,
+					'rows'           => $plan['rows'],
+					'client_changes' => $plan['client_changes'],
+					'relationships'  => $plan['relationships'],
 				)
 			),
 			'nonce'
@@ -464,19 +572,24 @@ final class WPBC_Catalog_Booking_Resources_Inline_Editor {
 	/**
 	 * Restore completed Resources in reverse order after a later failure.
 	 *
-	 * @param array<int,array<string,mixed>> $saved_rows Completed rows.
-	 * @return array<int,string> Rollback errors.
+	 * @param array<int,array<string,mixed>> $saved_rows Completed ordinary field changes.
+	 * @param WP_Error                       $error      Original apply failure.
+	 * @param bool                           $deferred   Update notifications were deferred for the relationship plan.
+	 * @return WP_Error The original error or an incomplete-rollback error.
 	 */
-	private function rollback( $saved_rows ) {
-		$errors = array();
+	private function rollback( $saved_rows, $error, $deferred ) {
+		$failed   = false;
+		$on_saved = $deferred ? static function () {} : null;
 		foreach ( array_reverse( $saved_rows ) as $saved_row ) {
-			$restored = $this->updater->update( absint( $saved_row['resource_id'] ), $saved_row['fields'] );
+			$restored = $this->updater->update( absint( $saved_row['resource_id'] ), $saved_row['fields'], $on_saved );
 			if ( is_wp_error( $restored ) ) {
-				$errors[] = $restored->get_error_message();
+				$failed = true;
 			}
 		}
-
-		return $errors;
+		if ( $deferred && $saved_rows ) {
+			$this->updater->notify_updates( array() );
+		}
+		return $failed ? new WP_Error( 'wpbc_catalog_inline_rollback_failed', __( 'The inline update stopped, and one or more completed changes could not be restored. Reload the catalog and verify the affected Booking Resources.', 'booking' ) ) : $error;
 	}
 
 	/**

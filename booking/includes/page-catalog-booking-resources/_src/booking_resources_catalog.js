@@ -35,6 +35,7 @@
 	var inspector_capacity_decrease_action = 'detach';
 	var inspector_capacity_target = 0;
 	var pending_highlight_ids = [];
+	var restore_inline_focus = false;
 	var launch_intent_handled = false;
 	var inline_state = {
 		active: false,
@@ -512,7 +513,8 @@
 				resource_fields.push( field );
 				return;
 			}
-			cell.innerHTML = render_component( config, 'inline_field', { field: field, resource_id: resource_id } );
+			var field_host = cell.querySelector( 'dd' ) || cell;
+			field_host.innerHTML = render_component( config, 'inline_field', { field: field, resource_id: resource_id } );
 		} );
 		if ( resource_fields.length ) {
 			var copy = row.querySelector( '[data-wpbc-ui-catalog-field="resource"] .wpbc_ui_listing__item_copy' );
@@ -715,11 +717,13 @@
 				pending_message: config.i18n.review_changes_help || '',
 				title: config.i18n.inline_review_title || ''
 			} ) : {};
+			review_model.availability = response.data.preview.availability;
 			target.innerHTML = render_component( config, 'inspector_inline_review', review_model );
+			var can_apply = !! inline_state.review_token && ! target.querySelector( '[data-wpbc-catalog-inline-availability-acknowledgement]' );
 			set_inspector_state( 'form', '' );
-			configure_inspector_footer( 'wpbc_catalog_booking_resources_inline_review_form', config.i18n.apply_changes || '', false, ! inline_state.review_token );
+			configure_inspector_footer( 'wpbc_catalog_booking_resources_inline_review_form', config.i18n.apply_changes || '', false, ! can_apply );
 			if ( review_workflow ) {
-				review_workflow.synchronize( { busy: false, can_apply: !! inline_state.review_token } );
+				review_workflow.synchronize( { busy: false, can_apply: can_apply } );
 			}
 			focus_inspector_heading( target.querySelector( '[data-wpbc-catalog-inline-review-form]' ) );
 		} ).catch( function ( error ) {
@@ -748,14 +752,18 @@
 	function apply_inline_changes( event, config ) {
 		var form = event.target;
 		var save_button = document.querySelector( '[data-wpbc-ui-catalog-inspector-save]' );
+		var acknowledgement = form.querySelector( '[data-wpbc-catalog-inline-availability-acknowledgement]' );
 		var request_sequence;
 
 		event.preventDefault();
-		if ( inline_state.loading || ! inline_state.review_token || ( save_button && save_button.disabled ) ) {
+		if ( inline_state.loading || ! inline_state.review_token || ( acknowledgement && ! acknowledgement.checked ) || ( save_button && save_button.disabled ) ) {
 			return;
 		}
 		inline_state.loading = true;
 		inspector_mutation_in_progress = true;
+		if ( acknowledgement ) {
+			acknowledgement.disabled = true;
+		}
 		if ( get_inline_review_workflow() ) {
 			get_inline_review_workflow().synchronize( { busy: true, can_apply: true } );
 		}
@@ -764,11 +772,16 @@
 			save_button.disabled = true;
 			save_button.classList.add( 'is-busy' );
 		}
-		request_inspector( config, config.inline_apply_action, { rows: JSON.stringify( inline_state.changed_rows ), review_token: inline_state.review_token } ).then( function ( response ) {
+		request_inspector( config, config.inline_apply_action, {
+			rows: JSON.stringify( inline_state.changed_rows ),
+			review_token: inline_state.review_token,
+			acknowledged: acknowledgement && acknowledgement.checked ? '1' : '0'
+		} ).then( function ( response ) {
 			if ( request_sequence !== inspector_mutation_request_sequence || ! response || ! response.success || ! response.data ) {
 				throw new Error( get_inspector_response_message( response, config.i18n.inline_apply_failed ) );
 			}
 			pending_highlight_ids = ( response.data.updated_ids || [] ).map( String );
+			restore_inline_focus = true;
 			inspector_mutation_in_progress = false;
 			leave_inline_mode( config, true, get_inspector_response_message( response, '' ) );
 		} ).catch( function ( error ) {
@@ -3425,6 +3438,14 @@
 			mark_inspector_resource_row( inspector_resource_id );
 		}
 		apply_pending_highlights();
+		if ( restore_inline_focus ) {
+			restore_inline_focus = false;
+			var mount = document.getElementById( config.mount_id );
+			var toggle = mount && mount.querySelector( '[data-wpbc-catalog-inline-toggle]' );
+			if ( toggle ) {
+				toggle.focus();
+			}
+		}
 	}
 
 	/**
@@ -3771,6 +3792,13 @@
 			}
 		} );
 		document.addEventListener( 'change', function ( event ) {
+			if ( event.target.matches( '[data-wpbc-catalog-inline-availability-acknowledgement]' ) ) {
+				var review_workflow = get_inline_review_workflow();
+				if ( review_workflow ) {
+					review_workflow.synchronize( { busy: inline_state.loading, can_apply: !! inline_state.review_token && event.target.checked } );
+				}
+				return;
+			}
 			if ( get_delete_review_workflow() && get_delete_review_workflow().handle_change( event ) ) {
 				return;
 			}

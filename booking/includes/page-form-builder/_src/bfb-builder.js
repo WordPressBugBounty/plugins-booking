@@ -2301,7 +2301,7 @@ function wpbc_bfb__dispatch_event_safe(name, detail) {
 			$all.removeClass( 'has-selection is-active' );
 			$all.each( function () {
 				const $pal = jQuery( this );
-				$pal.find( '[data-for-uid],[data-for-field],[data-panel="field"],[role="tabpanel"]' ).attr( 'hidden', true ).addClass( 'is-hidden' );
+				$pal.find( '[data-for-uid],[data-for-field],[data-panel="field"],[role="tabpanel"]' ).prop( 'hidden', true ).addClass( 'is-hidden' );
 				$pal.find( '[role="tab"]' ).attr( { 'aria-selected': 'false', 'tabindex': '-1' } ).removeClass( 'is-active' );
 				$pal.find( '.wpbc_bfb__inspector-empty, .wpbc_bfb__empty_state, [data-empty-state="true"]' ).removeAttr( 'hidden' ).removeClass( 'is-hidden' );
 			} );

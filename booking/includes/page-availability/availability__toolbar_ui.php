@@ -221,7 +221,8 @@ function wpbc_ajx_avy__ui__availability_apply_btn(){
 			, 'hint' => ''                      // , 'hint' => array( 'title' => __('Select status' ,'booking') , 'position' => 'bottom' )
 			, 'link' => 'javascript:void(0)'    // Direct link or skip  it
 			, 'action' => //"console.log( 'ON CLICK:', jQuery( '[name=\"set_days_availability\"]:checked' ).val() , jQuery( 'textarea[id^=\"date_booking\"]' ).val() );"                    // Some JavaScript to execure, for example run  the function
-						  "		wpbc_ajx_availability__send_request_with_params( {
+						  "		event.preventDefault();
+								wpbc_ajx_availability__send_request_with_params( {
 															  'do_action': 'set_availability'
 															, 'dates_availability':  jQuery( '[name=\"set_days_availability\"]:checked' ).val()
 															, 'dates_selection':     jQuery( 'textarea[id^=\"date_booking\"]' ).val()
@@ -258,7 +259,7 @@ function wpbc_avy__ui__toolbar_reset_button(){
 	    'title'            => __( 'Reset', 'booking' ) . '&nbsp;&nbsp;',  											// Title of the button
 	    'hint'             => array( 'title' => __( 'Reset selected options to default values', 'booking' ), 'position' => 'top' ),  	// Hint
 	    'link'             => 'javascript:void(0)',  																	// Direct link or skip  it
-	    'action'           => "wpbc_ajx_availability__send_request_with_params( {
+	    'action'           => "event.preventDefault(); wpbc_ajx_availability__send_request_with_params( {
 	    													'do_action': 'make_reset'
 										} );
 							   wpbc_button_enable_loading_icon( this );",																			// JavaScript
@@ -294,7 +295,7 @@ function wpbc_avy__ui__toolbar_erase_availability_button(){
 			'title'            => __( 'Reset availability', 'booking' ) . '&nbsp;&nbsp;',  											// Title of the button
 			'hint'             => array( 'title' => __( 'Remove all unavailable dates for this calendar', 'booking' ), 'position' => 'top' ),  	// Hint
 			'link'             => 'javascript:void(0)',  																	// Direct link or skip  it
-			'action'           => "if ( wpbc_are_you_sure('" . esc_attr( __( 'Do you really want to do this ?', 'booking' ) ) . "') ) {
+			'action'           => "event.preventDefault(); if ( wpbc_are_you_sure('" . esc_attr( __( 'Do you really want to do this ?', 'booking' ) ) . "') ) {
 										wpbc_ajx_availability__send_request_with_params( {
 	    													'do_action':             '{$booking_action}',
 	    													'ui_clicked_element_id': '{$el_id}'

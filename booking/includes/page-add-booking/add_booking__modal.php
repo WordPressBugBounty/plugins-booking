@@ -40,7 +40,7 @@ class WPBC_Add_Booking_Modal {
 			<a  href="javascript:void(0);"
 				id="wpbc_booking_listing_add_booking_button"
 				class="button button-primary"
-				onclick="wpbc_boo_listing__click__add_booking_modal( { mode: 'add' } );"
+				onclick="event.preventDefault(); wpbc_boo_listing__click__add_booking_modal( { mode: 'add' } );"
 				title="<?php esc_attr_e( 'Create booking without leaving this view', 'booking' ); ?>">
 				<i class="menu_icon icon-1x wpbc-bi-plus"></i>&nbsp;
 				<?php esc_html_e( 'New booking', 'booking' ); ?>
@@ -91,7 +91,7 @@ class WPBC_Add_Booking_Modal {
 							<div class="wpbc_modal__add_booking__footer_time_override" data-wpbc-add-booking-time-override-footer="1"></div>
 							<?php self::print_modal_send_emails_toggle(); ?>
 							<?php self::print_add_appointment_entry(); ?>
-							<a href="javascript:void(0)" id="wpbc_modal__add_booking__button_send" class="button button-primary" onclick="wpbc_boo_listing__submit__add_booking_modal();">
+							<a href="javascript:void(0)" id="wpbc_modal__add_booking__button_send" class="button button-primary" onclick="event.preventDefault(); wpbc_boo_listing__submit__add_booking_modal();">
 								<?php esc_html_e( 'Add booking', 'booking' ); ?>
 							</a>
 							<a href="javascript:void(0)" class="button button-secondary" data-dismiss="modal">

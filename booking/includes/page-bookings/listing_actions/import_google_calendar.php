@@ -38,7 +38,7 @@ class WPBC_Listing_Actions__Import_Google_Calendar{
 
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
-					onclick=\"if ( 'function' === typeof( jQuery('#wpbc_modal__import_google_calendar__section').wpbc_my_modal ) ) {
+					onclick=\"event.preventDefault(); if ( 'function' === typeof( jQuery('#wpbc_modal__import_google_calendar__section').wpbc_my_modal ) ) {
 								jQuery('#wpbc_modal__import_google_calendar__section').wpbc_my_modal('show');
 							} else {
 								alert( 'Warning! wpbc_my_modal module has not found. Please, recheck about any conflicts by deactivating other plugins.');
@@ -143,7 +143,7 @@ class WPBC_Listing_Actions__Import_Google_Calendar{
 								?>
 								<a id="wpbc_modal__import_google_calendar__button_send" class="button button-primary"
 									href="javascript:void(0);"
-									onclick="javascript: 	wpbc_ajx_booking__ui_click__import_google_calendar();
+									onclick="javascript: 	event.preventDefault(); wpbc_ajx_booking__ui_click__import_google_calendar();
 															jQuery('#wpbc_modal__import_google_calendar__section').wpbc_my_modal('hide');
 											"
 								>

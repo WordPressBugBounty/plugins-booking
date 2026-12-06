@@ -36,6 +36,15 @@ final class WPBC_Catalog_Booking_Resources_Inline_Fields implements WPBC_UI_Cata
 	}
 
 	/**
+	 * Discard per-record schemas before reading a new authorized selection.
+	 *
+	 * @return void
+	 */
+	public function reset_field_cache() {
+		$this->field_cache = array();
+	}
+
+	/**
 	 * Return inline-safe fields for one authorized Resource.
 	 *
 	 * @param array<string,mixed> $record Current authorized Resource.
@@ -47,6 +56,7 @@ final class WPBC_Catalog_Booking_Resources_Inline_Fields implements WPBC_UI_Cata
 			'description'  => 'resource',
 			'base_cost'    => 'price',
 			'default_form' => 'default_form',
+			'parent_id'    => 'structure',
 			'priority'     => 'priority',
 		);
 		$inline_fields = array();

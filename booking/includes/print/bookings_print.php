@@ -138,7 +138,7 @@ class WPBC_Print {
 						<h4 class="modal-title"><?php esc_html_e('Print bookings' ,'booking'); ?>
 						<div style="float:right;">
 							<a  href="javascript:void(0);"
-								onclick="javascript: wpbc_print_dialog__do_printing();"
+								onclick="javascript: event.preventDefault(); wpbc_print_dialog__do_printing();"
 								class="button button-primary" ><?php esc_html_e('Print' ,'booking'); ?></a>
 							<a  href="javascript:void(0)" class="button" data-dismiss="modal"><?php esc_html_e('Close' ,'booking'); ?></a>
 							<?php /* <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> */ ?>

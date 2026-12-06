@@ -161,7 +161,7 @@ class WPBC_Dismiss {
         ?><a class="<?php echo esc_attr( $this->html_class ); ?>"  style="<?php echo esc_attr( $this->css ); ?>"
 			 title="<?php echo esc_attr( $this->hint ); ?>"
 			 href="javascript:void(0)"
-             onclick="javascript: if ( typeof( wpbc_hide_window ) == 'function' ) {
+             onclick="javascript: event.preventDefault(); if ( typeof( wpbc_hide_window ) == 'function' ) {
 				 	wpbc_hide_window('<?php echo esc_attr( $this->element_id ); ?>');
 				 	wpbc_dismiss_window(<?php echo esc_attr( wpbc_get_current_user_id() ); ?>, '<?php echo esc_attr( $this->element_id ); ?>');
 				 	jQuery( this ).hide(); <?php

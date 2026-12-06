@@ -1668,11 +1668,9 @@ function wpbc_auto_cancel_booking( $booking_id, $email_reason = '' ) {
 	// <editor-fold     defaultstate="collapsed"                        desc="  ==  CSV  export support function  ==  "  >
 
 		/**
-		 * Get Path from request URL.  E.g.  'my-category/file.csv'  from  url,  like  https://server.com/my-category/file.csv
+		 * Get the request path relative to the WordPress home URL for CSV export routing.
 		 *
-		 * It can detect internal sub folder or WordPress,  like http://server.com/my-website/
-		 *
-		 * @return false|string
+		 * @return string|false Path without surrounding slashes, an empty string if there is no path, or false on parse failure.
 		 */
 		function wpbc_get_request_url_path(){
 
@@ -1683,7 +1681,7 @@ function wpbc_auto_cancel_booking( $booking_id, $email_reason = '' ) {
 				return false;
 			}
 
-			$my_parsed_url_path = trim( $my_parsed_url['path'] );
+			$my_parsed_url_path = isset( $my_parsed_url['path'] ) ? trim( $my_parsed_url['path'] ) : '';
 			$my_parsed_url_path = trim( $my_parsed_url_path, '/' );
 
 

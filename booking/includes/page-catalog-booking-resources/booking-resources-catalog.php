@@ -19,6 +19,7 @@ require_once __DIR__ . '/class-wpbc-catalog-booking-resource-details-dto.php';
 require_once __DIR__ . '/class-wpbc-catalog-inline-fields.php';
 require_once __DIR__ . '/class-wpbc-catalog-booking-resources-provider.php';
 require_once __DIR__ . '/mutations/class-wpbc-catalog-booking-resource-updater.php';
+require_once __DIR__ . '/mutations/class-wpbc-catalog-booking-resource-relationship-service.php';
 require_once __DIR__ . '/mutations/class-wpbc-catalog-booking-resources-inline-editor.php';
 require_once __DIR__ . '/mutations/class-wpbc-catalog-booking-resources-bulk-editor.php';
 require_once __DIR__ . '/mutations/class-wpbc-catalog-booking-resources-deleter.php';

@@ -58,20 +58,46 @@ class WPBC_Booking_Resource_Content_Repository {
 		if ( '' === $description && ! array_key_exists( 'description', $stored ) && ! class_exists( 'wpdev_bk_personal' ) ) {
 			$description = __( 'A unique calendar for any item that can be booked.', 'booking' );
 		}
-		$picture_url = array_key_exists( 'picture_url', $stored )
-			? (string) $stored['picture_url']
-			: (string) $legacy['picture_url'];
-		if ( '' === $picture_url && ! array_key_exists( 'picture_url', $stored ) && ! class_exists( 'wpdev_bk_personal' ) ) {
-			$picture_url = wpbc_get_starter_asset_url( 'img/resources/booking-resource.jpg' );
-		}
-
 		return array(
 			'resource_id'   => $resource_id,
 			'title'         => $title,
 			'description'   => $description,
-			'picture_url'   => $picture_url,
+			'picture_url'   => $this->resolve_picture_url( $stored, $legacy['picture_url'] ),
 			'attachment_id' => isset( $stored['attachment_id'] ) ? absint( $stored['attachment_id'] ) : 0,
 		);
+	}
+
+	/**
+	 * Read pictures for already-authorized Resources without querying their titles.
+	 *
+	 * Primes the current site's option cache in one batch when supported. URLs
+	 * may contain language markers and must be resolved and escaped by callers.
+	 *
+	 * @param int[] $resource_ids Authorized Booking Resource IDs for the current site.
+	 * @return array<int,string> Picture URLs keyed by Resource ID, including empty values.
+	 */
+	public function get_picture_urls( $resource_ids ) {
+		$resource_ids = array_unique( array_filter( array_map( 'absint', $resource_ids ) ) );
+		if ( empty( $resource_ids ) ) {
+			return array();
+		}
+
+		if ( function_exists( 'wp_prime_option_caches' ) ) {
+			wp_prime_option_caches( array_map( array( $this, 'get_option_name' ), $resource_ids ) );
+		}
+
+		$picture_urls = array();
+		foreach ( $resource_ids as $resource_id ) {
+			$stored             = $this->get_stored_content( $resource_id );
+			$legacy_picture_url = '';
+			if ( ! array_key_exists( 'picture_url', $stored ) ) {
+				$legacy_content     = $this->get_legacy_search_content( $resource_id );
+				$legacy_picture_url = $legacy_content['picture_url'];
+			}
+			$picture_urls[ $resource_id ] = $this->resolve_picture_url( $stored, $legacy_picture_url );
+		}
+
+		return $picture_urls;
 	}
 
 	/**
@@ -279,6 +305,24 @@ class WPBC_Booking_Resource_Content_Repository {
 	}
 
 	/**
+	 * Resolve a picture while suppressing fallbacks for cleared or malformed values.
+	 *
+	 * @param array  $stored             Stored Resource presentation fields.
+	 * @param string $legacy_picture_url Legacy Search Availability picture if configured.
+	 * @return string Raw picture URL, the Free starter picture, or an empty string.
+	 */
+	private function resolve_picture_url( $stored, $legacy_picture_url ) {
+		if ( array_key_exists( 'picture_url', $stored ) ) {
+			return is_string( $stored['picture_url'] ) ? $stored['picture_url'] : '';
+		}
+		if ( '' === $legacy_picture_url && ! class_exists( 'wpdev_bk_personal' ) ) {
+			return wpbc_get_starter_asset_url( 'img/resources/booking-resource.jpg' );
+		}
+
+		return $legacy_picture_url;
+	}
+
+	/**
 	 * Load the raw canonical paid title or the stored Free title.
 	 *
 	 * @param int $resource_id Booking Resource ID.
@@ -365,8 +409,8 @@ class WPBC_Booking_Resource_Content_Repository {
 		}
 
 		$resource_options              = $all_options[ $resource_id ];
-		$legacy_content['description'] = isset( $resource_options['description'] ) ? (string) $resource_options['description'] : '';
-		$legacy_content['picture_url'] = isset( $resource_options['picture'] ) ? (string) $resource_options['picture'] : '';
+		$legacy_content['description'] = isset( $resource_options['description'] ) && is_scalar( $resource_options['description'] ) ? (string) $resource_options['description'] : '';
+		$legacy_content['picture_url'] = isset( $resource_options['picture'] ) && is_string( $resource_options['picture'] ) ? $resource_options['picture'] : '';
 
 		return $legacy_content;
 	}

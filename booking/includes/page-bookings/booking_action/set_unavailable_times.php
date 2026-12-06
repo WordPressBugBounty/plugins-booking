@@ -46,7 +46,7 @@ class WPBC_Action_Set_Unavailable_Times {
 
 		$html = "<a class='ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . esc_js( self::ACTION ) . "'
 					href=\"javascript:void(0)\"
-					onclick=\"wpbc_boo_listing__click__set_unavailable_times(
+					onclick=\"event.preventDefault(); wpbc_boo_listing__click__set_unavailable_times(
 						{{data['parsed_fields']['booking_id']}},
 						{{data['parsed_fields']['resource_id']}},
 						'{{data['short_dates'][0]}}',
@@ -112,7 +112,7 @@ class WPBC_Action_Set_Unavailable_Times {
 			<a  href="javascript:void(0);"
 				id="wpbc_booking_listing_set_unavailable_times_button"
 				class="button button-secondary"
-				onclick="wpbc_boo_listing__click__set_unavailable_times( '', '', '', '' );"
+				onclick="event.preventDefault(); wpbc_boo_listing__click__set_unavailable_times( '', '', '', '' );"
 				title="<?php esc_attr_e( 'Block Times', 'booking' ); ?>"
 				aria-label="<?php esc_attr_e( 'Block Times', 'booking' ); ?>">
 				<i class="menu_icon icon-1x wpbc-bi-clock-history" aria-hidden="true"></i><?php if ( $show_button_text ) : ?>&nbsp;

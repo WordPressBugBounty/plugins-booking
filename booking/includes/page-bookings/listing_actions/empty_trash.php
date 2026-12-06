@@ -39,7 +39,7 @@ class WPBC_Listing_Actions__Empty_Trash{
 
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
-					onclick=\"if ( wpbc_are_you_sure('" . esc_attr( __( 'Do you really want to do this ?', 'booking' ) ) . "') ) {
+					onclick=\"event.preventDefault(); if ( wpbc_are_you_sure('" . esc_attr( __( 'Do you really want to do this ?', 'booking' ) ) . "') ) {
 								wpbc_ajx_booking_ajax_action_request( { 
 																	'booking_action'       : '" . esc_js( self::ACTION ) . "', 
 																	'ui_clicked_element_id': '{$el_id}'  

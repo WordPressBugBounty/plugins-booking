@@ -271,11 +271,18 @@
 	// -------------------------------------------------------------------------
 
 	const Modals = (UI.Modals = UI.Modals || {});
+	const fallback_focus_targets = new WeakMap();
 
 	// Reuse the same escape helper everywhere.
 	Modals.css_escape = Modals.css_escape || Templates.css_escape || css_escape;
 
-	Modals.show = Modals.show || function (modal_el_or_id) {
+	/**
+	 * Show a Form Builder dialog, using the WPBC modal when available.
+	 * @param {HTMLElement|string} modal_el_or_id Dialog or its ID.
+	 * @param {HTMLElement} [focus_return_target] Control to focus when the dialog closes.
+	 * @returns {void}
+	 */
+	Modals.show = Modals.show || function (modal_el_or_id, focus_return_target) {
 
 		const modal_id = (typeof modal_el_or_id === 'string')
 			? String( modal_el_or_id || '' )
@@ -295,13 +302,15 @@
 					: w.jQuery( modal_el );
 
 				if ( $m && $m.wpbc_my_modal ) {
-					$m.wpbc_my_modal( 'show' );
+					$m.wpbc_my_modal( 'show', focus_return_target );
 					return;
 				}
 			}
 		} catch ( _e ) {
 		}
 
+		fallback_focus_targets.set( modal_el, focus_return_target );
+		modal_el.removeAttribute( 'aria-hidden' );
 		modal_el.style.display = 'block';
 	};
 
@@ -318,7 +327,7 @@
 		if ( !modal_el ) return;
 
 		try {
-			if ( w.jQuery && w.jQuery.fn && w.jQuery.fn.wpbc_my_modal ) {
+			if ( ! fallback_focus_targets.has( modal_el ) && w.jQuery && w.jQuery.fn && w.jQuery.fn.wpbc_my_modal ) {
 
 				const $m = modal_id
 					? w.jQuery( '#' + Modals.css_escape( modal_id ) )
@@ -333,6 +342,12 @@
 		}
 
 		modal_el.style.display = 'none';
+		modal_el.setAttribute( 'aria-hidden', 'true' );
+		const focus_return_target = fallback_focus_targets.get( modal_el );
+		fallback_focus_targets.delete( modal_el );
+		if ( focus_return_target?.isConnected && focus_return_target.getClientRects().length && ! focus_return_target.matches( ':disabled' ) ) {
+			focus_return_target.focus();
+		}
 	};
 
 }( window, document ));

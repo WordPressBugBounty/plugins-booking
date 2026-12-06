@@ -37,7 +37,7 @@ class WPBC_Listing_Actions__Completely_Delete{
 
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
-					onclick=\"if ( ! wpbc_is_modal_accessible( '#wpbc_modal__delete_booking_completely__section' ) ) {
+					onclick=\"event.preventDefault(); if ( ! wpbc_is_modal_accessible( '#wpbc_modal__delete_booking_completely__section' ) ) {
 								return false;
 							}
 							jQuery( '.wpbc_modal__title__reason__booking_id' ).html( 'ID: ' + wpbc_get_selected_row_id() );
@@ -98,7 +98,7 @@ class WPBC_Listing_Actions__Completely_Delete{
 						<div class="modal-footer">
 							<a  id="wpbc_modal__delete_booking_completely__button_send" class="button button-primary"
 								href="javascript:void(0);"
-								onclick="javascript: wpbc_ajx_booking_ajax_action_request( {
+								onclick="javascript: event.preventDefault(); wpbc_ajx_booking_ajax_action_request( {
 														'booking_action'       : '<?php echo esc_js( self::ACTION ); ?>',
 														'booking_id'           : ( '' !== jQuery( '#wpbc_modal__delete_booking_completely__booking_id').val() )
 																					? jQuery( '#wpbc_modal__delete_booking_completely__booking_id').val()

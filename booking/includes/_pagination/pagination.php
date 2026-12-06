@@ -175,9 +175,9 @@ class WPBC_Pagination {
 				<div class="wpbc_ui_el">
 					<a class="wpbc_ui_el__a <# if ( 1 == data.page_active ) { #> disabled<# } #>"
 					   href="javascript:void(0)"
-					<# if ( 1 != data.page_active ) { #> onclick="javascript:<?php
+					onclick="javascript:event.preventDefault(); <# if ( 1 != data.page_active ) { #><?php
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo $this->get_settings( 'on_click' ); ?>( parseInt( {{ data.page_active }} ) - 1 );" <# } #>
+					echo $this->get_settings( 'on_click' ); ?>( parseInt( {{ data.page_active }} ) - 1 );<# } #>"
 					>
 					<?php
 					echo '<i class="menu_icon icon-1x wpbc_icn_chevron_left"></i>';
@@ -189,9 +189,9 @@ class WPBC_Pagination {
 				<div class="wpbc_ui_el">
 					<a class="wpbc_ui_el__a <# if ( data.pages_count == data.page_active ) { #> disabled<# } #>"
 					   href="javascript:void(0)"
-					<# if ( data.pages_count != data.page_active ) { #> onclick="javascript:<?php
+					onclick="javascript:event.preventDefault(); <# if ( data.pages_count != data.page_active ) { #><?php
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo $this->get_settings( 'on_click' ); ?>( parseInt( {{ data.page_active }} ) + 1 );" <# } #>
+					echo $this->get_settings( 'on_click' ); ?>( parseInt( {{ data.page_active }} ) + 1 );<# } #>"
 					>
 					<?php
 					echo '<i class="menu_icon icon-1x wpbc_icn_chevron_right"></i>';
@@ -285,9 +285,9 @@ class WPBC_Pagination {
 				<div class="ui_element">
 					<a class="wpbc_ui_control wpbc_ui_button <# if ( 1 == data.page_active ) { #> disabled<# } #>"
 					   href="javascript:void(0)"
-						<# if ( 1 != data.page_active ) { #> onclick="javascript:<?php
+						onclick="javascript:event.preventDefault(); <# if ( 1 != data.page_active ) { #><?php
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo $this->get_settings( 'on_click' ); ?>( parseInt(  {{ data.page_active }} ) - 1 );" <# } #>
+	echo $this->get_settings( 'on_click' ); ?>( parseInt(  {{ data.page_active }} ) - 1 );<# } #>"
 					 >
 						<?php esc_html_e('Prev', 'booking'); ?>
 					</a>
@@ -307,7 +307,7 @@ class WPBC_Pagination {
 						   ) )
 						{
 							#> <div class="ui_element"><a  class="wpbc_ui_control wpbc_ui_button <# if ( pg_num == data.page_active ) { #> active<# } #>"
-								href="javascript:void(0)" onclick="javascript:<?php
+								href="javascript:void(0)" onclick="javascript:event.preventDefault(); <?php
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo $this->get_settings( 'on_click' ); ?>( {{pg_num}} );" >
 						{{pg_num}}</a></div> <#
@@ -317,7 +317,7 @@ class WPBC_Pagination {
 									&& ( ( data.pages_count - ( pg_num + 1 ) ) > num_closed_steps )
 									&& ( Math.abs(data.page_active - ( pg_num + 1 ) ) > num_closed_steps )
 									) {
-										#><div class="ui_element"><a class="wpbc_ui_control wpbc_ui_button disabled" href="javascript:void(0);">...</a></div><#
+									#><div class="ui_element"><a class="wpbc_ui_control wpbc_ui_button disabled" href="javascript:void(0);" onclick="event.preventDefault();">...</a></div><#
 									}
 						 }
 					}
@@ -326,9 +326,9 @@ class WPBC_Pagination {
 				<div class="ui_element">
 					<a 	class="wpbc_ui_control wpbc_ui_button <# if ( data.pages_count == data.page_active ) { #> disabled<# } #>"
 						href="javascript:void(0)"
-						<# if ( data.pages_count != data.page_active ) { #> onclick="javascript:<?php
+						onclick="javascript:event.preventDefault(); <# if ( data.pages_count != data.page_active ) { #><?php
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo $this->get_settings( 'on_click' ); ?>( parseInt(  {{ data.page_active }} ) + 1 );" <# } #>
+	echo $this->get_settings( 'on_click' ); ?>( parseInt(  {{ data.page_active }} ) + 1 );<# } #>"
 					>
 						<?php esc_html_e('Next', 'booking'); ?>
 					</a>

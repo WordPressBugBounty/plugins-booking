@@ -117,18 +117,18 @@
 		}
 	}
 
-	function show_modal( modal_el ) {
+	function show_modal( modal_el, focus_return_target ) {
 		if ( UI.Modals && typeof UI.Modals.show === 'function' ) {
-			try { UI.Modals.show( modal_el ); return; } catch ( _e ) {}
+			try { UI.Modals.show( modal_el, focus_return_target ); return; } catch ( _e ) {}
 		}
 		if ( w.jQuery && w.jQuery.fn && typeof w.jQuery.fn.modal === 'function' ) {
-			try { w.jQuery( modal_el ).modal( 'show' ); return; } catch ( _e2 ) {}
+			try { w.jQuery( modal_el ).modal( 'show', focus_return_target ); return; } catch ( _e2 ) {}
 		}
 	}
 
 	function hide_modal( modal_el ) {
 		if ( UI.Modals && typeof UI.Modals.hide === 'function' ) {
-			try { UI.Modals.hide( modal_el ); } catch ( _e ) {}
+			try { UI.Modals.hide( modal_el ); return; } catch ( _e ) {}
 		} else if ( w.jQuery && w.jQuery.fn && typeof w.jQuery.fn.modal === 'function' ) {
 			try { w.jQuery( modal_el ).modal( 'hide' ); } catch ( _e2 ) {}
 		}
@@ -295,35 +295,14 @@
 	if ( w.jQuery && ! w.WPBC_BFB_Save_As.__ajax_prefilter_bound ) {
 		w.WPBC_BFB_Save_As.__ajax_prefilter_bound = true;
 
-		function strip_name_params_from_urlsearchparams(p) {
-			// Remove potential nested array serialization variants:
-			// form_details[form_name]=standard etc.
-			const keys_to_delete = [
-				'form_details[form_name]',
-				'form_details[form_slug]',
-				'form_details[slug]',
-				'form_details[key]',
-				'form_name_in_details',
-				'form_details_form_name'
-			];
-			for ( let i = 0; i < keys_to_delete.length; i++ ) {
-				try { p.delete( keys_to_delete[i] ); } catch ( _e ) {}
-			}
-		}
-
-		function strip_name_fields_from_formdata(fd) {
-			const keys_to_delete = [
-				'form_details[form_name]',
-				'form_details[form_slug]',
-				'form_details[slug]',
-				'form_details[key]',
-				'form_name_in_details',
-				'form_details_form_name'
-			];
-			for ( let i = 0; i < keys_to_delete.length; i++ ) {
-				try { fd.delete( keys_to_delete[i] ); } catch ( _e ) {}
-			}
-		}
+		const details_name_keys = [
+			'form_details[form_name]',
+			'form_details[form_slug]',
+			'form_details[slug]',
+			'form_details[key]',
+			'form_name_in_details',
+			'form_details_form_name'
+		];
 
 		w.jQuery.ajaxPrefilter( function ( options, original_options ) {
 
@@ -362,9 +341,10 @@
 					// IMPORTANT: force JSON string; do NOT allow nested form_details[...] keys.
 					data.form_details = build_form_details_json( st );
 
-					// Also wipe any possible helper keys if some module adds them.
-					try { delete data.form_details_form_name; } catch ( _e1 ) {}
-					try { delete data.form_name_in_details; } catch ( _e2 ) {}
+					// jQuery 4 can pass the object to this prefilter before serializing it.
+					details_name_keys.forEach( function ( key ) {
+						delete data[ key ];
+					} );
 
 					options.data = data;
 					return;
@@ -381,7 +361,11 @@
 						return;
 					}
 
-					strip_name_fields_from_formdata( data );
+					if ( typeof data.delete === 'function' ) {
+						details_name_keys.forEach( function ( key ) {
+							data.delete( key );
+						} );
+					}
 
 					if ( data.set ) {
 						data.set( 'action', action );
@@ -413,7 +397,9 @@
 					}
 
 					// Kill any nested name keys that PHP would interpret as form_details['form_name'].
-					strip_name_params_from_urlsearchparams( p );
+					details_name_keys.forEach( function ( key ) {
+						p.delete( key );
+					} );
 
 					p.set( 'action', action );
 					p.set( 'status', status );
@@ -571,7 +557,14 @@
 		render_thumb( img_el ? img_el.value : '' );
 	}
 
-	UI.Modal_Save_As_Form.open = function ( on_confirm, on_open ) {
+	/**
+	 * Open Save As and bind callbacks for this form copy.
+	 * @param {Function} on_confirm Receives the validated Save As payload on confirmation.
+	 * @param {Function} on_open Receives the dialog element after opening starts.
+	 * @param {HTMLElement} [focus_return_target] Control to focus after the dialog closes.
+	 * @returns {void}
+	 */
+	UI.Modal_Save_As_Form.open = function ( on_confirm, on_open, focus_return_target ) {
 
 		const ref = UI.Templates.ensure_dom_ref_from_wp_template( TPL_MODAL_ID, MODAL_DOM_ID );
 		if ( ! ref || ! ref.el ) {
@@ -600,7 +593,7 @@
 		reset_modal_state( modal_el );
 		prefill_from_cache();
 
-		show_modal( modal_el );
+		show_modal( modal_el, focus_return_target );
 
 		// Bind media upload button click inside this modal (same as Add New Form).
 		if ( w.jQuery ) {
@@ -717,6 +710,8 @@ function wpbc_bfb__menu_forms__save_as( menu_option_this ) {
 
 	var cfg = window.WPBC_BFB_Ajax || {};
 	var lock_ms = ( window.WPBC_BFB_Save_As && window.WPBC_BFB_Save_As.LOCK_MAX_MS ) ? parseInt( window.WPBC_BFB_Save_As.LOCK_MAX_MS, 10 ) : 20000;
+	var forms_menu = menu_option_this?.closest( '.wpbc_ui_el__dropdown' );
+	var focus_return_target = forms_menu?.querySelector( ':scope > [data-toggle="wpbc_dropdown"]' ) || menu_option_this;
 
 	if ( ! window.WPBC_BFB_Core || ! window.WPBC_BFB_Core.UI || ! window.WPBC_BFB_Core.UI.Modal_Save_As_Form ) {
 		wpbc_admin_show_message( 'WPBC BFB: Save As modal is not loaded.', 'error', 8000 );
@@ -814,6 +809,7 @@ function wpbc_bfb__menu_forms__save_as( menu_option_this ) {
 
 			// Trigger sanitization + enable confirm.
 			try { slug_el.dispatchEvent( new Event( 'input' ) ); } catch ( _e ) {}
-		}
+		},
+		focus_return_target
 	);
 }

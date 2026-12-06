@@ -202,7 +202,7 @@ function wpbc_template__booking_listing_row__section_col__dates() {
 	<div class="wpbc_btn_expand_down">
 		<a class="wpbc_btn_expand_down_a"
 		   href="javascript:void(0)"
-		   onclick="javascript:jQuery(this).parents('.wpbc_row_wrap').toggleClass('max_height_a');jQuery( this ).find('.menu_icon').toggle();">
+		   onclick="javascript:event.preventDefault(); jQuery(this).parents('.wpbc_row_wrap').toggleClass('max_height_a');jQuery( this ).find('.menu_icon').toggle();">
 			<i class="menu_icon icon-1x wpbc_icn_expand_more" title="<?php echo esc_js( __( 'Expand', 'booking' ) ); ?>"></i>
 			<i class="menu_icon icon-1x wpbc_icn_expand_less" title="<?php echo esc_js( __( 'Colapse', 'booking' ) ); ?>" style="display:none;"></i>
 		</a>
@@ -224,7 +224,7 @@ function wpbc_template__booking_listing_row__section_col__booking_data(){
 			#>
 			<a title="<?php echo esc_js( __( 'Expand', 'booking' ) ); ?>"
 			   href="javascript:void(0)"
-			   onclick="javascript:jQuery(this).parents('.wpbc_row_wrap').toggleClass('max_height_a');jQuery(this).parents('.wpbc_row_wrap').find('.wpbc_btn_expand_down_a .menu_icon').toggle();"
+			   onclick="javascript:event.preventDefault(); jQuery(this).parents('.wpbc_row_wrap').toggleClass('max_height_a');jQuery(this).parents('.wpbc_row_wrap').find('.wpbc_btn_expand_down_a .menu_icon').toggle();"
 			   class="booking_details_simple__expand"
 			><div class="booking_details_simple">{{{booking_details_simple}}}</div></a>
 			<span <?php /* ?>
@@ -656,7 +656,7 @@ function wpbc_template__booking_listing__action_approved() {
 	$html_for_drop_down_option  = "<# if ( '0' == data['approved']) { #>";
 	$html_for_drop_down_option .= "<a  	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\"  
-							           	onclick=\"wpbc_ajx_booking_ajax_action_request( { 
+										onclick=\"event.preventDefault(); wpbc_ajx_booking_ajax_action_request( {
 							           				'booking_action' : '{$booking_action}', 
 							           				'booking_id'     : {{data['parsed_fields']['booking_id']}} 
 												} ); 
@@ -685,7 +685,8 @@ function wpbc_template__booking_listing__action_pending() {
 	$html_for_drop_down_option  = "<# if ( '1' == data['approved']) { #>";
 	$html_for_drop_down_option .= "<a 	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\" 
-							           	onclick=\"if ( ! wpbc_is_modal_accessible( '#wpbc_modal__set_booking_pending__section' ) ) {
+										onclick=\"event.preventDefault();
+												if ( ! wpbc_is_modal_accessible( '#wpbc_modal__set_booking_pending__section' ) ) {
 													return false;
 												}
 												jQuery( '.wpbc_modal__title__reason__booking_id' ).html( 'ID: ' + {{data.parsed_fields.booking_id}} );
@@ -726,7 +727,7 @@ function wpbc_template__booking_listing__action_edit_booking( $action_context = 
 	}
 
 	$edit_booking_url     = 'javascript:void(0)';
-	$edit_booking_onclick = "if ( '' == '{{data.parsed_fields.hash}}' ) { return false; }"
+	$edit_booking_onclick = "event.preventDefault(); if ( '' == '{{data.parsed_fields.hash}}' ) { return false; }"
 							. " wpbc_boo_listing__click__add_booking_modal_from_row("
 							. " '{{data.parsed_fields.booking_id}}',"
 							. " '{{data.parsed_fields.resource_id}}',"
@@ -792,7 +793,7 @@ function wpbc_template__booking_listing__action_trash() {
 	$html_for_drop_down_option  = "<# if ( '0' == data['parsed_fields']['trash'] ) { #>";
 	$html_for_drop_down_option .= "<a  	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\"
-							           	onclick=\"if ( ! wpbc_is_modal_accessible( '#wpbc_modal__move_booking_to_trash__section' ) ) {
+										onclick=\"event.preventDefault(); if ( ! wpbc_is_modal_accessible( '#wpbc_modal__move_booking_to_trash__section' ) ) {
 													return false;
 												}
 												jQuery( '#wpbc_modal__move_booking_to_trash__booking_id').val('{{data.parsed_fields.booking_id}}');
@@ -825,7 +826,7 @@ function wpbc_template__booking_listing__action_trash_restore() {
 	$html_for_drop_down_option  = "<# if ( '1' == data['parsed_fields']['trash'] ) { #>";
 	$html_for_drop_down_option .= "<a  	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\"  
-							           	onclick=\"if ( ! wpbc_is_modal_accessible( '#wpbc_modal__restore_booking_from_trash__section' ) ) {
+										onclick=\"event.preventDefault(); if ( ! wpbc_is_modal_accessible( '#wpbc_modal__restore_booking_from_trash__section' ) ) {
 													return false;
 												}
 												jQuery( '#wpbc_modal__restore_booking_from_trash__booking_id').val('{{data.parsed_fields.booking_id}}');												          
@@ -858,7 +859,7 @@ function wpbc_template__booking_listing__action_delete() {
 	$html_for_drop_down_option  = "<# if ( '1' == data['parsed_fields']['trash'] ) { #>";
 	$html_for_drop_down_option .= "<a  	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\"  
-							           	onclick=\"if ( ! wpbc_is_modal_accessible( '#wpbc_modal__delete_booking_completely__section' ) ) {
+										onclick=\"event.preventDefault(); if ( ! wpbc_is_modal_accessible( '#wpbc_modal__delete_booking_completely__section' ) ) {
 													return false;
 												}
 												jQuery( '#wpbc_modal__delete_booking_completely__booking_id').val('{{data.parsed_fields.booking_id}}');
@@ -890,7 +891,8 @@ function wpbc_template__booking_listing__action_print() {
 
 	$html_for_drop_down_option = "<a  	class=\"ul_dropdown_menu_li_action ul_dropdown_menu_li_action_" . $booking_action . "\"
 										href=\"javascript:void(0)\"  
-							           	onclick=\"wpbc_print_dialog__show( {{data['parsed_fields']['booking_id']}} );\"
+										onclick=\"event.preventDefault();
+												wpbc_print_dialog__show( {{data['parsed_fields']['booking_id']}} );\"
 									>" .
 										esc_js( __( 'Print', 'booking' ) ) .
 										"<i class='menu_icon icon-1x wpbc_icn_print'></i>" .

@@ -18,6 +18,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  * and permissions, while mutation services independently repeat validation.
  */
 final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
+	/** @var WPBC_Catalog_Booking_Resources_Repository Site-local parent choices. */
+	private $repository;
+
+	/**
+	 * Share one parent-choice repository across the schemas for an inline page.
+	 *
+	 * @param WPBC_Catalog_Booking_Resources_Repository|null $repository Optional repository.
+	 */
+	public function __construct( $repository = null ) {
+		$this->repository = $repository instanceof WPBC_Catalog_Booking_Resources_Repository ? $repository : new WPBC_Catalog_Booking_Resources_Repository();
+	}
 
 	/**
 	 * Return the authorized edit-inspector contract for one Resource.
@@ -516,21 +527,26 @@ final class WPBC_Catalog_Booking_Resource_Inspector_Schema {
 	 */
 	private function get_structure_section( $resource ) {
 		$is_editable = class_exists( 'wpdev_bk_biz_l' );
-		$has_children = ! empty( $resource['child_count'] );
+		$has_children = ! empty( $resource['has_children'] ) || ! empty( $resource['child_count'] );
 		$parent_id    = isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0;
-		$parent_label = $parent_id && ! empty( $resource['parent_title'] ) ? (string) $resource['parent_title'] : __( 'Independent resource', 'booking' );
+		$parent_label = $parent_id ? ( ! empty( $resource['parent_title'] ) ? (string) $resource['parent_title'] : __( 'Unavailable parent resource', 'booking' ) ) : __( 'Independent resource', 'booking' );
 		$fields       = array();
 		if ( $is_editable ) {
-			$parent_options = ( new WPBC_Catalog_Booking_Resources_Repository() )->get_parent_options( $resource );
+			$parent_options = $has_children ? array() : $this->repository->get_parent_options( $resource, true );
+			$can_change_parent = ! $has_children && in_array( (string) $parent_id, wp_list_pluck( $parent_options, 'value' ), true );
+			$parent_help = __( 'Choose a top-level resource or make this resource independent.', 'booking' );
+			if ( $has_children ) {
+				$parent_help = __( 'Move or detach the child resources before assigning this parent resource to another parent.', 'booking' );
+			} elseif ( ! $can_change_parent ) {
+				$parent_help = __( 'The current parent resource is unavailable.', 'booking' );
+			}
 			$fields[] = $this->get_field(
 				'parent_id',
 				__( 'Parent resource', 'booking' ),
-				$has_children ? 'readonly' : 'select',
-				$has_children ? $parent_label : (string) $parent_id,
-				! $has_children,
-				$has_children
-					? __( 'Move or detach the child resources before assigning this parent resource to another parent.', 'booking' )
-					: __( 'Choose an independent top-level resource, or leave this resource independent.', 'booking' ),
+				$can_change_parent ? 'select' : 'readonly',
+				$can_change_parent ? (string) $parent_id : $parent_label,
+				$can_change_parent,
+				$parent_help,
 				array( 'display_value' => $parent_label, 'options' => $parent_options )
 			);
 			$fields[] = $this->get_field( 'priority', __( 'Priority', 'booking' ), 'number', (string) absint( $resource['priority'] ), true, __( 'Lower values appear first where resource priority is used.', 'booking' ), array( 'min' => 0, 'step' => 1, 'slider_min' => 0, 'slider_max' => 100, 'slider_step' => 1 ) );

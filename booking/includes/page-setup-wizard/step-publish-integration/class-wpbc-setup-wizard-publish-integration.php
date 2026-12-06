@@ -231,7 +231,7 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 				'id'                   => self::CONTENT_APPOINTMENT_FLOW,
 				'label'                => __( 'Guided appointment flow', 'booking' ),
 				'description'          => __( 'Let customers choose a Service, Provider, date, and time.', 'booking' ),
-				'shortcode'            => '[booking_appointment]',
+				'shortcode'            => wpbc_get_appointment_page_shortcode(),
 				'shortcode_help_url'   => self::HELP_APPOINTMENT_SHORTCODE_URL,
 				'shortcode_help_label' => __( 'Appointment booking shortcode', 'booking' ),
 			);
@@ -404,6 +404,41 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 	}
 
 	/**
+	 * Preserve a single Appointment shortcode when Free Setup republishes a page.
+	 *
+	 * The Free publishing default applies when adding the experience for the
+	 * first time. Existing shortcodes can carry explicit Provider or Service
+	 * settings and must not be duplicated or reset to the new default.
+	 *
+	 * @param string $post_content Existing WordPress page content.
+	 * @param string $shortcode    Server-owned shortcode for the selected content.
+	 * @return string|WP_Error Shortcode to publish, or a safe error for ambiguous content.
+	 */
+	public function preserve_existing_appointment_shortcode( $post_content, $shortcode ) {
+		if ( wpbc_get_appointment_page_shortcode( true ) !== $shortcode ) {
+			return $shortcode;
+		}
+
+		$pattern = '/<!--.*?-->(*SKIP)(*F)|' . get_shortcode_regex( array( 'booking_appointment' ) ) . '/s';
+		if ( false === preg_match_all( $pattern, $post_content, $matches, PREG_SET_ORDER ) ) {
+			return new WP_Error( 'wpbc_setup_wizard_publish_shortcode_ambiguous', __( 'The Appointment shortcode could not be checked. Review the page content before trying again.', 'booking' ) );
+		}
+
+		$existing_shortcode = '';
+		foreach ( $matches as $match ) {
+			if ( '[' === $match[1] && ! empty( $match[6] ) ) {
+				continue;
+			}
+			if ( '' !== $existing_shortcode ) {
+				return new WP_Error( 'wpbc_setup_wizard_publish_shortcode_ambiguous', __( 'This page contains more than one Appointment shortcode. Remove duplicate copies before asking the Setup Wizard to manage it.', 'booking' ) );
+			}
+			$existing_shortcode = $match[0];
+		}
+
+		return '' === $existing_shortcode ? $shortcode : $existing_shortcode;
+	}
+
+	/**
 	 * Insert or replace the one Setup Wizard-managed booking block.
 	 *
 	 * Existing unmarked copies are claimed only when exactly one unambiguous
@@ -422,6 +457,10 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 		$start_count   = substr_count( $post_content, self::MANAGED_BLOCK_START );
 		$end_count     = substr_count( $post_content, self::MANAGED_BLOCK_END );
 
+		// Leave shortcode examples in comments or double brackets in their original location.
+		$shortcode_literal = preg_quote( $shortcode, '/' );
+		$raw_pattern       = '/<!--.*?-->(*SKIP)(*F)|\[' . $shortcode_literal . '\](*SKIP)(*F)|' . $shortcode_literal . '/s';
+
 		if ( 1 < $start_count || 1 < $end_count || $start_count !== $end_count ) {
 			return new WP_Error( 'wpbc_setup_wizard_publish_block_ambiguous', __( 'This page contains an incomplete or duplicate Setup Wizard booking block. Review the page content before trying again.', 'booking' ) );
 		}
@@ -433,7 +472,7 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 			}
 
 			$unmanaged_content = preg_replace( $pattern, '', $post_content, 1 );
-			if ( ! is_string( $unmanaged_content ) || false !== strpos( $unmanaged_content, $shortcode ) ) {
+			if ( ! is_string( $unmanaged_content ) || 0 !== preg_match( $raw_pattern, $unmanaged_content ) ) {
 				return new WP_Error( 'wpbc_setup_wizard_publish_shortcode_ambiguous', __( 'This page contains another copy of the selected shortcode outside the Setup Wizard booking block. Remove the duplicate before trying again.', 'booking' ) );
 			}
 
@@ -447,11 +486,11 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 			);
 		}
 
-		$shortcode_block_pattern = '/<!--\s+wp:shortcode\s*-->\s*' . preg_quote( $shortcode, '/' ) . '\s*<!--\s+\/wp:shortcode\s*-->/';
+		$shortcode_block_pattern = '/<!--\s+wp:shortcode\s*-->\s*' . $shortcode_literal . '\s*<!--\s+\/wp:shortcode\s*-->/';
 		$block_count             = preg_match_all( $shortcode_block_pattern, $post_content );
-		$raw_count               = substr_count( $post_content, $shortcode );
+		$raw_count               = preg_match_all( $raw_pattern, $post_content );
 
-		if ( false === $block_count || 1 < $raw_count || 1 < $block_count ) {
+		if ( false === $block_count || false === $raw_count || 1 < $raw_count || 1 < $block_count ) {
 			return new WP_Error( 'wpbc_setup_wizard_publish_shortcode_ambiguous', __( 'This page already contains the selected shortcode more than once. Remove duplicate copies before asking the Setup Wizard to manage it.', 'booking' ) );
 		}
 
@@ -467,7 +506,7 @@ final class WPBC_Setup_Wizard_Publish_Integration {
 		}
 		if ( 1 === $raw_count ) {
 			return preg_replace_callback(
-				'/' . preg_quote( $shortcode, '/' ) . '/',
+				$raw_pattern,
 				static function () use ( $managed_block ) {
 					return $managed_block;
 				},

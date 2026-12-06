@@ -4,49 +4,76 @@
 if ( !defined( 'ABSPATH' ) ) exit;
 
 /**
- * Render the Booking Calendar 12.0.1 feature introduction.
+ * Render the English-only Booking Calendar 12.0.2 release overview.
  *
  * @param object $obj Welcome-page renderer and image loader.
- *
  * @return void
  */
-function wpbc_welcome_section_12_0_1( $obj ) {
-	$section_parameters = array( 'version_num' => '12.0.1', 'show_expand' => false );
+function wpbc_welcome_section_12_0_2( $obj ) {
+//	if ( ! class_exists( 'wpdev_bk_personal' ) ) {
+//		return;
+//	}
+
+	$section_parameters = array( 'version_num' => '12.0.2', 'show_expand' => !true );
 	$obj->expand_section_start( $section_parameters );
+	// $obj->asset_path = 'http://beta/assets/'; // TODO: comment this in production.
 	?>
 	<div class="wpbc_wn_container">
 		<div class="wpbc_wn_section" style="gap: 10px 32px;">
-			<h2><?php esc_html_e( 'Set Check-in and Check-out Times per Resource', 'booking' ); ?></h2>
-			<div class="wpbc_wn_col" style="flex: 1 1 100%;margin: 0;">
-				<p><?php esc_html_e( 'Business Small and higher can now let each Booking Resource use the global changeover times, its own custom times, times from its Booking Form, or an inherited parent policy. The same effective times are used by booking forms, calendars, capacity checks, Google Calendar import, and availability search.', 'booking' ); ?></p>
+			<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
 				<img
-					src="<?php echo esc_attr( $obj->section_img_url( '12.0.1/wp_booking_calendar__resource_changeover_times_placeholder.png' ) ); ?>"
+					src="<?php echo esc_attr( $obj->section_img_url( '12.0.2/wp_booking_calendar__customer_booking_resource_photos_placeholder.png' ) ); ?>"
 					width="1600"
 					height="900"
 					loading="lazy"
-					alt="<?php esc_attr_e( 'Booking Resource Inspector showing the Changeover times policy and custom check-in and check-out fields', 'booking' ); ?>"
+					alt="<?php echo esc_attr( 'My Bookings cards with circular photos beside the booking resource names' ); ?>"
 					style="margin:10px 0;width:98%;height:auto;"
 				/>
+			</div>
+			<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+				<h2><?php echo esc_html( 'Resource Photos in My Bookings' ); ?></h2>
+				<p><?php echo esc_html( 'Customers can recognize their bookings more easily when the My Bookings page shows a circular photo beside each Booking Resource name. The photo appears when one is set for that Resource and updates when you change it.' ); ?></p>
+				<p><?php echo esc_html( 'Available with the [bookingcustomerlisting] shortcode in Booking Calendar Personal and higher editions.' ); ?></p>
 			</div>
 		</div>
 
 		<div class="wpbc_wn_section" style="gap: 10px 32px;">
-			<h2><?php esc_html_e( 'Cleaner Administration Page Navigation', 'booking' ); ?></h2>
-			<div class="wpbc_wn_col" style="flex: 1 1 100%;margin: 0;">
-				<p><?php esc_html_e( 'The Advanced compatibility option is now named Use legacy pages. New-page mode keeps administration navigation and the WordPress admin bar focused on Timeline New and the new Seasons page, while legacy-page mode restores the previous destinations when you need them. The admin bar also honors your default Bookings destination and the selected Appointment or Rental menu. A subtle divider now separates Setup Wizard and release information from regular administration pages in every edition. Direct legacy URLs remain available for compatibility.', 'booking' ); ?></p>
+			<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
 				<img
-					src="<?php echo esc_attr( $obj->section_img_url( '12.0.1/wp_booking_calendar__legacy_pages_navigation_placeholder.png' ) ); ?>"
+					src="<?php echo esc_attr( $obj->section_img_url( '12.0.2/wp_booking_calendar__inline_parent_resource_review_placeholder4.png' ) ); ?>"
 					width="1600"
 					height="900"
 					loading="lazy"
-					alt="<?php esc_attr_e( 'Booking Calendar administration navigation showing Timeline New without Timeline Legacy while new pages are selected', 'booking' ); ?>"
+					alt="<?php echo esc_attr( 'Booking Resources inline review showing a move to Independent resource and its effect on parent capacity' ); ?>"
 					style="margin:10px 0;width:98%;height:auto;"
 				/>
 			</div>
+			<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+				<h2><?php echo esc_html( 'Change Parent Resources Inline' ); ?></h2>
+				<p><?php echo esc_html( 'Business Large and MultiUser let you move a booking resource to another parent or make it independent directly in Edit rows. Review the effect on capacity and availability before saving. Existing bookings keep their assigned resources.' ); ?></p>
+			</div>
 		</div>
+
+		<div class="wpbc_wn_section" style="gap: 10px 32px;">
+			<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
+				<img
+					src="<?php echo esc_attr( $obj->section_img_url( '12.0.2/wp_booking_calendar__resource_changeover_times_placeholder.png' ) ); ?>"
+					width="1600"
+					height="900"
+					loading="lazy"
+					alt="<?php echo esc_attr( 'Booking Resource Inspector showing the Changeover times policy and custom check-in and check-out fields' ); ?>"
+					style="margin:10px 0;width:98%;height:auto;"
+				/>
+			</div>
+			<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+				<h2><?php echo esc_html( 'Set Check-in and Check-out Times per Resource' ); ?></h2>
+				<p><?php echo esc_html( 'Business Small and higher can now let each Booking Resource use the global changeover times, its own custom times, times from its Booking Form, or an inherited parent policy. The same effective times are used by booking forms, calendars, capacity checks, Google Calendar import, and availability search.' ); ?></p>
+			</div>
+		</div>
+
 	</div>
 	<?php
-	$obj->expand_section_end();
+	$obj->expand_section_end( $section_parameters );
 }
 
 /**
@@ -61,7 +88,7 @@ function wpbc_welcome_section_12_0_1( $obj ) {
  */
 function wpbc_welcome_section_12_0( $obj ) {
 
-	$section_parameters = array( 'version_num' => '12.0', 'show_expand' => false );
+	$section_parameters = array( 'version_num' => '12.0', 'show_expand' => !true );
 	$obj->expand_section_start( $section_parameters );
 	// $obj->asset_path = 'http://beta/assets/'; // TODO: comment this in production.
 	?>

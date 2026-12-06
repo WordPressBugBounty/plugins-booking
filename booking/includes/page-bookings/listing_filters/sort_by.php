@@ -100,7 +100,7 @@ class WPBC_Listing_Filters__Sort_By {
 		$css_class .= 'ul_dropdown_menu_li__' . self::ID . '__' . $option_value;    // Example: ul_dropdown_menu_li__wh_sort__dates__asc .
 
 		$html_for_drop_down_option = '<a  href="javascript:void(0)" class="' . esc_attr( $css_class ) . '" ' .
-										" onclick=\"wpbc_ajx_booking_send_search_request_with_params({ '" . esc_attr( self::ID ) . "': '{$option_value}' }); \"
+									" onclick=\"event.preventDefault(); wpbc_ajx_booking_send_search_request_with_params({ '" . esc_attr( self::ID ) . "': '{$option_value}' }); \"
 										>" . $option_title . '</a>';
 
 		return $html_for_drop_down_option;

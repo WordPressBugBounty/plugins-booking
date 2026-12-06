@@ -44,10 +44,10 @@ function wpbc_ajx_booking_define_ui_hooks_once(){
 	// Keywords
 	//------------------------------------------------------------------------------------------------------------------
 	jQuery( '#wpbc_search_field' ).on( "keyup", function ( event ){
-		if ( 13 !== event.which ){
-			wpbc_ajx_booking_searching_after_few_seconds( '#wpbc_search_field' );										// Searching after 1.5 seconds after Key Up
-		} else {
+		if ( 'Enter' === event.key || 13 === event.which ) {
 			wpbc_ajx_booking_searching_after_few_seconds( '#wpbc_search_field', 0 );									// Immediate search
+		} else {
+			wpbc_ajx_booking_searching_after_few_seconds( '#wpbc_search_field' );										// Searching after 1.5 seconds after Key Up
 		}
 	} );
 

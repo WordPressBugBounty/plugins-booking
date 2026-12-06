@@ -88,12 +88,12 @@
         });
     }
 
-    var opt;
+    var frame_sequence = 0;
     $.fn.wpbc_js_print = function(options) {
-        opt = $.extend({}, $.fn.wpbc_js_print.defaults, options);
+        var opt = $.extend({}, $.fn.wpbc_js_print.defaults, options);
         var $element = this instanceof jQuery ? this : $(this);
 
-        var strFrameName = "wpbc_js_print-" + (new Date()).getTime();
+        var strFrameName = "wpbc_js_print-" + (new Date()).getTime() + "-" + (++frame_sequence);
 
         if (window.location.hostname !== document.domain && navigator.userAgent.match(/msie/i)) {
             // Ugly IE hacks due to IE not inheriting document.domain from parent
@@ -185,7 +185,7 @@
 
             // import additional stylesheet(s)
             if (opt.loadCSS) {
-                if ($.isArray(opt.loadCSS)) {
+                if (Array.isArray(opt.loadCSS)) {
                     jQuery.each(opt.loadCSS, function(index, value) {
                         $head.append("<link type='text/css' rel='stylesheet' href='" + this + "'>");
                     });
@@ -246,13 +246,7 @@
                     this.getContext('2d').drawImage($src[0], 0, 0);
 
                     // Remove the markup from the original
-                    if ($.isFunction($.fn.removeAttr)) {
-                        $src.removeAttr('data-printthis');
-                    } else {
-                        $.each($src, function(i, el) {
-                            el.removeAttribute('data-printthis');
-                        });
-                    }
+                    $src.removeAttr('data-printthis');
                 });
             }
 
@@ -260,12 +254,7 @@
             if (opt.removeInline) {
                 // Ensure there is a selector, even if it's been mistakenly removed
                 var selector = opt.removeInlineSelector || '*';
-                // $.removeAttr available jQuery 1.7+
-                if ($.isFunction($.removeAttr)) {
-                    $body.find(selector).removeAttr("style");
-                } else {
-                    $body.find(selector).attr("style", "");
-                }
+                $body.find(selector).removeAttr("style");
             }
 
             // print "footer"
@@ -292,7 +281,7 @@
                 if ($iframe.hasClass("MSIE")) {
                     // check if the iframe was created with the ugly hack
                     // and perform another ugly hack out of neccessity
-                    window.frames["printIframe"].focus();
+                    $iframe[0].contentWindow.focus();
                     $head.append("<script>  window.print(); </s" + "cript>");
                 } else {
                     // proper method

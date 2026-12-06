@@ -38,7 +38,7 @@ class WPBC_Listing_Actions__Set_Read_All{
 
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
-					onclick=\"wpbc_ajx_booking_ajax_action_request( { 
+					onclick=\"event.preventDefault(); wpbc_ajx_booking_ajax_action_request( {
 																		'booking_action'         : '" . esc_js( self::ACTION ) . "', 
 																		'booking_id'       : '-1',
 																		'reason_of_action' : '',

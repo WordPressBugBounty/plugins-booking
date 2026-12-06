@@ -72,12 +72,13 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 	/**
 	 * Validate and persist one complete inspector submission.
 	 *
-	 * @param int   $resource_id     Requested Booking Resource ID.
-	 * @param mixed $submitted_fields Untrusted decoded field map.
+	 * @param int           $resource_id      Requested Booking Resource ID.
+	 * @param mixed         $submitted_fields Untrusted decoded field map.
+	 * @param callable|null $on_saved         Collect the existing update event for a reviewed batch instead of firing it now.
 	 *
 	 * @return array<string,mixed>|WP_Error Refreshed Resource or a safe error.
 	 */
-	public function update( $resource_id, $submitted_fields ) {
+	public function update( $resource_id, $submitted_fields, $on_saved = null ) {
 		$resource = $this->repository->get_resource( absint( $resource_id ) );
 		if ( is_wp_error( $resource ) ) {
 			return $resource;
@@ -114,14 +115,61 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 			return is_wp_error( $settings_restored ) ? $settings_restored : $content_result;
 		}
 
-		if ( function_exists( 'make_bk_action' ) ) {
-			make_bk_action( 'wpbc_reinit_booking_resource_cache' );
+		if ( is_callable( $on_saved ) ) {
+			$on_saved( absint( $resource['id'] ), $validated );
+		} else {
+			$this->notify_updates( array( absint( $resource['id'] ) => $validated ) );
 		}
-		do_action( 'wpbc_catalog_booking_resource_updated', absint( $resource['id'] ), $validated );
 
 		$updated_resource = $this->repository->get_resource( absint( $resource['id'] ) );
 
 		return is_array( $updated_resource ) ? $updated_resource : $resource;
+	}
+
+	/**
+	 * Return the canonical fields used by the existing Resource update event.
+	 * A relationship-only update can report these values without saving them.
+	 *
+	 * @param array $resource Current authorized Resource with its publishing shortcode.
+	 * @return array Existing update-hook field map.
+	 */
+	public function get_current_update_fields( $resource ) {
+		return array(
+			'title'             => isset( $resource['title'] ) ? (string) $resource['title'] : '',
+			'description'       => isset( $resource['description'] ) ? (string) $resource['description'] : '',
+			'picture_url'       => isset( $resource['picture_url'] ) ? (string) $resource['picture_url'] : '',
+			'booking_shortcode' => isset( $resource['publishing_shortcode'] ) ? (string) $resource['publishing_shortcode'] : '[booking resource_id=' . absint( $resource['id'] ) . ']',
+			'default_form'      => isset( $resource['default_form'] ) ? (string) $resource['default_form'] : 'standard',
+			'base_cost'         => isset( $resource['cost'] ) ? (string) $resource['cost'] : '0',
+			'priority'          => isset( $resource['priority'] ) ? absint( $resource['priority'] ) : 0,
+			'parent_id'         => isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0,
+			'owner_user_id'     => isset( $resource['owner_user_id'] ) ? absint( $resource['owner_user_id'] ) : 0,
+		);
+	}
+
+	/**
+	 * Refresh Resource and availability caches before dispatching update events.
+	 *
+	 * @param array $updates          Update-hook field maps keyed by resource ID.
+	 * @param int[] $relationship_ids All changed units and affected parent IDs.
+	 * @return void
+	 */
+	public function notify_updates( $updates, $relationship_ids = array() ) {
+		if ( $relationship_ids && function_exists( 'wpbc_cache__clear' ) ) {
+			wpbc_cache__clear( 'WPBC_RESOURCE_SUPPORT__sql' );
+			wpbc_cache__clear( 'wpbc__sql__get_booking_dates' );
+		}
+		if ( $this->changeover_policy instanceof WPBC_Resource_Changeover_Policy ) {
+			foreach ( $relationship_ids as $id ) {
+				$this->changeover_policy->invalidate_resource_context( $id );
+			}
+		}
+		if ( function_exists( 'make_bk_action' ) ) {
+			make_bk_action( 'wpbc_reinit_booking_resource_cache' );
+		}
+		foreach ( $updates as $resource_id => $validated ) {
+			do_action( 'wpbc_catalog_booking_resource_updated', $resource_id, $validated );
+		}
 	}
 
 	/**
@@ -157,17 +205,10 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 			return new WP_Error( 'wpbc_catalog_resource_picture_demo', __( 'Changing the Booking Resource image is not allowed in demo versions.', 'booking' ) );
 		}
 
-		$validated = array(
-			'title'          => $title,
-			'description'    => $description,
-			'picture_url'    => $picture_url,
-			'booking_shortcode' => isset( $resource['publishing_shortcode'] ) ? (string) $resource['publishing_shortcode'] : '[booking resource_id=' . absint( $resource['id'] ) . ']',
-			'default_form'   => isset( $resource['default_form'] ) ? (string) $resource['default_form'] : 'standard',
-			'base_cost'      => isset( $resource['cost'] ) ? (string) $resource['cost'] : '0',
-			'priority'       => isset( $resource['priority'] ) ? absint( $resource['priority'] ) : 0,
-			'parent_id'      => isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0,
-			'owner_user_id'  => isset( $resource['owner_user_id'] ) ? absint( $resource['owner_user_id'] ) : 0,
-		);
+		$validated = $this->get_current_update_fields( $resource );
+		$validated['title']       = $title;
+		$validated['description'] = $description;
+		$validated['picture_url'] = $picture_url;
 
 		if ( class_exists( 'wpdev_bk_personal' ) && isset( $submitted_fields['booking_shortcode'] ) && is_scalar( $submitted_fields['booking_shortcode'] ) ) {
 			$shortcode = trim( wp_strip_all_tags( (string) $submitted_fields['booking_shortcode'] ) );
@@ -297,9 +338,12 @@ final class WPBC_Catalog_Booking_Resource_Updater {
 			$update_values['prioritet'] = $validated['priority'];
 			$update_formats[]           = '%d';
 			$rollback['prioritet']      = isset( $resource['priority'] ) ? absint( $resource['priority'] ) : 0;
+		}
+		$current_parent_id = isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0;
+		if ( class_exists( 'wpdev_bk_biz_l' ) && $validated['parent_id'] !== $current_parent_id ) {
 			$update_values['parent']    = $validated['parent_id'];
 			$update_formats[]           = '%d';
-			$rollback['parent']         = isset( $resource['parent_id'] ) ? absint( $resource['parent_id'] ) : 0;
+			$rollback['parent']         = $current_parent_id;
 		}
 		if ( class_exists( 'wpdev_bk_multiuser' ) && $this->schema->can_assign_owner() ) {
 			$update_values['users'] = $validated['owner_user_id'];

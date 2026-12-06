@@ -55,7 +55,7 @@ class WPBC_Listing_Filters__Expand_Colapse_All {
 			}
 			?>"
 		   href="javascript:void(0)"
-		   onclick="javascript:wpbc_boo_listing__click__expand_all_rows();<?php
+		   onclick="javascript:event.preventDefault(); wpbc_boo_listing__click__expand_all_rows();<?php
 			if ( self::IS_SAVE_STATUS ) {
 				?> wpbc_ajx_booking_send_search_request_with_params( {'ui_usr__dates_short_wide': 'wide'} ); <?php
 			}
@@ -73,7 +73,7 @@ class WPBC_Listing_Filters__Expand_Colapse_All {
 			}
 			?>"
 			href="javascript:void(0)"
-			onclick="javascript:wpbc_boo_listing__click__colapse_all_rows();<?php
+			onclick="javascript:event.preventDefault(); wpbc_boo_listing__click__colapse_all_rows();<?php
 			if ( self::IS_SAVE_STATUS ) {
 				?> wpbc_ajx_booking_send_search_request_with_params( {'ui_usr__dates_short_wide': 'short'} ); <?php
 			}

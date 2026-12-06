@@ -247,7 +247,7 @@ function wpbc_booking_modes_run_appointment_quickstart() {
 		'appointment_booking',
 		$appointment_page_slug,
 		__( 'Book an Appointment', 'booking' ),
-		'[booking_appointment]',
+		wpbc_get_appointment_page_shortcode(),
 		'[booking_appointment'
 	);
 

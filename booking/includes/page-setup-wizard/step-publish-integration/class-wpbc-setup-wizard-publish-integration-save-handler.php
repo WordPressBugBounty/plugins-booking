@@ -193,6 +193,17 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 			}
 		}
 
+		if ( $page ) {
+			if ( ! current_user_can( 'edit_post', $page_id ) ) {
+				return new WP_Error( 'wpbc_setup_wizard_publish_page_forbidden', __( 'You no longer have permission to update the Setup Wizard booking page.', 'booking' ) );
+			}
+			$shortcode = $this->publish_integration->preserve_existing_appointment_shortcode( $page->post_content, $content_option['shortcode'] );
+			if ( is_wp_error( $shortcode ) ) {
+				return $shortcode;
+			}
+			$content_option['shortcode'] = $shortcode;
+		}
+
 		$managed_block = $this->publish_integration->build_managed_block( $content_option['shortcode'] );
 		$page_slug     = sanitize_title( $page_title );
 		if ( ! $page ) {
@@ -202,7 +213,7 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 					'post_status'    => 'publish',
 					'post_title'     => $page_title,
 					'post_name'      => $page_slug,
-					'post_content'   => $managed_block,
+					'post_content'   => wp_slash( $managed_block ),
 					'comment_status' => 'closed',
 					'ping_status'    => 'closed',
 					'meta_input'     => array(
@@ -229,10 +240,6 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 			return $this->create_page_result( $page, $content_option, true, false );
 		}
 
-		if ( ! current_user_can( 'edit_post', $page_id ) ) {
-			return new WP_Error( 'wpbc_setup_wizard_publish_page_forbidden', __( 'You no longer have permission to update the Setup Wizard booking page.', 'booking' ) );
-		}
-
 		$before_image = $this->get_page_before_image( $page );
 		$creation_operation = (string) get_post_meta( $page_id, self::META_OPERATION, true );
 		if ( '' === $creation_operation ) {
@@ -256,7 +263,7 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 					'post_title'   => $page_title,
 					'post_name'    => $page_slug,
 					'post_status'  => 'publish',
-					'post_content' => $managed_block,
+					'post_content' => wp_slash( $managed_block ),
 				),
 				true
 			);
@@ -306,7 +313,12 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 			return new WP_Error( 'wpbc_setup_wizard_publish_existing_owned', __( 'This page contains a booking block managed by another Booking Calendar owner. Choose another page or edit it manually.', 'booking' ) );
 		}
 
-		$updated_content = $this->publish_integration->upsert_managed_block( $page->post_content, $content_option['shortcode'] );
+		$shortcode = $this->publish_integration->preserve_existing_appointment_shortcode( $page->post_content, $content_option['shortcode'] );
+		if ( is_wp_error( $shortcode ) ) {
+			return $shortcode;
+		}
+		$content_option['shortcode'] = $shortcode;
+		$updated_content             = $this->publish_integration->upsert_managed_block( $page->post_content, $shortcode );
 		if ( is_wp_error( $updated_content ) ) {
 			return $updated_content;
 		}
@@ -322,7 +334,7 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 			$update_result = wp_update_post(
 				array(
 					'ID'           => $page_id,
-					'post_content' => $updated_content,
+					'post_content' => wp_slash( $updated_content ),
 				),
 				true
 			);
@@ -608,7 +620,7 @@ final class WPBC_Setup_Wizard_Publish_Integration_Save_Handler implements WPBC_S
 				'post_title'   => isset( $before_image['post_title'] ) ? $before_image['post_title'] : '',
 				'post_name'    => isset( $before_image['post_name'] ) ? $before_image['post_name'] : '',
 				'post_status'  => isset( $before_image['post_status'] ) ? $before_image['post_status'] : 'draft',
-				'post_content' => isset( $before_image['post_content'] ) ? $before_image['post_content'] : '',
+				'post_content' => isset( $before_image['post_content'] ) ? wp_slash( $before_image['post_content'] ) : '',
 			),
 			true
 		);

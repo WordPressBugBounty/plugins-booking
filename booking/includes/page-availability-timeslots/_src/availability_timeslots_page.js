@@ -1615,11 +1615,10 @@
 		}
 
 		$date.off( 'click.wpbc_ts_date_range_open focus.wpbc_ts_date_range_open keydown.wpbc_ts_date_range_open' ).on( 'click.wpbc_ts_date_range_open focus.wpbc_ts_date_range_open keydown.wpbc_ts_date_range_open', function ( event ) {
-			if ( 'keydown' === event.type && ( 13 !== event.which ) && ( 32 !== event.which ) ) {
-				return;
-			}
-
 			if ( 'keydown' === event.type ) {
+				if ( ( 'Enter' !== event.key ) && ( ' ' !== event.key ) && ( 13 !== event.which ) && ( 32 !== event.which ) ) {
+					return;
+				}
 				event.preventDefault();
 			}
 

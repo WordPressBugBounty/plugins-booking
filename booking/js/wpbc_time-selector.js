@@ -135,9 +135,8 @@
 
 				// Execute a function when the user presses a key (13 - Enter) on the keyboard. (FixIn: EAA)
 				el.next( '.wpbc_times_selector' ).find( 'div' ).not( '.wpbc_time_picker_disabled' ).on( "keypress", function (event) {
-					if ( 13 === event.which ) {
+					if ( 'Enter' === event.key || 13 === event.which ) {
 						event.preventDefault();
-						console.log( jQuery( this ) );
 						jQuery( this ).trigger( 'click' );
 					}
 				} );

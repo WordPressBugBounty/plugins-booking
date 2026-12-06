@@ -16,6 +16,24 @@ require_once WPBC_PLUGIN_DIR . '/core/class/welcome_current.php';
 class WPBC_Welcome {
 
 	/**
+	 * WordPress hook suffix for the native What's New page.
+	 *
+	 * @var string
+	 */
+	private $page_hook = '';
+
+	/**
+	 * Whether a version-specific What's New section has already been rendered.
+	 *
+	 * Sections are rendered from newest to oldest. Tracking the first rendered
+	 * section lets the newest release start expanded even when an edition omits
+	 * a newer release before it reaches the shared renderer.
+	 *
+	 * @var bool
+	 */
+	private $has_rendered_version_section = false;
+
+	/**
 	 * Minimum capability required to open the What's New page.
 	 *
 	 * The value is resolved from the configured Settings role so the two pages
@@ -38,8 +56,33 @@ class WPBC_Welcome {
 		$this->minimum_capability = $this->get_settings_capability();
 
 		add_action( 'admin_menu', array( $this, 'admin_menus' ), 20 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_page_assets' ) );
 
 		add_action( 'admin_init', array( $this, 'welcome' ) );
+	}
+
+	/**
+	 * Enqueue the icon font used by the native What's New disclosure controls.
+	 *
+	 * This page is registered outside the standard WPBC admin-page controller,
+	 * so it does not trigger the shared Booking Calendar CSS loader. Scope the
+	 * existing bundled Material Icons stylesheet to this page instead of loading
+	 * the complete administration asset bundle.
+	 *
+	 * @param string $hook_suffix Current WordPress administration page hook.
+	 * @return void
+	 */
+	public function enqueue_page_assets( $hook_suffix ) {
+		if ( empty( $this->page_hook ) || $this->page_hook !== $hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'wpbc-material-design-icons',
+			wpbc_plugin_url( '/vendors/_custom/material-design-icons/material-design-icons.css' ),
+			array(),
+			WP_BK_VERSION_NUM
+		);
 	}
 
 	/**
@@ -214,6 +257,7 @@ class WPBC_Welcome {
 		);
 
 		if ( false !== $page_hook ) {
+			$this->page_hook = $page_hook;
 			add_action( 'load-' . $page_hook, array( $this, 'wpbc_define_page_title_about' ) );
 		}
 	}
@@ -268,31 +312,13 @@ class WPBC_Welcome {
 		?>
 		<div class="notice-info notice" style="margin: 50px 0;">
 			<p>
-				<strong><?php echo( "Maintenance Release" ); ?></strong>
+				<strong><?php echo( "Maintenance Release" ); ?></strong> | <strong><?php echo wp_kses_post( sprintf( 'Version %s', $display_version ) ); ?></strong>
 			</p>
-			<p><strong><?php
-					echo wp_kses_post( sprintf( 'Version %s', $display_version ) ); ?></strong> <?php
-				echo 'addressed some minor issues and improvement in functionality'; ?>.
+			<p>
 				<?php
-				echo wp_kses_post( sprintf( 'For more information, see %sthe release notes%s', '<a href="https://wpbookingcalendar.com/changelog/" target="_blank">', '</a>' ) ); ?>
-				.
+				echo wp_kses_post( sprintf( 'For more information, see %sthe release notes%s', '<a class="button button-secondary" href="https://wpbookingcalendar.com/changelog/" target="_blank">', '</a>' ) ); ?>
 			</p>
 		</div><?php
-
-		return;
-		?>
-		<div class="changelog point-releases" style="margin: 40px 0 50px;">
-			<h3><?php
-				echo( "Maintenance Release" ); ?></h3>
-			<p><strong><?php
-					echo wp_kses_post( sprintf( 'Version %s', $display_version ) ); ?></strong> <?php
-				echo 'addressed some minor issues and improvement in functionality'; ?>.
-				<?php
-				echo wp_kses_post( sprintf( 'For more information, see %sthe release notes%s', '<a href="https://wpbookingcalendar.com/changelog/" target="_blank">', '</a>' ) ); ?>
-				.
-			</p>
-		</div>
-		<?php
 	}
 
     // Start
@@ -420,7 +446,7 @@ class WPBC_Welcome {
 
 		$this->section_9_8_css();
 
-		// wpbc_welcome_section_12_0_1( $this );
+		wpbc_welcome_section_12_0_2( $this );
 		wpbc_welcome_section_12_0( $this );
 		wpbc_welcome_section_11_9( $this );
 		wpbc_welcome_section_11_8_1( $this );
@@ -443,43 +469,65 @@ class WPBC_Welcome {
 	}
 
 
+	/**
+	 * Start one version-specific What's New section.
+	 *
+	 * Collapsible releases use the browser's native disclosure control so its
+	 * expanded state, keyboard behavior, and assistive-technology semantics stay
+	 * synchronized without an inline JavaScript handler.
+	 *
+	 * @param array $section_param_arr {
+	 *     Version-section configuration.
+	 *
+	 *     @type string $version_num Release version displayed in the heading.
+	 *     @type bool   $show_expand Whether the release uses a disclosure control.
+	 * }
+	 * @return void
+	 */
 	function expand_section_start( $section_param_arr ) {
 
+		$version_num          = (string) $section_param_arr['version_num'];
+		$show_expand         = ! empty( $section_param_arr['show_expand'] );
+		$is_default_expanded = $show_expand && ! $this->has_rendered_version_section;
+
+		$this->has_rendered_version_section = true;
+
 		?>
-		<div class="clear" style="margin-top:20px;"></div><?php
+		<div class="clear wpbc_version_update__separator"></div><?php
 
-		if ( $section_param_arr['show_expand'] ) {
-
-			?><a    id="wpbc_show_advanced_section_link_show"
-					class="wpbc_expand_section_link"
-					href="javascript:void(0)"
-					onclick="javascript:jQuery( '.version_update_<?php
-					echo esc_attr( str_replace( array(
-						'.', ' ',
-					), '_', $section_param_arr['version_num'] ) ); ?>' ).toggle();"
-			>+ Show changes in version update <span
-				style="font-size: 1.5em;font-weight: 550;font-family: Consolas,Monaco,monospace;padding-left:12px;text-decoration:none;"><?php
-				echo esc_html( $section_param_arr['version_num'] ); ?></span>
-			</a>
-			<div class="version_update_<?php
-			echo esc_attr( str_replace( array(
-				'.', ' ',
-			), '_', $section_param_arr['version_num'] ) ); ?>" style="display:none;">
+		if ( $show_expand ) {
+			?>
+			<details class="wpbc_version_update"<?php if ( $is_default_expanded ) { ?> open<?php } ?>>
+				<summary class="wpbc_expand_section_link">
+					<span class="wpbc_expand_section_link__icon wpbc_expand_section_link__icon--expand wpbc_icn_expand_more" aria-hidden="true"></span>
+					<span class="wpbc_expand_section_link__icon wpbc_expand_section_link__icon--collapse wpbc_icn_expand_less" aria-hidden="true"></span>
+					<span class="wpbc_expand_section_link__label wpbc_expand_section_link__label--expand"><?php esc_html_e( 'Show changes in version', 'booking' ); ?></span>
+					<span class="wpbc_expand_section_link__label wpbc_expand_section_link__label--collapse"><?php esc_html_e( 'Hide changes in version', 'booking' ); ?></span>
+					<span class="wpbc_version_update__version"><?php echo esc_html( $version_num ); ?></span>
+				</summary>
+				<div class="wpbc_version_update__content">
 			<?php
-
 		}
 
-		?><h2 style='font-size: 1.45em;text-align:left;'>What's New in Booking Calendar <span
-			style="font-size: 1.2em;font-weight: 600;font-family: Consolas,Monaco,monospace;padding-left: 10px;"
-		><?php
-			echo esc_html( $section_param_arr['version_num'] ); ?></span></h2><?php
-
+		?>
+		<h2 class="wpbc_version_update__heading">
+			<?php esc_html_e( 'What\'s New in Booking Calendar', 'booking' ); ?>
+			<span class="wpbc_version_update__heading_version"><?php echo esc_html( $version_num ); ?></span>
+		</h2>
+		<?php
 	}
 
 
+	/**
+	 * Close one version-specific What's New section.
+	 *
+	 * @param array $section_param_arr Version-section configuration passed to
+	 *                                 expand_section_start().
+	 * @return void
+	 */
 	function expand_section_end( $section_param_arr ) {
-		if ( $section_param_arr['show_expand'] ) {
-			?></div><?php
+		if ( ! empty( $section_param_arr['show_expand'] ) ) {
+			?></div></details><?php
 		}
 	}
 
@@ -500,10 +548,87 @@ class WPBC_Welcome {
 					font-size: 15px;
 					clear: both;
 				}
+				.wpbc_version_update__separator {
+					margin-top: 10px;
+				}
 				.wpbc_expand_section_link {
-					text-underline-offset: 4px;
-					text-decoration-style: dashed;
-					padding: 5px;
+					display: flex;
+					align-items: center;
+					gap: 8px;
+					margin: 0;
+					padding: 18px 10px;
+					border-radius: 8px;
+					color: #2271b1;
+					font-size: 16px;
+					font-weight: 600;
+					line-height: 1.5;
+					cursor: pointer;
+					list-style: none;
+					transition: background-color 0.15s ease, color 0.15s ease;
+				}
+				.wpbc_expand_section_link::-webkit-details-marker {
+					display: none;
+				}
+				.wpbc_expand_section_link::marker {
+					content: '';
+				}
+				.wpbc_expand_section_link:hover {
+					background: #fafafa;
+					color: #135e96;
+				}
+				.wpbc_expand_section_link:focus-visible {
+					outline: 2px solid #2271b1;
+					outline-offset: 1px;
+					box-shadow: 0 0 0 1px #fff;
+				}
+				.wpbc_version_update[open] > .wpbc_expand_section_link {
+					background: #f0f6fc;
+					color: #135e96;
+				}
+				.wpbc_expand_section_link__icon {
+					flex: 0 0 auto;
+					width: 24px;
+					text-align: center;
+				}
+				.wpbc_expand_section_link__icon::before {
+					font-size: 22px;
+					vertical-align: -0.25em;
+				}
+				.wpbc_expand_section_link__icon--collapse,
+				.wpbc_expand_section_link__label--collapse,
+				.wpbc_version_update[open] > .wpbc_expand_section_link .wpbc_expand_section_link__icon--expand,
+				.wpbc_version_update[open] > .wpbc_expand_section_link .wpbc_expand_section_link__label--expand {
+					display: none;
+				}
+				.wpbc_version_update[open] > .wpbc_expand_section_link .wpbc_expand_section_link__icon--collapse,
+				.wpbc_version_update[open] > .wpbc_expand_section_link .wpbc_expand_section_link__label--collapse {
+					display: inline-block;
+				}
+				.wpbc_version_update__version,
+				.wpbc_version_update__heading_version {
+					font-family: Consolas, Monaco, monospace;
+				}
+				.wpbc_version_update__version {
+					margin-inline-start: 2px;
+					padding: 1px 8px;
+					border: 1px solid #c3c4c7;
+					border-radius: 12px;
+					background: #fff;
+					color: #1d2327;
+					font-size: 0.9em;
+					line-height: 1.5;
+				}
+				.wpbc_version_update__content {
+					padding: 4px 10px 0;
+				}
+				.wpbc_version_update__heading {
+					font-size: 1.45em;
+					text-align: left;
+				}
+				.wpbc_version_update__heading_version {
+					padding-inline-start: 10px;
+					font-size: 1.2em;
+					font-weight: 600;
 				}
 				.wpbc-welcome-page p {
 					font-size: 16px;

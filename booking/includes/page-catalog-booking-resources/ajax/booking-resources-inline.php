@@ -87,10 +87,12 @@ function wpbc_catalog_booking_resources_ajax_inline_apply() {
 	$rows = wpbc_catalog_booking_resources_inline_decode_json( 'rows', __( 'The inline Booking Resource changes are invalid.', 'booking' ) );
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
 	$review_token = isset( $_POST['review_token'] ) && is_scalar( $_POST['review_token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['review_token'] ) ) : '';
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+	$acknowledged = isset( $_POST['acknowledged'] ) && '1' === $_POST['acknowledged'];
 	if ( is_wp_error( $rows ) ) {
 		wpbc_catalog_booking_resource_inspector_send_error( $rows );
 	}
-	$result = ( new WPBC_Catalog_Booking_Resources_Inline_Editor() )->apply( $rows, $review_token );
+	$result = ( new WPBC_Catalog_Booking_Resources_Inline_Editor() )->apply( $rows, $review_token, $acknowledged );
 	if ( is_wp_error( $result ) ) {
 		wpbc_catalog_booking_resource_inspector_send_error( $result, 'wpbc_catalog_inline_review_stale' === $result->get_error_code() ? 409 : 400 );
 	}

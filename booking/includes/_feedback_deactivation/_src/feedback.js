@@ -28,7 +28,8 @@ jQuery(
 					}
 				);
 
-				$( "#wpbc_deactivate-feedback-popup-wrapper" ).click(
+				$( "#wpbc_deactivate-feedback-popup-wrapper" ).on(
+					'click',
 					function (event) {
 						var $target = $( event.target );
 						if ( ! $target.closest( ".wpbc_deactivate-feedback-popup-inner" ).length ) {
@@ -66,7 +67,8 @@ jQuery(
 					'input',
 					'.feedback-textarea',
 					function () {
-						if ( '' !== jQuery.trim( jQuery( this ).val() ) ) {
+						var details_value = jQuery( this ).val();
+						if ( '' !== String( details_value == null ? '' : details_value ).trim() ) {
 							_that.clear_more_details_error( jQuery( this ).closest( 'form.wpbc_deactivate-feedback-form' ) );
 						}
 					}
@@ -100,12 +102,13 @@ jQuery(
 			validate_more_details: function (form) {
 				var details_wrap  = form.find( '.wpbc_deactivate-feedback-popup-form-more-details' );
 				var details_field = details_wrap.find( '.feedback-textarea' );
+				var details_value = details_field.val();
 				var message       = (
 					'undefined' !== typeof wpbc_plugins_params &&
 					'undefined' !== typeof wpbc_plugins_params.more_details_required_text
 					) ? wpbc_plugins_params.more_details_required_text : 'Please share more details before submitting.';
 
-				if ( details_wrap.is( ':visible' ) && '' === jQuery.trim( details_field.val() ) ) {
+				if ( details_wrap.is( ':visible' ) && '' === String( details_value == null ? '' : details_value ).trim() ) {
 					this.show_more_details_error( form, message );
 					return false;
 				}
@@ -117,6 +120,7 @@ jQuery(
 				form.find( "button.submit" ).removeClass( "button-disabled button updating-message" );
 			},
 			send_data: function (form) {
+				var feedback = this;
 				var reason_slug = form.find( 'input[name="reason_slug"]:checked' ).map(
 					function () {
 						return jQuery( this ).val();
@@ -181,15 +185,15 @@ jQuery(
 							return;
 						}
 
-						_that.enable_submit( form );
-						_that.show_more_details_error(
+						feedback.enable_submit( form );
+						feedback.show_more_details_error(
 							form,
 							response && response.data && response.data.message ? response.data.message : 'Please share more details before submitting.'
 						);
 					}
 				).fail(
 					function () {
-						_that.enable_submit( form );
+						feedback.enable_submit( form );
 					}
 				);
 			},

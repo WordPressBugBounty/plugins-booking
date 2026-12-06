@@ -1239,7 +1239,7 @@ function wpbc_boo_listing__click__change_booking_resource( booking_id, resource_
 	jQuery( '#wpbc_modal__change_booking_resource__section' ).wpbc_my_modal( 'show' );
 
 	// Set focus to input.
-	jQuery( '#wpbc_modal__change_booking_resource__resource_id' ).focus();
+	jQuery( '#wpbc_modal__change_booking_resource__resource_id' ).trigger( 'focus' );
 }
 
 /**
@@ -1307,7 +1307,7 @@ function wpbc_boo_listing__click__duplicate_booking_to_other_resource( booking_i
 	jQuery( '#wpbc_modal__duplicate_booking_to_other_resource__section' ).wpbc_my_modal( 'show' );
 
 	// Set focus to input.
-	jQuery( '#wpbc_modal__duplicate_booking_to_other_resource__resource_id' ).focus();
+	jQuery( '#wpbc_modal__duplicate_booking_to_other_resource__resource_id' ).trigger( 'focus' );
 }
 
 /**
@@ -1337,7 +1337,7 @@ function wpbc_boo_listing__click__set_booking_locale( booking_id, selected_local
 	jQuery( '#wpbc_modal__set_booking_locale__section' ).wpbc_my_modal( 'show' );
 
 	// Set focus to input.
-	jQuery( '#wpbc_modal__set_booking_locale' ).focus();
+	jQuery( '#wpbc_modal__set_booking_locale' ).trigger( 'focus' );
 }
 
 

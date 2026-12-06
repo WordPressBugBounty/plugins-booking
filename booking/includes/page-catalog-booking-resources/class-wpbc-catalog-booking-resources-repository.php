@@ -27,6 +27,9 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 	 */
 	const CONTENT_OPTION_PREFIX = 'wpbc_booking_resource_content_';
 
+	/** @var array<int,array> Request-local parent choices keyed by owner. */
+	private $parent_choices = array();
+
 	/**
 	 * Load one authorized, filtered, sorted, and paginated Resource page.
 	 *
@@ -124,6 +127,43 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 	}
 
 	/**
+	 * Load a bounded inline selection in one scoped query and batch its details.
+	 * The canonical descendant flag can prevent unsafe edits without exposing hidden children.
+	 *
+	 * @param int[] $resource_ids Normalized inline selection.
+	 * @return array|WP_Error Authorized records. Missing IDs are omitted.
+	 */
+	public function get_inline_resources( $resource_ids ) {
+		global $wpdb;
+
+		$this->parent_choices = array();
+		if ( ! $resource_ids ) {
+			return array();
+		}
+		if ( ! class_exists( 'wpdev_bk_personal' ) ) {
+			return in_array( 1, $resource_ids, true ) ? array( $this->get_free_resource() ) : array();
+		}
+		$fields = $this->get_paid_select_fields( $parameters );
+		if ( class_exists( 'wpdev_bk_biz_l' ) ) {
+			$fields[] = "EXISTS (SELECT 1 FROM {$wpdb->prefix}bookingtypes AS unit WHERE unit.parent = bt.booking_type_id) AS has_children";
+		}
+		$scope = array();
+		$where = $this->get_paid_where_sql( array( 'resource_type' => 'all', 'search' => '' ), $scope );
+		$placeholders = implode( ', ', array_fill( 0, count( $resource_ids ), '%d' ) );
+		$sql = $this->prepare_sql(
+			'SELECT ' . implode( ', ', $fields ) . " FROM {$wpdb->prefix}bookingtypes AS bt WHERE {$where} AND bt.booking_type_id IN ({$placeholders})",
+			array_merge( $parameters, $scope, $resource_ids )
+		);
+		if ( is_wp_error( $sql ) ) {
+			return $sql;
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared scoped read for mutation planning.
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+
+		return '' !== (string) $wpdb->last_error || ! is_array( $rows ) ? $this->get_query_error() : $this->enrich_resources( $rows );
+	}
+
+	/**
 	 * Describe hierarchy metadata already present on authorized records.
 	 *
 	 * This method performs no rendering and no additional per-row queries. Phase
@@ -196,10 +236,11 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 	 * hierarchies and cycles before the update service validates the selection.
 	 *
 	 * @param array<string,mixed> $resource Authorized current Resource record.
+	 * @param bool                $reuse_choices Reuse this owner's read-only choices for an inline selection.
 	 *
 	 * @return array<int,array{value:string,label:string}> Parent select options.
 	 */
-	public function get_parent_options( $resource ) {
+	public function get_parent_options( $resource, $reuse_choices = false ) {
 		$options = array(
 			array( 'value' => '0', 'label' => __( 'Independent resource', 'booking' ) ),
 		);
@@ -211,8 +252,8 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 
 		$resource_id     = absint( $resource['id'] );
 		$resource_owner  = isset( $resource['owner_user_id'] ) ? absint( $resource['owner_user_id'] ) : 0;
-		$query_parameters = array( $resource_id );
-		$sql              = "SELECT bt.booking_type_id AS id, bt.title AS title FROM {$wpdb->prefix}bookingtypes AS bt WHERE bt.parent = 0 AND bt.booking_type_id <> %d";
+		$query_parameters = array();
+		$sql              = "SELECT bt.booking_type_id AS id, bt.title AS title FROM {$wpdb->prefix}bookingtypes AS bt WHERE bt.parent = 0";
 		if ( class_exists( 'wpdev_bk_multiuser' ) ) {
 			$sql               .= ' AND bt.users = %d';
 			$query_parameters[] = $resource_owner;
@@ -221,17 +262,24 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 		if ( null !== $restricted_owner_id && ( ! class_exists( 'wpdev_bk_multiuser' ) || $restricted_owner_id !== $resource_owner ) ) {
 			return $options;
 		}
-		$sql .= ' ORDER BY bt.prioritet ASC, bt.booking_type_id ASC';
-		$sql  = $this->prepare_sql( $sql, $query_parameters );
-		if ( is_wp_error( $sql ) ) {
-			return $options;
+		if ( $reuse_choices && isset( $this->parent_choices[ $resource_owner ] ) ) {
+			$parent_rows = $this->parent_choices[ $resource_owner ];
+		} else {
+			$sql .= ' ORDER BY bt.prioritet ASC, bt.booking_type_id ASC';
+			$sql  = $this->prepare_sql( $sql, $query_parameters );
+			if ( is_wp_error( $sql ) ) {
+				return $options;
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared owner-scoped parent choices.
+			$parent_rows = $wpdb->get_results( $sql, ARRAY_A );
+			if ( $reuse_choices && '' === (string) $wpdb->last_error && is_array( $parent_rows ) ) {
+				$this->parent_choices[ $resource_owner ] = $parent_rows;
+			}
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared, bounded parent-choice query.
-		$parent_rows = $wpdb->get_results( $sql, ARRAY_A );
 		foreach ( is_array( $parent_rows ) ? $parent_rows : array() as $parent_row ) {
 			$parent_id = isset( $parent_row['id'] ) ? absint( $parent_row['id'] ) : 0;
-			if ( $parent_id ) {
+			if ( $parent_id && $resource_id !== $parent_id ) {
 				$options[] = array(
 					'value' => (string) $parent_id,
 					'label' => wp_strip_all_tags( wpbc_lang( (string) $parent_row['title'] ) ),
@@ -240,6 +288,144 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 		}
 
 		return $options;
+	}
+
+	/**
+	 * Read the structural snapshot for authorized sources and their proposed roots.
+	 * Include canonical child relationships for validation. Callers must keep this
+	 * snapshot server-side because it can identify children outside the account.
+	 *
+	 * @param int[] $resource_ids Source and root IDs, without zero.
+	 * @param bool  $lock         Use a locking read inside a write transaction.
+	 * @return array|WP_Error Rows keyed by resource ID, in canonical order.
+	 */
+	public function get_relationship_rows( $resource_ids, $lock = false ) {
+		global $wpdb;
+		$owner = class_exists( 'wpdev_bk_multiuser' ) ? 'users' : '0';
+		$placeholders = implode( ', ', array_fill( 0, count( $resource_ids ), '%d' ) );
+		$sql = "SELECT booking_type_id AS id, parent, {$owner} AS owner FROM {$wpdb->prefix}bookingtypes"
+			. " WHERE booking_type_id IN ({$placeholders}) OR parent IN ({$placeholders}) ORDER BY booking_type_id";
+		if ( $lock ) {
+			$sql .= ' FOR UPDATE';
+		}
+		$sql = $this->prepare_sql( $sql, array_merge( $resource_ids, $resource_ids ) );
+		if ( is_wp_error( $sql ) ) {
+			return $sql;
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared canonical relationship snapshot.
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		if ( '' !== (string) $wpdb->last_error || ! is_array( $rows ) ) {
+			return $this->get_query_error();
+		}
+		$relationships = array();
+		foreach ( $rows as $row ) {
+			$relationships[ (int) $row['id'] ] = array( 'parent' => (int) $row['parent'], 'owner' => (int) $row['owner'] );
+		}
+		return $relationships;
+	}
+
+	/**
+	 * Count distinct non-trashed bookings with dates from today on affected units.
+	 * Date-level allocations can refer to a different unit than the booking header.
+	 *
+	 * @param int[] $resource_ids Authorized affected units.
+	 * @return array<int,int>|WP_Error Counts keyed by unit ID.
+	 */
+	public function get_upcoming_relationship_bookings( $resource_ids ) {
+		global $wpdb;
+		$placeholders = implode( ', ', array_fill( 0, count( $resource_ids ), '%d' ) );
+		$today = current_time( 'Y-m-d' );
+		$sql = "SELECT allocated.resource_id, COUNT(*) AS booking_count FROM (
+			SELECT bk.booking_type AS resource_id, bk.booking_id FROM {$wpdb->prefix}booking AS bk
+			INNER JOIN {$wpdb->prefix}bookingdates AS dt ON dt.booking_id = bk.booking_id
+			WHERE bk.trash != 1 AND dt.booking_date >= %s AND bk.booking_type IN ({$placeholders})
+			UNION DISTINCT
+			SELECT dt.type_id AS resource_id, bk.booking_id FROM {$wpdb->prefix}bookingdates AS dt
+			INNER JOIN {$wpdb->prefix}booking AS bk ON bk.booking_id = dt.booking_id
+			WHERE bk.trash != 1 AND dt.booking_date >= %s AND dt.type_id IN ({$placeholders})
+		) AS allocated GROUP BY allocated.resource_id ORDER BY allocated.resource_id";
+		$parameters = array_merge( array( $today ), $resource_ids, array( $today ), $resource_ids );
+		$sql = $this->prepare_sql( $sql, $parameters );
+		if ( is_wp_error( $sql ) ) {
+			return $sql;
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared aggregate with authorized resource IDs.
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		if ( '' !== (string) $wpdb->last_error || ! is_array( $rows ) ) {
+			return $this->get_query_error();
+		}
+		return array_map( 'intval', wp_list_pluck( $rows, 'booking_count', 'resource_id' ) );
+	}
+
+	/**
+	 * Apply only reviewed parent columns against the expected hierarchy.
+	 * Use a transaction where available and compensate completed writes when the
+	 * table cannot roll them back. Compensation only touches the value we wrote.
+	 *
+	 * @param array $changes          Validated parent changes keyed by source ID.
+	 * @param int[] $resource_ids     Sources and both sets of roots.
+	 * @param array $expected_rows    Signed structural snapshot.
+	 * @return true|WP_Error Success or a recoverable catalog error.
+	 */
+	public function save_parent_relationships( $changes, $resource_ids, $expected_rows ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Bound the parent-column writes to this transaction where supported.
+		$transaction = false !== $wpdb->query( 'START TRANSACTION' );
+		$current_rows = $this->get_relationship_rows( $resource_ids, $transaction );
+		if ( $current_rows !== $expected_rows ) {
+			if ( $transaction ) {
+				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Release the locking read.
+			}
+			return new WP_Error( 'wpbc_catalog_inline_review_stale', __( 'The resource hierarchy changed after review. Review the changes again before applying them.', 'booking' ) );
+		}
+
+		$saved = array();
+		foreach ( $changes as $id => $change ) {
+			if ( 1 !== $this->write_parent_relationship( $id, $change['owner'], $change['before'], $change['after'] ) ) {
+				break;
+			}
+			$saved[ $id ] = $change;
+			$current_rows[ $id ]['parent'] = $change['after'];
+		}
+		if ( count( $saved ) === count( $changes ) && $current_rows === $this->get_relationship_rows( $resource_ids, $transaction ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Commit the checked parent changes.
+			if ( ! $transaction || false !== $wpdb->query( 'COMMIT' ) ) {
+				return true;
+			}
+		}
+
+		if ( $transaction ) {
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Undo transactional writes before compensating legacy tables.
+		}
+		foreach ( array_reverse( $saved, true ) as $id => $change ) {
+			$this->write_parent_relationship( $id, $change['owner'], $change['after'], $change['before'] );
+		}
+		$restored = $this->get_relationship_rows( $resource_ids );
+		foreach ( $saved as $id => $change ) {
+			if ( ! is_array( $restored ) || ! isset( $restored[ $id ] ) || $restored[ $id ] !== $expected_rows[ $id ] ) {
+				return new WP_Error( 'wpbc_catalog_inline_rollback_failed', __( 'The previous resource relationships could not be restored. Reload the catalog and verify the affected resources.', 'booking' ) );
+			}
+		}
+		return new WP_Error( 'wpbc_catalog_inline_review_stale', __( 'The resource relationships could not be saved. Review the current hierarchy and try again.', 'booking' ) );
+	}
+
+	/**
+	 * Compare and set just the parent of one resource, including its owner on MultiUser.
+	 *
+	 * @param int $resource_id     Source resource ID.
+	 * @param int $owner_id        Expected owner ID.
+	 * @param int $expected_parent Expected current parent ID.
+	 * @param int $new_parent      Replacement parent ID, or zero.
+	 * @return int|false Affected rows or database failure.
+	 */
+	private function write_parent_relationship( $resource_id, $owner_id, $expected_parent, $new_parent ) {
+		global $wpdb;
+		$where = array( 'booking_type_id' => $resource_id, 'parent' => $expected_parent );
+		if ( class_exists( 'wpdev_bk_multiuser' ) ) {
+			$where['users'] = $owner_id;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare and set the canonical relationship only.
+		return $wpdb->update( $wpdb->prefix . 'bookingtypes', array( 'parent' => $new_parent ), $where, array( '%d' ), array_fill( 0, count( $where ), '%d' ) );
 	}
 
 	/**
@@ -959,6 +1145,7 @@ final class WPBC_Catalog_Booking_Resources_Repository {
 				'resource_type'  => $resource_type,
 				'capacity'       => max( 1, absint( $database_row['capacity'] ) ),
 				'child_count'    => $child_count,
+				'has_children'   => $child_count > 0 || ! empty( $database_row['has_children'] ),
 				'visible_child_count' => $visible_child_count,
 				'child_position' => $child_position,
 				'is_last_child'  => $parent_id && $child_position === count( $child_ids_by_parent[ $parent_id ] ),

@@ -30,7 +30,7 @@ class WPBC_Listing_Actions__Bulk_Print{
 
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
-					onclick=\"wpbc_print_dialog__show();\"
+					onclick=\"event.preventDefault(); wpbc_print_dialog__show();\"
 					title=\"" . esc_attr( __( 'Print bookings', 'booking' ) ) . "\"
 				 >" .
 					esc_js( __( 'Print', 'booking' ) ) .

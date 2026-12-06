@@ -632,7 +632,7 @@
 		$wrap.find( '.wpbc_ag_working_time_row' ).each( function () {
 			var $row = $( this );
 			var day = parseInt( $row.attr( 'data-wpbc-working-time-day' ), 10 );
-			var intervals = weekdays && $.isArray( weekdays[ day ] ) ? weekdays[ day ] : [];
+			var intervals = weekdays && Array.isArray( weekdays[ day ] ) ? weekdays[ day ] : [];
 			var display_intervals = intervals.length ? intervals : [ { start_second: 32400, end_second: 64800 } ];
 			var $container = $row.find( '[data-wpbc-working-time-intervals="1"]' ).first();
 			var $prototype = $container.find( '[data-wpbc-working-time-interval="1"]' ).first().clone( false, false );
@@ -790,7 +790,7 @@
 
 		if ( ! is_buffer_available() ) {
 			$calendar.removeClass( 'wpbc_ag_preview_buffer_active' );
-			$note.attr( 'hidden', 'hidden' );
+			$note.prop( 'hidden', true );
 			return;
 		}
 
@@ -811,16 +811,16 @@
 			if ( $note.html() !== message ) {
 				$note.html( message );
 			}
-			if ( $note.attr( 'hidden' ) ) {
-				$note.removeAttr( 'hidden' );
+			if ( $note.prop( 'hidden' ) ) {
+				$note.prop( 'hidden', false );
 			}
 		} else {
 			message = cfg.i18n && cfg.i18n.no_buffer ? cfg.i18n.no_buffer : 'No booking buffer is selected.';
 			if ( $note.text() !== message ) {
 				$note.text( message );
 			}
-			if ( ! $note.attr( 'hidden' ) ) {
-				$note.attr( 'hidden', 'hidden' );
+			if ( ! $note.prop( 'hidden' ) ) {
+				$note.prop( 'hidden', true );
 			}
 		}
 	}

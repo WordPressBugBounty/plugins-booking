@@ -167,7 +167,7 @@
 
 		var value = String( $native.find( '#date_booking' + provider_id ).val() || '' );
 		return value.split( ',' ).map( function ( date_value ) {
-			var parts = $.trim( date_value ).split( '.' );
+			var parts = date_value.trim().split( '.' );
 			return 3 === parts.length ? parts[ 2 ] + '-' + parts[ 1 ] + '-' + parts[ 0 ] : '';
 		} ).filter( function ( date_value ) {
 			return /^\d{4}-\d{2}-\d{2}$/.test( date_value );

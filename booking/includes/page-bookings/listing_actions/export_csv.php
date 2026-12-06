@@ -38,7 +38,8 @@ class WPBC_Listing_Actions__Export_CSV{
 		// Option Title.
 		$html = "<a href=\"javascript:void(0)\"  class=\"" . esc_attr( $css_class ) . "\" 
 					onclick=\"if ( 'function' === typeof( jQuery('#wpbc_modal__export_csv__section').wpbc_my_modal ) ) {							
-							jQuery('#wpbc_modal__export_csv__section').wpbc_my_modal('show');
+							var focus_return_target = jQuery(this).closest('.wpbc_ui_el__dropdown').children('[data-toggle=wpbc_dropdown]').get(0) || this;
+							jQuery('#wpbc_modal__export_csv__section').wpbc_my_modal('show', focus_return_target);
 						} else {
 							alert( 'Warning! wpbc_my_modal module has not found. Please, recheck about any conflicts by deactivating other plugins.');
 						}\"

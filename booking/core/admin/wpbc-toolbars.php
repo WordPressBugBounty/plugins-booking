@@ -905,7 +905,8 @@ function wpbc_toolbar_btn__add_new_booking( $args = array() ) {
 	?><a
 	class="button-primary button wpbc_submit_button"
 	href="javascript:void(0)"
-	onclick="wpbc_booking_form_submit(
+	onclick="event.preventDefault();
+		wpbc_booking_form_submit(
 		document.getElementById('booking_form<?php echo intval( $bk_type ); ?>' )
 		, <?php echo intval( $bk_type ); ?>
 		, '<?php echo esc_js( wpbc_get_maybe_reloaded_booking_locale() ); ?>'

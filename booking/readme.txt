@@ -1,54 +1,73 @@
 ﻿=== Booking Calendar ===
 Contributors: wpdevelop, oplugins
 Donate link: https://wpbookingcalendar.com/buy/
-Tags: booking calendar, appointment booking, online booking, availability calendar, booking form
+Tags: booking calendar, bookings, appointments, reservations, booking form
 Requires at least: 5.3
 Requires PHP: 5.6
-Tested up to: 7.1
-Stable tag: 12.0.1
+Tested up to: 7.2
+Stable tag: 12.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WP Booking Calendar plugin for full-day bookings, time-slot appointments, rentals & events. Accept bookings and inquiries with flexible contact forms
+WP Booking Calendar lets you show availability for full-day rentals and time-slot appointments. Accept bookings and manage them in a visual timeline.
 
 == Description ==
 
-= Booking Calendar - Booking Plugin for Appointments, Reservations, Rentals, Events =
-**WP Booking Calendar** is a flexible **WordPress booking plugin** for **appointments**, **reservations**, **rentals**, and **events**. Add a responsive **availability calendar** and **booking form** to your website, accept **online bookings**, and manage them from a modern admin panel.
+**WP Booking Calendar** adds an availability calendar and online booking form to your WordPress site for rental reservations and appointment booking. Visitors can see which dates are free, reserve a property or equipment for one or more days, or choose a time slot for a service.
 
-Use Booking Calendar for **full-day bookings**, **time-slot appointments**, service scheduling, event registration, **inquiry forms**, **request forms**, or even as a simple multi-step **contact form** with built-in request listing and email notifications.
+Manage bookings from a visual Timeline in WordPress. Open a reservation to review its details, select an available time to create an appointment, or drag a booking to a new date and review the change before saving.
 
 [Features](https://wpbookingcalendar.com/features/ "Features Overview of Booking Calendar") | [See Demos](https://wpbookingcalendar.com/demo/ "Live demos of premium versions") | [FAQ](https://wpbookingcalendar.com/faq/ "Booking Calendar FAQ") | [Get Support](https://wpbookingcalendar.com/support/ "Get support for Booking Calendar plugin")
 
-Best for appointments, service scheduling, property rentals, equipment rentals, consultations, classes, events, and availability management.
-
-= Key Features =
-- Accept full-day, appointment, and time-slot bookings.
-- Display availability and prevent double bookings.
-- Create customizable booking and inquiry forms.
-- Manage, approve, decline, and edit bookings in WordPress.
-- Send email notifications to administrators and customers.
-- Build multi-step forms with the Drag & Drop Form Builder.
-- Block unavailable dates and time intervals.
-- Synchronize bookings using .ics feeds.
-- Import Google Calendar events.
-- Use responsive booking forms on desktop and mobile.
-
 = Booking Calendar for Different Businesses =
 
-Use Booking Calendar for appointment scheduling, service reservations, property and equipment rentals, consultations, classes, events, and other availability-based bookings.
+* **Property and equipment rentals.** Let visitors reserve a holiday cottage for several days or hire equipment for a single day.
+* **Appointments and services.** Offer consultations, lessons, or treatments in available time slots. Set working hours, allow time between appointments, and keep lunch breaks free.
+* **Booking inquiries.** When you need to agree on dates first, use a form without a calendar to collect the details and manage requests in WordPress.
 
-Booking Calendar Free includes the essential tools for displaying availability, accepting booking requests, preventing double bookings, sending notifications, and managing reservations in WordPress.
+The Free edition includes one bookable calendar. You can offer several services and use different forms on different pages while sharing the same availability. Paid editions add independent calendars for rooms, properties, or staff, with payments, seasonal pricing, and availability search available by edition.
 
-Paid editions add multiple booking resources, online payments, seasonal pricing, advanced availability rules, availability search, and MultiUser administration.
+= What's New: The Redesigned Timeline =
+
+See full-day reservations and hourly appointments in the same Timeline. Select an opening to create a booking, or drag or resize an eligible booking and review the proposed schedule before saving.
+
+The video shows Booking Calendar Pro with multiple booking resources. In Booking Calendar Free, you can follow the same steps on your single calendar.
+
+https://www.youtube.com/watch?v=N-ToHi6z4jU
+
+= Booking Calendar Free Features =
+
+* **Take bookings on one calendar.** Let visitors book a single day, select several dates independently, or click the first and last day of a continuous stay. Show one or more months, choose a calendar skin, and add a legend for available, pending, and booked dates.
+* **Offer appointments.** Publish fixed time slots or let customers choose a service and an available start time. You can offer several services on the same provider calendar, each with its own duration and optional preparation or cleanup time.
+* **Set working hours and exceptions.** Set a weekly schedule, split a day into morning and afternoon hours, mark dates off, or block part of a particular day. For example, close next Tuesday afternoon while keeping the usual Tuesday hours for the rest of the month.
+* **Choose when a booking closes availability.** By default, a booking reserves its dates or time slot as soon as the request arrives. You can keep dates open until approval or allow unlimited requests for the same dates.
+* **Build forms for different jobs.** Create and save multiple forms with the drag-and-drop editor. Arrange fields in columns or steps, mark questions as required, add a CAPTCHA, and preview the result. Use a form without a calendar for a contact request or inquiry.
+* **Publish a form or just show availability.** The Setup Wizard guides you through scheduling, form design, and publishing. Add a Booking Calendar block in the WordPress editor, or place the `[booking]` shortcode on a page. Use `[bookingcalendar]` for an availability-only calendar.
+* **Manage requests in the Booking Listing.** Search and filter bookings, open the Booking Inspector to see the submitted details and activity, approve or decline requests, and print a booking list. Customize the emails that visitors and administrators receive.
+* **Work directly in the Timeline.** See full-day reservations and expand the hourly schedule for appointments. Select an opening to create a booking, or drag or resize an eligible booking and review the new dates and times before applying the change.
+* **Connect another calendar.** Import events from Google Calendar or open a booking as a new Google Calendar event. For iCalendar (.ics) feed import and export, install the free [Booking Manager](https://wordpress.org/plugins/booking-manager/) companion plugin. Feed refresh times depend on the receiving service.
+
+= Premium Features in paid versions =
+
+Each edition below adds to the preceding edition.
+
+* **Personal** adds independent calendars for properties, rooms, equipment, or staff. Visitors can pick a resource or provider. Staff can move eligible bookings between calendars and export bookings to CSV. Customers can verify their email to view a My Bookings page or use a private link to edit their reservation.
+* **Business Small** adds resource and service prices, online payments through gateways such as Stripe and PayPal, automatic approval, and cancellation of unpaid pending bookings. For rentals, set fixed stays, minimum or maximum lengths, permitted arrival weekdays, and per-resource check-in and check-out times so one guest can leave on the day another arrives.
+* **Business Medium** adds seasonal availability and rates, prices based on length of stay, early-booking and last-minute discounts, charges for selected form options, and fixed or percentage deposits. Vary arrival rules and time slots by weekday or season, or reserve time between bookings for cleaning.
+* **Business Large** adds capacity for interchangeable units, such as several rooms of the same type. Visitors can search resources by dates, guest count, and configured amenities, then book an available result. Add discount coupons or automatically cancel competing pending requests when one is approved.
+* **MultiUser** gives activated WordPress users their own booking administration. Each booking manager can manage assigned resources and bookings with their own forms, notification settings, and payment accounts. A booking super administrator manages access across accounts.
+
+[Compare editions and view demos](https://wpbookingcalendar.com/features/)
 
 = Full-Day Booking Process in Booking Calendar Free =
-Let visitors complete a full-day property booking through a clear two-step flow. Customers select a property, review available, booked, and pending dates, choose their check-in and check-out dates, enter their contact details, and submit the booking request. The confirmation displays the complete booking summary and provides an option to add the selected dates to Google Calendar.
+
+Visitors check the property's availability, select their dates, then enter their contact details and submit the request. The confirmation shows the booking summary and offers a link to add the dates to Google Calendar.
 
 https://www.youtube.com/watch?v=bp3lZ5Dnxns
 
 = Appointment Booking with Services and Providers =
-Let visitors book appointments through a simple step-by-step flow. Customers choose a Service and an available Provider, select a date and start time, enter their contact details, and submit the booking. The confirmation displays the complete appointment details and provides an option to add the appointment to Google Calendar.
+
+Visitors choose a service, select an available date and start time, then enter their contact details. Free uses one provider calendar. In paid editions with several providers, visitors can also choose who they want to book with. The confirmation shows the appointment details and offers a link to add it to Google Calendar.
 
 https://www.youtube.com/watch?v=0lwrMgXaHkk
 
@@ -76,187 +95,34 @@ That's it! Just configure your settings and [insert booking form shortcode](http
 
 == Frequently Asked Questions ==
 
-Please see [FAQ](https://wpbookingcalendar.com/faq/).
+= Can I use different forms for the same calendar? =
 
+Yes. A short appointment form and a detailed intake form can share one calendar. In Free, a booking made through either form updates availability on both pages.
 
-= Premium Features in paid versions =
+= How do full-day reservations differ from same-day changeovers? =
 
-**Booking Calendar Personal (or higher versions)**
-- [Multiple booking resources (calendars)](https://wpbookingcalendar.com/features/#booking-resources) - create an unlimited number of booking resources (calendars), which can be your services, properties, or any other items that can be booked by visitors in separate unique calendars.
-- [Advanced configuration of booking form and emails](https://wpbookingcalendar.com/features/#booking-form) - fully customize the appearance of your booking form and email templates.
-- [Manage bookings](https://wpbookingcalendar.com/features/#manage-bookings) - perform various actions such as CSV export, adding notes, editing, duplicating, changing resources, and much more...
+A [full-day booking](https://www.youtube.com/watch?v=bp3lZ5Dnxns) reserves the selected days. With [changeover days](https://www.youtube.com/watch?v=uCQ9JmHR8w4) in Business Small and higher, two stays can share a date if their check-in and check-out times allow it.
 
-**Booking Calendar Business Small (or higher versions)**
-- [Online Payments](https://wpbookingcalendar.com/features/#payments) - accept online payments for your bookings, with support for various payment gateways like **Stripe, PayPal, Authorize.Net, Redsys**, and more.
-- [Changeover Days](https://wpbookingcalendar.com/features/#change-over-days) - enable **split bookings** marked by vertical or diagonal lines, allowing visitors to check out and check in on the same date.
-- [Advanced range selection rules](https://wpbookingcalendar.com/features/#range-days-selection) - enable fixed ranges with one click, configure minimum and maximum lengths or specific permitted lengths, and restrict range starts to selected weekdays.
-- [Auto Approval / Cancellation](https://wpbookingcalendar.com/features/#auto-cancellation) - set up automatic cancellation of unpaid pending bookings after a specific time, or enable auto-approval for incoming bookings.
-- [Advanced Hourly Bookings](https://wpbookingcalendar.com/features/#times) - increase the flexibility of your Booking Calendar by allowing visitors to book specific start and end times or duration of time, ensuring precise scheduling for your services.
+= How do I take appointments and keep breaks free? =
 
-**Booking Calendar Business Medium (or higher versions)**
-- [Seasonal Prices](https://wpbookingcalendar.com/features/#rates) - customize the daily cost (rates) for different seasons or week days with fixed costs per day or as a percentage from original daily cost.
-- [Multi-Day Pricing](https://wpbookingcalendar.com/features/#valuation-days) - set different cost of booking based on the number of selected days, and the ability to apply these costs only if the "Check In" day falls within a specific season.
-- [Last Minute Booking Discount](https://wpbookingcalendar.com/features/#early-late-discounts) - offer a discount for bookings, if the difference between the booking date and the check-in date is less than a specified number of days.
-- [Early Booking Discounts](https://wpbookingcalendar.com/features/#early-late-discounts) - set a discount for bookings made in advance, if the difference between the booking date and the check-in date is greater than a specified number of days.
-- [Advanced cost](https://wpbookingcalendar.com/features/#additional-cost) - configure the booking cost based on the options selected in the form, by adding extra charges such as taxes, additional services, or by adjusting the cost based on the number of visitors.
-- [Deposit payments](https://wpbookingcalendar.com/features/#deposit) - allows visitors to pay a part of the booking cost such as a fixed deposit value or percentage of the original booking cost after creating a booking.
-- [Multiple Custom Forms](https://wpbookingcalendar.com/features/#custom-forms) - create multiple form configurations, allowing you to use different forms with different form fields for each of your booking resources.
-- [Advanced days selection](https://wpbookingcalendar.com/features/#advanced-days-selection) - customize the specific number of days that can be selected on specific weekdays or during certain seasons or allow specific start week days on certain season.
-- [Different time-slots on different days](https://wpbookingcalendar.com/features/#times-week-days) - configure different time slots for different week days or seasons.
-- [Advanced Season Availability](https://wpbookingcalendar.com/features/#availability) - set unavailable days for specific seasons, such as holidays or weekends during summer, using conditional season filters.
-- [Availability from Today](https://wpbookingcalendar.com/features/#availability-from-today) - limit or define the number of available/unavailable days starting from today.
-- [Unavailable time before or after a booking](https://wpbookingcalendar.com/features/#unavailable-time-after-before-booking) - setting the number of minutes, hours, or days needed for cleaning or other services, applicable to bookings with time slots or change-over days feature.
+Set working hours around recurring breaks. The [appointment form](https://www.youtube.com/watch?v=0lwrMgXaHkk) offers start times that fit the service and its buffers. For a one-off closure, use [Block Times](https://www.youtube.com/watch?v=uaLVguJbMP8) under **Booking Calendar > Availability**.
 
-**Booking Calendar Business Large (or higher versions)**
-- [Capacity and Availability](https://wpbookingcalendar.com/features/#capacity) - set the maximum number of bookings that can be made per full day or time slots  in calendar, and ensure that dates in the calendar are only available until the capacity is reached.
-- [Search Availability](https://wpbookingcalendar.com/features/#search) - allows your website visitors to quickly search for available booking resources such as properties or services by entering check-in/out dates and other criteria like the number of guests or specific amenities.
-- [Coupons for Discounts](https://wpbookingcalendar.com/features/#coupons) - offer discounts to your visitors by creating coupon codes that can be entered in the booking form.
-- [Auto-Cancel Pending Bookings](https://wpbookingcalendar.com/features/#pending-available) - enable automatic cancellation of pending bookings for specific dates when you approve booking for the same resource.
+= How do I change what visitors see on the form? =
 
-**Booking Calendar MultiUser version**
-- [MultiUser Booking Admin Panels](https://wpbookingcalendar.com/features/#multiuser) - enable each registered WordPress user to have their own individual booking admin panel, where they can see and manage only their own bookings, resources, and settings. This includes the ability to configure their own booking form, receive notifications to own separate emails, and activate payment gateways for their own payment accounts.
+In the [Form Builder](https://www.youtube.com/watch?v=_LRr15mcECE), select a field to edit its label or make it required. Drag fields into place and preview before saving. [Full-day form example](https://www.youtube.com/watch?v=n_svjKULkc0)
 
+= Can Booking Calendar prevent double bookings? =
 
-= Booking Calendar Free Features: =
+Yes. By default, a booking request reserves the selected dates or time slot on that calendar. If you prefer to collect several requests before choosing one, you can keep those dates available until you approve a booking.
 
-**Time Slots Availability & Fast Admin Booking**
+= Where can I find support or translations? =
 
-Manage unavailable time intervals visually from **Booking Calendar > Availability** or directly from the bookings workflow using the new **Time Slots Availability** popup.
-
-Administrators can choose a date range and block or unblock exact time intervals in an interactive timeline. The timeline clearly shows available, booked, unavailable, and full-day unavailable states, making it much easier to understand real availability at a glance.
-
-https://www.youtube.com/watch?v=uaLVguJbMP8
-
-Administrators can also create a new booking directly from an available time interval. Simply select an available time slot in the popup, open the booking form with the selected resource, date, start time, and end time already prefilled, and save it as a new booking.
-
-This makes Booking Calendar especially useful for appointment scheduling, service bookings, consultations, rentals, and any workflow where administrators need to quickly review availability and create bookings from the WordPress admin panel.
-
-**Setup Wizard!**
-- Easy Time Appointments Configuration for your Bookings
-- Set up **appointment booking system** in less than 2.5 minutes. Designed with a user-friendly flow, the wizard takes you step-by-step through key settings, including booking type selection, calendar appearance, availability preferences, and more. This step-by-step setup helps you get your booking system ready for your business quickly and easily.
-
-https://www.youtube.com/watch?v=GYJWZJBFwXw
-
-**Set Days Availability**
-- Super **easy set available/unavailable dates** in calendar with just three mouse clicks.
-- In Booking Calendar you can define days as available or unavailable in just a few clicks. Simply select a range of days on the calendar, choose 'available' or 'unavailable' status, and apply. It's that simple!
-
-**General**
-- **Modern** and **easy to use** interface.
-- The plugin is designed for a vast array of businesses.
-- 100% mobile-friendly and looks amazing on any device.
-- Booking details are stored in your WordPress database. You don't need other accounts.
-- **Multilingual** support. Check all available languages at [this page](https://wordpress.org/plugins/booking/#support%20languages%20%28local%29 "Translations").
-
-**Easy to start using**
-- Booking Calendar is an easy solution to start receiving bookings.
-- You can quickly [add the booking calendar](https://wpbookingcalendar.com/faq/insert-booking-calendar-into-page/) to your posts or pages using WordPress blocks or shortcodes. Additionally, you can add the booking calendar as a widget to your site's sidebar.
-- Most of the settings come with predefined values and descriptions.
-
-**Bookings**
-- **Prevention of double bookings** - one booking per day or time slot.
-- Alternatively, you can allow **unlimited bookings for the same date** and time within the same calendar.
-- You can enable **pending bookings as available** in the calendar, which lets you receive multiple bookings for the same date until you manually approve one of them. You can receive as many bookings as you need to and stop receiving bookings on specific dates once you have approved a booking.
-
-**Time-Slot Bookings**
-- [Time slot bookings](https://youtu.be/-pOTMiyp6Q8?t=28s "Video guide how to configure time slots in Booking Calendar Free version") are available in the Booking Calendar Free version, which allows you to receive bookings for available time-slots during a selected day. Customers can select time slots either in a time picker or from a dropdown list, depending on your settings at Settings General page in "Time Slots" section.
-
-**Calendar**
- Select a **calendar skin** that matches your website design.<br>
- Or customize the calendar colors by [editing the CSS](https://wpbookingcalendar.com/faq/change-skin-and-colors/) styles.<br>
- Choose to display [one or several months](https://wpbookingcalendar.com/faq/shortcode-booking-form/#booking-options) in the calendar view.<br>
- Easily set the width of the calendar and the number of months in a row, such as [3x2 months](https://wpbookingcalendar.com/faq/shortcode-booking-form/#booking-options).<br>
- Choose between **single** day or **multiple days** selection mode.<br>
- Set the number of unavailable days in the calendar, starting from today.<br>
- Specify particular weekdays as unavailable.<br>
- Show a legend on the calendar to help visitors understand the status of each day.<br>
-
-**Booking Form**
-Easily customize your booking form fields to capture all the necessary information for each booking. Choose which fields are required and which are optional, and customize field labels as needed. Plus, the booking form includes **CAPTCHA** support to prevent spam submissions.
-
-**Timeline**
-[Timeline view](https://wpbookingcalendar.com/faq/shortcode-timeline/) allows you to display all your bookings in a yearly, monthly, or daily view on the front-end of your website, giving your visitors a quick and comprehensive overview of your schedule.
-
-**Booking Admin Panel**
-- Easily manage your bookings with a modern and clear [Booking Listing](https://ps.w.org/booking/assets/screenshot-03.gif?rev=2870020) panel or with the intuitive [Calendar Overview](https://ps.w.org/booking/assets/screenshot-04.png?rev=2870020) mode.
-- The [Booking Listing](https://ps.w.org/booking/assets/screenshot-03.gif?rev=2870020) makes it very simple to find the required reservations. It provides searching by different criteria and immediate results based on keywords.
-- Get a complete picture of your schedule with the [Calendar Overview](https://ps.w.org/booking/assets/screenshot-04.png?rev=2870020) in **day**, **week**, or **month** view mode.
-- **Approve**, **decline**, or **edit details** in required bookings.
-- **Print** a list of your bookings.
-- Get the number of new bookings on the **booking dashboard section**.
-
-**Google Calendar Integration**
-- [Import events](https://wpbookingcalendar.com/faq/import-gc-events/) from your **Google Calendar** to the Booking Calendar plugin.
-- With just one click, **add bookings to Google Calendar** from the Booking Listing page using export button near each booking(s).
-
-**Sync bookings**
-- Easily **import and export** events using .ics feeds or files with native integration with our [Booking Manager](https://wordpress.org/plugins/booking-manager/) plugin.
-- **[Import events](https://wpbookingcalendar.com/faq/#sync)** from various sources, such as Airbnb, Booking.com, HomeAway, TripAdvisor, VRBO, FlipKey, and any other calendar that uses the .ics format.
-- Customize parameters such as date conditions and maximum number of items to import in the import [shortcodes](https://oplugins.com/plugins/wp-booking-manager/booking-manager-help/#events-import).
-- **[Export bookings](https://wpbookingcalendar.com/faq/#sync)** by configuring custom URL for your.ics feed. This feed can then be imported into services that use the .ics (iCal) format, such as Google Calendar or Airbnb, etc...
-
-**Email Notifications**
-Configure email confirmation to be sent to the site administrator and visitors for specific booking actions, such as new booking creation, approval or decline of bookings. You can customize the content and format of the emails, and also change the administrator email address to receive notifications.
-
-**Other settings**
- Customizable **date format** for your bookings.<br>
- **Two-click range selection** for choosing any continuous range of available booking dates.<br>
- **Restriction of access** to plugin menus for standard WordPress user roles.<br>
-<br>
-And **much more**... Explore more features in [premium versions](https://wpbookingcalendar.com/features/ "Booking Calendar Features list") of plugin.
-
-
-= Booking Calendar is great for =
-
-Whether you’re renting a property or you’re a sole business owner looking to automate your service bookings, Booking Calendar can help you.
-- Resource scheduling (bed & breakfast, houses, apartments, etc.)
-- Client scheduling (photographers, lawyers, beauty salons, spas, etc.)
-- Meeting scheduling (coaching, phone advice)
-- Patient scheduling (doctor, dentists, clinic, medical)
-- Equipment rentals (yachts, boats, cars, bikes, technics, etc.)
-- Event scheduling (conference, course, fitness center, yoga class, gym)
-- Or any other service where booking for a specific time is required
-
-
-= How the Booking Process Works =
-
-**Step 1: Select your desired date(s)**
-Customers can select the date(s) they would like to book. The **Booking Calendar** plugin provides an easy-to-use calendar system that displays the availability of your property or service for those dates.
-
-**Step 2: Select a time-slot (optional)**
-If you offer appointments or reservations at specific times, you can configure the booking form to allow customers to select an available time-slot. To learn how to set it up, please [watch this video](https://youtu.be/-pOTMiyp6Q8?t=28s "Video guide how to configure time slots in Booking Calendar Free version").
-
-**Step 3: Fill in Booking Form Fields**
-The form will ask for information such as your name, contact information, and other details needed to approve the booking. The booking form fields are customizable, allowing you to configure fields required for the booking.
-
-**Step 4: Submit your booking and Receive Notification of New Booking**
-After filling out the booking form, customers can submit the booking. The **Booking Calendar** plugin will notify the administrator about the new booking and send a confirmation email to customers that their booking has been received.
-
-**Step 5: Manage Bookings**
-Administrators can manage all reservations from the modern and easy-to-use admin booking panel. Easily find the required bookings, check the booking details, and modify the booking if needed, then approve or decline this reservation. Customers will receive an email confirmation about the approval or cancellation of their booking.
-
-= Simple steps to get started =
-**1. Add booking form or availability calendar to your page**
-Easily insert the booking form on any page of your website using WordPress blocks or Booking Calendar widgets for sidebars or configure shortcode block in page builders like Elementor. Read more [here](https://wpbookingcalendar.com/faq/insert-booking-calendar-into-page/ "How to insert the booking form or availability calendar into the page?").
-
-**2. Set initial unavailable days with just few clicks**
-You can **define days availability** in just 3 mouse clicks at Booking > Availability page. Simply select a range of days on the calendar, choose 'available' or 'unavailable' status, and apply. It’s that simple!
-
-**3. Configure booking form, email templates and other settings**
-Easily **customize** your **booking form** fields and add **[time slots](https://youtu.be/-pOTMiyp6Q8?t=28s "Video guide how to configure time slots in Booking Calendar Free version")** if needed. Configure **email** notifications and other settings such as the **calendar** appearance, booking admin panel functionality, and more...
-
-**4. Receive notifications and manage bookings**
-Get notified about **new appointments** and manage them in a modern admin panel. **Approve**, **decline**, or **edit** specific bookings. Plus, you can get a complete picture of your schedule with the **calendar overview** in **day**, **week**, or **month** view mode.
-
-**5. Configure syncing of bookings with other services**
-Import your **Google Calendar** events or set up **two-way synchronization** of your events by using **.ics feeds** with various services such as Airbnb, Booking.com, VRBO, HomeAway, TripAdvisor, FlipKey, and more... Thanks to native integration with [Booking Manager](https://wordpress.org/plugins/booking-manager/) plugin.
-
+[Support forum](https://wordpress.org/support/plugin/booking/) | [Setup guides](https://wpbookingcalendar.com/faq/) | [Translations](https://wpbookingcalendar.com/faq/translations-progress/)
 
 = Changeover Multi-Day Bookings - Setup Wizard (Pro) =
 Configure multi-day bookings with specific check-in and check-out days, clearly marked with diagonal or vertical lines. Perfect for bookings that require split days. <br>**Available in paid editions**.
 
 https://www.youtube.com/watch?v=uCQ9JmHR8w4
-
 
 = Drag & Drop Booking Form Builder =
 
@@ -277,32 +143,10 @@ With the new interface, you can:
 
 This new functionality brings a more modern, user-friendly, and flexible way to create forms in Booking Calendar, making form setup faster, clearer, and much more convenient for website owners.
 
-
-= Full-Day Bookings - Drag and Drop Booking Form Builder =
-Easily configure Booking Calendar for full-day bookings with the new Drag and Drop Booking Form Builder. The new Booking Calendar Form Builder makes it much easier to create flexible booking forms without manually editing form code. It is a simple and visual way to build booking forms for different use cases directly inside WordPress.
-
-https://www.youtube.com/watch?v=n_svjKULkc0
-
-= Appointment Forms with Time Slots or Start Time + Service Duration Selection =
-Create a time-slot booking form in just a few minutes with the new Booking Calendar Form Builder. Visually add the calendar, time fields, and contact fields, adjust the layout, and preview changes instantly — without manually editing form code.
-
-https://www.youtube.com/watch?v=0lwrMgXaHkk
-
-
 = Privacy Notices =
-
-* Booking details are stored in your WordPress database. Booking Calendar does not send or store these booking details on our servers. Optional integrations may send data to external services that you configure. Learn more in our [privacy and booking data documentation](https://wpbookingcalendar.com/faq/where-is-saving-booking-data-gdpr/).
+* Bookings are stored in your WordPress database. You choose which details to include in notification emails and calendar exports. [Booking data and privacy](https://wpbookingcalendar.com/faq/where-is-saving-booking-data-gdpr/)
 * Additionally please note, you can add the "required checkbox" to your booking form at the Booking > Settings > Form page, to accept your terms and conditions.
 
-
-= Support Languages (local) =
-
-- Find more about translation stutus on [this page](https://wpbookingcalendar.com/faq/translations-progress/)
-
-
-= Tech support =
-
-If you have some questions, which you haven't found at [FAQ](https://wpbookingcalendar.com/faq/) you can post them at [technical help board](https://wpbookingcalendar.com/support/)
 
 == Screenshots ==
 1. **Direct Booking Forms**: Let visitors book full days or available time slots immediately on your website.
@@ -320,6 +164,28 @@ If you have some questions, which you haven't found at [FAQ](https://wpbookingca
 
 
 == Changelog ==
+= 12.0.2 =
+- Changes in **all** versions:
+	* **Fix**: Automatically repairs legacy booking-date tables missing the row identifier required by the Booking Inspector, while preserving existing bookings and indexes.
+	* **Fix**: Prevented a PHP warning when the premium CSV export checks a request URL with no path.
+	* **Fix**: Improved What's New version expanders with the latest visible release open by default, clear Show/Hide states, accessible keyboard behavior, and matching expand/collapse icons.
+	* **Fix**: Made the open Save As dialog accessible to screen readers and restored keyboard focus to Forms after it closes.
+	* **Fix**: Prevented booking, availability, notice dismissal, printing, and form save actions from opening an empty browser tab in WordPress Playground.
+	* **Compatibility**: Improved booking forms, admin dialogs, and printing with full jQuery 4.1 and WordPress jQuery 3.x when jQuery Migrate is absent.
+	* **Support**: WordPress 7.2
+- Changes in the **Free** version:
+	* **Improvement**: Appointment pages set up through the Setup Wizard or Appointment QuickStart now skip the Provider step when only one compatible Provider is available.
+- Changes in **Personal / Business Small / Business Medium / Business Large / MultiUser** versions:
+	* **Improvement**: My Bookings shows the booking resource photo beside its name when a photo is configured.
+	* **Fix**: Restored keyboard focus to Bulk Actions after closing the Export to CSV dialog.
+- Changes in **Business Small / Business Medium / Business Large / MultiUser** versions:
+	* **New**: Added the `wpbc_stripe_v3_payment_form_override` filter so custom plugins can replace or suppress the Stripe payment form before Booking Calendar creates a Checkout Session.
+- Changes in **Business Small / Business Medium / Business Large / MultiUser** versions:
+	* **New**: Added BLIK to Stripe Checkout for eligible Polish payments in PLN.
+	* **Fix**: Corrected Przelewy24 availability so it can be used for eligible one-time Stripe payments in PLN or EUR.
+- Changes in **Business Large / MultiUser** versions:
+	* **Improvement**: Change a booking resource’s parent or make it independent in Edit rows. Review the effect on parent capacity and availability before applying.
+
 = 12.0.1 =
 - Changes in **all** versions:
 	* **Improvement**: Added a Form Messages setting to control how long booking-form validation errors remain visible, including an option to keep them displayed without automatic dismissal.
@@ -399,9 +265,3 @@ If you have some questions, which you haven't found at [FAQ](https://wpbookingca
 == Upgrade Notice ==
 = 12.0 =
 Introduces the redesigned Timeline with scrolling date navigation, saved Resource workspaces, booking creation, Booking Overview and Inspector, drag-and-drop movement, resizing, reviewed date or Resource changes, and expandable Time Sections. Also improves Add Booking and administration navigation. Timeline Legacy remains available.
-
-= 11.9 =
-Set up Booking Calendar faster with the redesigned Setup Wizard, tailored to each customer journey. Also adds split Working Time, a two-step Appointment Services flow, visual Country and Coupon fields, and paid-edition protection against unbookable date gaps. Fixed Race Condition issue. Completed 100% local translations for 9 languages.
-
-= 11.8 =
-Adds a multi-month-ready full-day form for new installs, streamlined Booking Modes and Setup, plus paid Availability and Searchable Resources catalogs. Security hardens booking creation, options, Timeline, form auto-fill, and time-slot rendering. MySQL 9.6+ compatibility; clear page/CDN caches.
