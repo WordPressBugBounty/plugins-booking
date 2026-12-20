@@ -528,6 +528,12 @@ div.wpbc_container.wpbc_form .wpdev-form-control-wrap .wpdev-list-item input[typ
 	margin: 0 0.5em 0 0;
 }
 
+/* In calendar warning */
+.booking_form_div div.bk_calendar_frame div.wpbc_front_end__message.wpbc_fe_message_warning {
+  font-size: 16px;
+  line-height: 1.74;
+}
+
 /* Standard message accent colors (left border & icons) */
 .wpbc_front_end__message.wpbc_fe_message_info {
 	border-left-color: var( --wpbc_admin-theme-color, #00a0d2 );

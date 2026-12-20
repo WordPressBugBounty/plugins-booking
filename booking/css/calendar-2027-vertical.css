@@ -1,0 +1,27 @@
+/* Opt-in vertical changeovers. The picker and legend both emit two layers,
+ * even for a one-sided booking. Paint only the occupied side. Keep the
+ * original SVGs for triangles and let the picker hide the parent on hover. */
+.datepick-inline:not(.wpbc_change_over_triangle *) .wpbc-diagonal-el svg {
+	display: none;
+}
+.datepick-inline:not(.wpbc_change_over_triangle *) .check_out_time .wpbc-co-out,
+.datepick-inline:not(.wpbc_change_over_triangle *) .check_in_time .wpbc-co-in {
+	position: absolute;
+	inset-block: 0;
+	width: var(--wpbc-vertical-width, 50%);
+	box-sizing: border-box;
+	pointer-events: none;
+	background: var(--wpbc-book-bg, transparent);
+}
+.datepick-inline .wpbc-co-out {
+	inset-inline-start: 0;
+}
+.datepick-inline .wpbc-co-in {
+	inset-inline-end: 0;
+}
+
+/* The middle of a stay has no check-in/out class. Scope the outline to
+ * the whole picker, including rows that contain only full days. */
+.datepick-inline:not(.wpbc_change_over_triangle *):has(td.check_in_time, td.check_out_time) td[data-wpbc-stay] {
+	--wpbc-book-border: var(--wpbc-vertical-border, 1px);
+}

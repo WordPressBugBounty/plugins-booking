@@ -1,0 +1,30 @@
+/* Use the palette tint for Duo's approved dates and occupied halves.
+   Derive range colors before cell overrides. */
+:root {
+	--wpbc-simple-approved-fill: var(--wpbc-palette-approved-tint);
+	--wpbc_cal-header-text-color: #162039;
+	--wpbc_cal-text-weekdays-color: #606e85;
+	--wpbc_cal-unavailable-day-color: #ecf0f5;
+	--wpbc_cal-unavailable-text-color: #5e687d;
+	--wpbc_cal-range-day-color: color-mix(in srgb, var(--wpbc_cal-selected-day-color) 12%, white);
+	--wpbc_cal-range-text-color: color-mix(in srgb, var(--wpbc_cal-selected-day-color) 75%, #101329);
+	--wpbc-simple-arrival: var(--wpbc_cal-approved-text-color);
+	--wpbc-simple-booked: color-mix(in srgb, var(--wpbc_cal-approved-text-color) 65%, var(--wpbc-palette-approved-tint));
+	--wpbc-simple-pending: color-mix(in srgb, var(--wpbc_cal-pending-text-color) 65%, var(--wpbc_cal-pending-day-color));
+}
+
+/* Arrival's more specific selection rule handles labels inside a circle. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.check_in_time_date_approved {
+	--wpbc-simple-time-color: var(--wpbc_cal-approved-text-color);
+}
+.datepick-inline td.check_out_time_date2approve {
+	--wpbc-simple-arrival: var(--wpbc_cal-pending-text-color);
+}
+
+/* Only tint real appointments. Mixed slots keep the neutral treatment. */
+.datepick-inline td.times_clock.timespartly:has(.wpbc_time_dots):where(:not(.check_in_time, .check_out_time, .datepick-unselectable)) {
+	--wpbc_cal-timespartly-day-color: var(--wpbc-june-slot-edge, var(--wpbc_cal-main-background-color));
+}
+.datepick-inline table.wpbc_calendar td.times_clock .wpbc-cell-box::before {
+	border-color: var(--wpbc-june-slot-color, var(--wpbc_cal-text-weekdays-color));
+}

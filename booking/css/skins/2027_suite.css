@@ -1,0 +1,29 @@
+/* Suite | Booking Calendar 2027, design 60. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc-change-gap: 7% 4%;
+	--wpbc-change-radius: 7px;
+	--wpbc-change-line: 1px;
+	--wpbc_cal-selected-day-color: #483631;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-year: #14263d;
+	--wpbc-year-weight: 550;
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 10px;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 14% 8%;
+	--wpbc-cap-radius: 7px;
+	--wpbc-book-radius: 14px;
+	--wpbc-book-border: 1px;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

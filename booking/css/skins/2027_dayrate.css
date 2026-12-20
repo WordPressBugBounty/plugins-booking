@@ -1,0 +1,19 @@
+/* Dayrate | Booking Calendar 2027, design 55. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc_cal-selected-day-color: #1657bd;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-header-rule: 1px solid var(--wpbc-line);
+	--wpbc_cal-approved-day-color: #e2e9f0;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

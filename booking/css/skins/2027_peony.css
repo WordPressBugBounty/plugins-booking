@@ -1,0 +1,11 @@
+/* Peony | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #E5E4F7;
+	--wpbc_cal-approved-text-color: #524B7F;
+	--wpbc_cal-pending-day-color: #FADFD5;
+	--wpbc_cal-pending-text-color: #893F35;
+	--wpbc_cal-selected-day-color: #813F5B;
+}

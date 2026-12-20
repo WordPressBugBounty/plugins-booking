@@ -1,0 +1,33 @@
+/* Veil | Booking Calendar 2027, design 42. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-stripes.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc_cal-selected-day-color: #254265;
+	--wpbc_cal-range-day-color: #edf3fa;
+	--wpbc-nav-radius: 50%;
+	--wpbc-nav-bg: transparent;
+	--wpbc-nav-ink: #14263d;
+	--wpbc_cal-selected-text-color: white;
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 50%;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: 1 / 1;
+	--wpbc-cap-gap: 14% 6%;
+	--wpbc-cap-radius: 50%;
+	--wpbc-book-radius: 12px;
+	--wpbc-number-bg: white;
+	--wpbc-number-pad: 3px;
+	--wpbc-book-border: 1px;
+	--wpbc-range-inset: 3%;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

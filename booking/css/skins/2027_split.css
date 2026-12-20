@@ -1,0 +1,30 @@
+/* Split | 325 Open halves, Rectangle. */
+@import url("2027_arrow_square.css");
+
+:root {
+	--wpbc-simple-booked: #dae3ec;
+	--wpbc-simple-pending: #f1d49e;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar,
+.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+	--wpbc-simple-line: clamp(8px, 3.7cqi, 18px);
+	--wpbc-simple-offset: 0px;
+}
+/* Changeovers can contain hidden slot dots. Only a capacity count above
+   the day needs the space reserved for the lifted numeral. */
+.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time, .full_day_booking.datepick-unselectable):not(.datepick-current-day, .datepick-days-cell-over) .date-cell-content:not(:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability)) > :is(a, span) {
+	translate: 0 -.14em;
+}
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	content: none;
+}
+/* A long slope distinguishes the open half even at narrow widths.
+   Keep Arrow's two-color split when both halves are occupied. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell.check_in_time:not(.check_out_time) .wpbc-cell-box .wpbc-diagonal-el {
+	background: var(--wpbc-june-afternoon);
+	clip-path: polygon(72% 0, 100% 0, 100% 100%, 12% 100%);
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell.check_out_time:not(.check_in_time) .wpbc-cell-box .wpbc-diagonal-el {
+	background: var(--wpbc-june-morning);
+	clip-path: polygon(0 0, 88% 0, 28% 100%, 0 100%);
+}

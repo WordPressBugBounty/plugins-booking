@@ -1,0 +1,11 @@
+/* Fjord | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #D7EAF5;
+	--wpbc_cal-approved-text-color: #285975;
+	--wpbc_cal-pending-day-color: #F2DDEF;
+	--wpbc_cal-pending-text-color: #804173;
+	--wpbc_cal-selected-day-color: #1A3653;
+}

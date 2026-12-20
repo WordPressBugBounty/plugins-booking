@@ -1,0 +1,58 @@
+/* Reserve | Booking Calendar 2027, design 58. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc-change-gap: 9% max(6%, 50% - .41 * var(--wpbc-height));
+	--wpbc-change-radius: 50%;
+	--wpbc_cal-selected-day-color: #1a3653;
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 10px;
+	--wpbc-cap-width: min(76%, .74 * var(--wpbc-height));
+	--wpbc-book-radius: 40px;
+	--wpbc-book-top: 10%;
+	--wpbc-book-bottom: 10%;
+	--wpbc-book-bg: transparent;
+	--wpbc-book-border: 1px;
+}
+
+/* Keep the bottom corners behind the price or capacity label. */
+.datepick-inline td:has(.date-content-bottom > span) {
+	--wpbc-cap-width: min(90%, .78 * var(--wpbc-height));
+	--wpbc-cap-radius: 30%;
+}
+
+/* Point into the occupied side without doubling the stay outline. */
+.datepick-inline.datepick-rtl {
+	--wpbc-chevron-angle: -45deg;
+}
+.datepick-inline:not(.wpbc_change_over_triangle *) :is(.check_in_time .wpbc-co-in, .check_out_time .wpbc-co-out)::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	margin-block: auto;
+	width: 4px;
+	height: 4px;
+	border-block-start: 1px solid var(--wpbc-tone);
+	border-inline-end: 1px solid var(--wpbc-tone);
+	rotate: var(--wpbc-chevron-angle, 45deg);
+}
+.datepick-inline .wpbc-co-in::before {
+	inset-inline-end: 20%;
+}
+.datepick-inline .wpbc-co-out::before {
+	inset-inline-start: 20%;
+	transform: rotate(180deg);
+}
+.datepick-inline:not(.wpbc_change_over_triangle *) td.timespartly:not([data-wpbc-stay]) .wpbc-diagonal-el {
+	box-shadow: inset 0 0 0 1px var(--wpbc-stroke);
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

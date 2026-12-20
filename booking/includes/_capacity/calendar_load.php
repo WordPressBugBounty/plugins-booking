@@ -342,6 +342,54 @@ function wpbc__calendar__get_general_availability_option_names() {
 
 
 /**
+ * Append presentation hints to one-sided changeovers in a calendar response.
+ *
+ * A day named check_in belongs to an incoming booking, so the visitor must
+ * leave by the resource's end time. A check_out allows a new arrival.
+ *
+ * @param array  $dates       Calendar days keyed by SQL date, updated in place.
+ * @param array  $contract    Effective resource changeover contract.
+ * @param string $time_format Booking Calendar time format for this site.
+ * @return void Inactive or invalid rules leave the response untouched.
+ */
+function wpbc_calendar__add_changeover_time_hints( &$dates, $contract, $time_format ) {
+	if ( empty( $dates ) || empty( $contract['is_active'] ) || empty( $contract['is_valid'] ) ) {
+		return;
+	}
+
+	// Ignore escaped literals when detecting the site's clock convention.
+	$clock = preg_replace( '/\\\\./', '', $time_format );
+	$hints = array();
+	foreach ( array( 'check_in' => 'end_time', 'check_out' => 'start_time' ) as $status => $field ) {
+		if ( ! isset( $contract[ $field ] ) || ! is_string( $contract[ $field ] ) || ! preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $contract[ $field ] ) ) {
+			return;
+		}
+
+		// Keep minutes on fractional hours and use a compact clock in narrow cells.
+		$time   = $contract[ $field ];
+		$format = 'H:i';
+		if ( preg_match( '/[gh]/', $clock ) ) {
+			$format = ( ':00' === substr( $time, -3 ) ? 'g ' : 'g:i ' ) . ( false !== strpos( $clock, 'A' ) ? 'A' : 'a' );
+		}
+		$text             = wpbc_time_localized( $time, $format );
+		$hints[ $status ] = array(
+			'time'  => $text,
+			'label' => ( 'check_in' === $status )
+				/* translators: %s: latest departure time. */
+				? sprintf( __( 'Check out by %s', 'booking' ), $text )
+				/* translators: %s: earliest arrival time. */
+				: sprintf( __( 'Check in from %s', 'booking' ), $text ),
+		);
+	}
+	foreach ( array_keys( $dates ) as $day ) {
+		$status = isset( $dates[ $day ]['summary']['status_for_day'] ) ? $dates[ $day ]['summary']['status_for_day'] : '';
+		if ( is_string( $status ) && isset( $hints[ $status ] ) ) {
+			$dates[ $day ]['summary']['hint__in_day__changeover'] = $hints[ $status ];
+		}
+	}
+}
+
+/**
  * Response to Ajax request,  about loading calendar data
  *
  * @return void
@@ -534,6 +582,20 @@ function ajax_WPBC_AJX_CALENDAR_LOAD() {   // phpcs:ignore WordPress.NamingConve
 	}
 
 	$availability_per_days_arr = wpbc_get_availability_per_days_arr( $availability_per_days__params );
+	// Resolve once for the displayed resource, including parent overrides and
+	// page exceptions. Only expose the visitor's time on a one-sided boundary.
+	$calendar_resource_id = absint( $request_params['resource_id'] );
+	if ( function_exists( 'wpbc_is_booking_used_check_in_out_time' )
+		&& in_array( $calendar_resource_id, array_map( 'absint', $availability_per_days_arr['resources_id_arr__in_dates'] ), true )
+	) {
+		$contract    = wpbc_get_changeover_time_field_contract_compat( $calendar_resource_id, $request_params['request_uri'] );
+		$time_format = (string) get_bk_option( 'booking_time_format' );
+		wpbc_calendar__add_changeover_time_hints(
+			$availability_per_days_arr['dates'],
+			$contract,
+			'' === $time_format ? (string) get_option( 'time_format' ) : $time_format
+		);
+	}
 	$wpbc__skip_get_bk_options = $previous_skip_get_bk_options;
 	if ( $is_settings_calendar_preview ) {
 		wpbc_settings_calendar__preview_options_pop( $previous_settings_calendar_preview_options );

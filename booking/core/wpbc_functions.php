@@ -367,54 +367,109 @@ if ( ! defined( 'ABSPATH' ) ) exit;                                             
 		}
 
 		/**
-		 * Get Calendar  skin  options for selectboxes
-		 * @return void
+		 * Build the grouped skin choices shared by Settings, Form Builder, Setup Wizard and Elementor.
+		 *
+		 * Keep the saved paths independent of display names and directory order. A skin can
+		 * appear under Legacy without requiring the legacy calendar markup on the front end.
+		 *
+		 * @param string $url_prefix Optional URL prefix for consumers that use absolute option values.
+		 * @return array Group markers and skin labels keyed by the current, optionally prefixed paths.
 		 */
-		function wpbc_get_calendar_skin_options( $url_prefix = '' ){
-			//  Calendar Skin  /////////////////////////////////////////////////////
-			$calendar_skins_options        = array();
-			$legacy_calendar_skins_options = array();
-			// Skins in the Custom User folder (need to create it manually):    http://example.com/wp-content/uploads/wpbc_skins/ ( This folder do not owerwrited during update of plugin )
+		function wpbc_get_calendar_skin_options( $url_prefix = '' ) {
+			// Explicit order keeps Arrival first and related variants together in every locale.
+			$current = array(
+				'/css/skins/2027_arrival.css'        => _x( 'Arrival', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_arrival_clear.css'  => _x( 'Arrival Clear', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_arrival_duo.css'    => _x( 'Arrival Duo', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_bluebell.css'       => _x( 'Arrival / Bluebell', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_cypress.css'        => _x( 'Arrival / Cypress', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_dune.css'           => _x( 'Arrival / Dune', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_espresso.css'       => _x( 'Arrival / Espresso', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_fjord.css'          => _x( 'Arrival / Fjord', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_glacier.css'        => _x( 'Arrival / Glacier', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_harbor.css'         => _x( 'Arrival / Harbor', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_lagoon.css'         => _x( 'Arrival / Lagoon', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_laurel.css'         => _x( 'Arrival / Laurel', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_meadow.css'         => _x( 'Arrival / Meadow', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_mulberry.css'       => _x( 'Arrival / Mulberry', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_olive.css'          => _x( 'Arrival / Olive', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_peony.css'          => _x( 'Arrival / Peony', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_plum.css'           => _x( 'Arrival / Plum', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_riviera.css'        => _x( 'Arrival / Riviera', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_sienna.css'         => _x( 'Arrival / Sienna', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_slate.css'          => _x( 'Arrival / Slate', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_terracotta.css'     => _x( 'Arrival / Terracotta', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_arrow.css'          => _x( 'Arrow', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_arrow_square.css'   => _x( 'Arrow Square', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_axis.css'           => _x( 'Axis', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_azure.css'          => _x( 'Azure', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_band.css'           => _x( 'Band', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_dayrate.css'        => _x( 'Dayrate', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_dot.css'            => _x( 'Dot', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_drift.css'          => _x( 'Drift', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_facet.css'          => _x( 'Facet', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_fold.css'           => _x( 'Fold', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_journey.css'        => _x( 'Journey', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_june.css'           => _x( 'June', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_loop.css'           => _x( 'Loop', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_quote.css'          => _x( 'Quote', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_reed.css'           => _x( 'Reed', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_relay.css'          => _x( 'Relay', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_reserve.css'        => _x( 'Reserve', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_sail.css'           => _x( 'Sail', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_silica.css'         => _x( 'Silica', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_split.css'          => _x( 'Split', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_suite.css'          => _x( 'Suite', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_switch.css'         => _x( 'Switch', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_tariff.css'         => _x( 'Tariff', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_veil.css'           => _x( 'Veil', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_weave.css'          => _x( 'Weave', 'Calendar skin name', 'booking' ),
+				'/css/skins/2027_wedge.css'          => _x( 'Wedge', 'Calendar skin name', 'booking' ),
+			);
+
+			$bundled = array();
+			foreach ( wpbc_dir_list( array( WPBC_PLUGIN_DIR . '/css/skins/' ) ) as $skin ) {
+				$path             = '/css/skins/' . $skin[0];
+				$bundled[ $path ] = $skin[2];
+
+				// Preserve the original legacy labels and attributes for existing consumers.
+				if ( wpbc_is_calendar_skin_legacy( $skin[0] ) ) {
+					$bundled[ $path ] = array(
+						'title' => wpbc_get_legacy_calendar_skin_name( $skin[2], $skin ),
+						'attr'  => array( 'style' => 'color:#ccc;' ),
+					);
+				}
+			}
+
 			$upload_dir = wp_upload_dir();
-			// FixIn: 8.9.4.8.
-			$files_in_folder = wpbc_dir_list( array(  WPBC_PLUGIN_DIR . '/css/skins/'  ) );  // Folders where to look about calendar skins
-			foreach ( $files_in_folder as $skin_file ) {                                                                            // Example: $skin_file['/css/skins/standard.css'] => 'Standard';
+			$custom     = array();
+			foreach ( wpbc_dir_list( array( $upload_dir['basedir'] . '/wpbc_skins/' ) ) as $skin ) {
+				$custom[ '/wpbc_skins/' . $skin[0] ] = $skin[2];
+			}
 
-				//FixIn: 8.9.4.8    // FixIn: 9.1.2.10.
-				$skin_file[1] = str_replace( array( WPBC_PLUGIN_DIR, WPBC_PLUGIN_URL , $upload_dir['basedir'] ), '', $skin_file[1] );                 // Get relative path for calendar skin
+			$groups = array(
+				array( __( 'Calendar Skins', 'booking' ), array_intersect_key( $current, $bundled ) ),
+				array( __( 'Legacy Calendar Skins', 'booking' ), array_diff_key( $bundled, $current ) ),
+				array( __( 'Custom Calendar Skins', 'booking' ), $custom ),
+			);
 
-				if ( ! wpbc_is_calendar_skin_legacy( $skin_file[0] ) ) {
-					$calendar_skins_options[ $skin_file[1] ] =  $skin_file[2];
-				} else {
-					$legacy_calendar_skins_options[ $skin_file[1] ] = wpbc_get_legacy_calendar_skin_name( $skin_file[2], $skin_file );
+			$options = array();
+			foreach ( $groups as $group ) {
+				$options[] = array(
+					'optgroup' => true,
+					'close'    => false,
+					'title'    => '&nbsp;' . $group[0],
+				);
+				foreach ( $group[1] as $path => $label ) {
+					$options[ $url_prefix . $path ] = $label;
 				}
+				$options[] = array(
+					'optgroup' => true,
+					'close'    => true,
+				);
 			}
 
-			$calendar_skins_options_real   = array();
-			$calendar_skins_options_real[] =  array( 'optgroup' => true, 'close'  => false, 'title'  => '&nbsp;' . __('Calendar Skins' ,'booking')  );
-			foreach ( $calendar_skins_options as $s_key => $s_val ) {
-				$calendar_skins_options_real [ $url_prefix . $s_key ] = $s_val;
-			}
-			$calendar_skins_options_real[] =  array( 'optgroup' => true, 'close'  => true );
-			$calendar_skins_options_real[] = array( 'optgroup' => true, 'close'  => false, 'title'  => '&nbsp;' . __('Legacy Calendar Skins' ,'booking')  );
-			foreach ( $legacy_calendar_skins_options as $s_key => $s_val ) {
-				$calendar_skins_options_real [ $url_prefix . $s_key ] = array( 'title' => $s_val, 'attr'  => array( 'style' => 'color:#ccc;' ) );
-			}
-			$calendar_skins_options_real[] = array( 'optgroup' => true, 'close'  => true );
-			$calendar_skins_options_real[] = array( 'optgroup' => true, 'close'  => false, 'title'  => '&nbsp;' . __('Custom Calendar Skins' ,'booking')  );
-				$files_in_folder = wpbc_dir_list( array(  $upload_dir['basedir'].'/wpbc_skins/' ) );  // Folders where to look about calendar skins
-				foreach ( $files_in_folder as $skin_file ) {                                                                            // Example: $skin_file['/css/skins/standard.css'] => 'Standard';
-
-					//FixIn: 8.9.4.8    // FixIn: 9.1.2.10.
-					$skin_file[1] = str_replace( array( WPBC_PLUGIN_DIR, WPBC_PLUGIN_URL , $upload_dir['basedir'] ), '', $skin_file[1] );                 // Get relative path for calendar skin
-
-					$calendar_skins_options_real[ $url_prefix . $skin_file[1] ] = $skin_file[2];
-
-				}
-
-			$calendar_skins_options_real[] = array( 'optgroup' => true, 'close'  => true );
-
-		    return $calendar_skins_options_real;
+			return $options;
 		}
 
 

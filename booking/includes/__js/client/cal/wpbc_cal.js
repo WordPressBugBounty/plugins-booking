@@ -761,6 +761,9 @@ function wpbc_calendar_show( resource_id ){
 		// Datepick writes "start - start" after click one. Keep its internal endpoint, but do not expose a submittable range yet.
 		if ( true === inst.stayOpen || inst.dates.length < 2 || ! inst.dates[ 0 ] || ! inst.dates[ 1 ] ) {
 			jQuery( '#date_booking' + resource_id ).val( '' );
+			if ( inst.stayOpen && inst.dates[ 0 ] ) {
+				jQuery( '#booking_form_div' + resource_id + ' .wpbc_range_unavailable_warning' ).stop( true, true ).hide();
+			}
 			return false;
 		}
 
@@ -779,11 +782,15 @@ function wpbc_calendar_show( resource_id ){
 			if ( ! wpbc_is_this_day_selectable( resource_id, wpbc__get__sql_class_date( current_date ) ) ) {
 				wpbc_calendar__unselect_all_dates( resource_id );
 				if ( 'function' === typeof ( wpbc_front_end__show_message__warning ) ) {
+					// The warning helper can return an existing notice. Only mark a newly inserted range warning.
+					var $frame = jQuery( '#booking_form_div' + resource_id + ' .bk_calendar_frame' );
+					var $previous = $frame.next( '.wpbc_front_end__message_container_right' );
 					wpbc_front_end__show_message__warning(
-						'#booking_form_div' + resource_id + ' .bk_calendar_frame',
+						$frame,
 						_wpbc.get_message( 'message_range_selection_has_unavailable_dates' ),
 						'text'
 					);
+					$frame.next( '.wpbc_front_end__message_container_right' ).not( $previous ).find( '.wpbc_fe_message_warning' ).addClass( 'wpbc_range_unavailable_warning' );
 				}
 				return false;
 			}
@@ -990,7 +997,11 @@ function wpbc_calendar_show( resource_id ){
 					   (  'fixed' === _wpbc.calendar__get_param_value( resource_id, 'days_select_mode' ))
 					|| ('dynamic' === _wpbc.calendar__get_param_value( resource_id, 'days_select_mode' ))
 				){
-					var closed_timer = setTimeout( function (){
+					setTimeout( function (){
+						// Recheck after redraw. The first click has no submitted dates or middle days.
+						if ( ! jQuery( '#date_booking' + resource_id ).val() ) {
+							return;
+						}
 						var middle_days_opacity = _wpbc.get_other_param( 'calendars__days_selection__middle_days_opacity' );
 						jQuery( '#calendar_booking' + resource_id + ' .datepick-current-day' ).not( ".selected_check_in_out" ).css( 'opacity', middle_days_opacity );
 					}, 10 );

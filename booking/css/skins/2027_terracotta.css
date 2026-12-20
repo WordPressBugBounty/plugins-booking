@@ -1,0 +1,11 @@
+/* Terracotta | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #DCE9E9;
+	--wpbc_cal-approved-text-color: #365C65;
+	--wpbc_cal-pending-day-color: #FADBC7;
+	--wpbc_cal-pending-text-color: #8C4333;
+	--wpbc_cal-selected-day-color: #993F2A;
+}

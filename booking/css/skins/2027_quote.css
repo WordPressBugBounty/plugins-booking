@@ -1,0 +1,29 @@
+/* Quote | Booking Calendar 2027, design 59. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-change-gap: 7% 4%;
+	--wpbc-change-radius: 7px;
+	--wpbc-change-line: 1px;
+	--wpbc_cal-selected-day-color: #214f86;
+	--wpbc-nav-radius: 9px;
+	--wpbc-nav-bg: #f5f8fc;
+	--wpbc-nav-ink: #214f86;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 6% 4%;
+	--wpbc-cap-radius: 24%;
+	--wpbc-book-radius: 10px;
+}
+
+.datepick-inline :is(td.full_day_booking, .wpbc-co-out, .wpbc-co-in) {
+	--wpbc-quote-stripe: repeating-linear-gradient(var(--wpbc-direction), var(--wpbc-stroke) 0 3px, transparent 3px 6px);
+	--wpbc-book-bg: var(--wpbc-quote-stripe) bottom / 100% 12% no-repeat;
+}
+.block_hints .datepick-inline td.full_day_booking {
+	--wpbc-book-top: 75%;
+	--wpbc-book-bottom: 14%;
+	--wpbc-book-bg: var(--wpbc-quote-stripe);
+}

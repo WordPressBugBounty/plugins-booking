@@ -1,0 +1,75 @@
+/* Arrow Square | 323 Stay before or after, Rectangle.
+   Journey and Split share these tiles and replace the changeover markers. */
+@import url("2027_arrow.css");
+
+/* The inner tile paints the range endpoint. Keep the changeover line
+   and any pending half on the full width of the day during previews. */
+.bk_calendar_frame td.datepick-days-cell-over:is(.check_in_time, .check_out_time) .wpbc-cell-box {
+	--wpbc-june-preview-width: 100%;
+	--wpbc-june-preview-background: transparent;
+}
+
+/* The optional slot style also colors nested spans. Keep the number and
+   dots on the tile readable, and the capacity below it on the page. */
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock.datepick-days-cell-over {
+	--wpbc_cal-timespartly-text-color: var(--wpbc-june-ink);
+}
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock:is(.datepick-current-day, .datepick-days-cell-over) .wpbc_in_date_hint__availability:first-child {
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-range-text-color);
+}
+
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar,
+.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+	--wpbc-silica-radius: 21%;
+	--wpbc-june-end-radius: var(--wpbc-silica-radius);
+	--wpbc-simple-line: clamp(2px, .62cqi, 4px);
+	--wpbc-simple-offset: clamp(3px, 4cqi - 6px, 13px);
+}
+.datepick-inline td.datepick-unselectable:not(.date_approved, .check_in_time, .check_out_time),
+.datepick-inline td.full_day_booking.date2approve {
+	--wpbc_cal-day-cell-border-radius: 21%;
+}
+.datepick-inline td:is(.check_in_time, .check_out_time) {
+	--wpbc-simple-cap-radius: 42% 21%;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time):is(.datepick-current-day, .datepick-days-cell-over):not(.datepick-unselectable) .date-cell-content {
+	border-radius: var(--wpbc-june-end-radius);
+}
+/* Override the circular preview only at the two outer dates. Interior
+   days, including those against a week or month break, stay square. */
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) td.datepick-days-cell-over:not(.check_in_time, .check_out_time):is(
+	:not(
+		.datepick-days-cell-over ~ td,
+		tr:has(.datepick-days-cell-over) ~ tr td,
+		.datepick-one-month:has(.datepick-days-cell-over) ~ .datepick-one-month td
+	),
+	:not(
+		:has(~ .datepick-days-cell-over),
+		tr:has(~ tr .datepick-days-cell-over) td,
+		.datepick-one-month:has(~ .datepick-one-month .datepick-days-cell-over) td
+	)
+) .wpbc-cell-box {
+	--wpbc-june-preview-radius: var(--wpbc-june-end-radius);
+}
+
+.datepick-inline table.wpbc_calendar td.full_day_booking.datepick-unselectable .wpbc-cell-box::after {
+	background: var(--wpbc-simple-booked);
+}
+/* The arrow points into the available half. Arrow mirrors the entire
+   marker in RTL and supplies the separate approval colors on shared days. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time):where(:not(.check_in_time.check_out_time)) .wpbc-cell-box .wpbc-diagonal-el {
+	background: linear-gradient(115deg,
+		var(--wpbc-june-morning, transparent) calc(100% - var(--wpbc-simple-edge, 57%)),
+		transparent calc(100% - var(--wpbc-simple-edge, 57%)) var(--wpbc-simple-edge, 57%),
+		var(--wpbc-june-afternoon, transparent) var(--wpbc-simple-edge, 57%));
+}
+.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	width: clamp(10px, 3.55cqi, 18px);
+	height: clamp(10px, 3.55cqi, 18px);
+}
+.bk_calendar_frame .datepick-inline td.check_in_time .wpbc-diagonal-el::before {
+	right: 47%;
+}
+.bk_calendar_frame .datepick-inline td.check_out_time .wpbc-diagonal-el::before {
+	left: 47%;
+}

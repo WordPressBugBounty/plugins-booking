@@ -1,0 +1,21 @@
+/* Match the default single month in calendar.css. Datepick writes the
+ * measured content width back on each open. Search and the admin filters
+ * also supply legacy width limits, 40px rows and 12px date labels. */
+#datepick-div.datepick-inline:not(
+	.datepick-multi,
+	[data-wpbc-shared-ui-date-jump-datepick],
+	[data-wpbc-shared-ui-date-range-navigation-datepick]
+) {
+	--wpbc-popup-width: min(341px, 100%);
+	width: var(--wpbc-popup-width) !important;
+	max-width: var(--wpbc-popup-width) !important;
+}
+#datepick-div.datepick-inline:not(
+	[data-wpbc-shared-ui-date-jump-datepick],
+	[data-wpbc-shared-ui-date-range-navigation-datepick]
+) td.datepick-days-cell {
+	height: auto !important;
+}
+#datepick-div.datepick-inline table.wpbc_calendar td.datepick-days-cell .date-cell-content > a {
+	font-size: var(--wpbc_cal-text-general-size);
+}

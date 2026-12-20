@@ -1,0 +1,54 @@
+/* Journey | 321 Leave & arrive, Rectangle. */
+@import url("2027_arrow_square.css");
+
+.bk_calendar_frame .datepick-inline table.wpbc_calendar,
+.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+	--wpbc-simple-line: clamp(3px, 1.35cqi, 8px);
+	--wpbc-simple-offset: clamp(4px, 1.6cqi, 9px);
+}
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	content: none;
+}
+/* A previous guest checking in means the visitor can only leave.
+   Keep text on the content layer so RTL mirroring affects only the line. */
+.bk_calendar_frame .datepick-inline td.check_in_time:not(.check_out_time) {
+	--wpbc-simple-action: var(--wpbc-simple-leave-label, "Leave");
+	--wpbc-simple-action-color: #50637a;
+}
+.bk_calendar_frame .datepick-inline td.check_out_time:not(.check_in_time) {
+	--wpbc-simple-action: var(--wpbc-simple-arrive-label, "Arrive");
+	--wpbc-simple-action-color: var(--wpbc-simple-arrival);
+}
+.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time):not(.datepick-current-day, .datepick-unselectable) {
+	--wpbc-simple-edge: 85%;
+}
+.bk_calendar_frame .datepick-inline td.datepick-days-cell-over:is(.check_in_time, .check_out_time) {
+	--wpbc-simple-action-color: var(--wpbc-june-ink);
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time):not(.datepick-current-day, .datepick-unselectable) .date-cell-content::after {
+	content: var(--wpbc-simple-action, none);
+	position: absolute;
+	inset-inline: calc(100% - var(--wpbc-simple-edge));
+	bottom: calc(var(--wpbc-simple-offset) + var(--wpbc-simple-line) / 2);
+	transform: translateY(50%);
+	color: var(--wpbc-simple-action-color);
+	font-size: clamp(9px, 2.47cqi, 13px);
+	font-weight: 620;
+	line-height: 1.1;
+	letter-spacing: -.018em;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+/* Changeovers can contain hidden slot dots. Only a capacity count above
+   the day needs the space reserved for the lifted numeral. */
+.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time, .full_day_booking.datepick-unselectable):not(.datepick-current-day) .date-cell-content:not(:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability)) > :is(a, span) {
+	translate: 0 -.22em;
+}
+@container wpbc_c__datepick-one-month (width < 396px) {
+	.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time):not(.datepick-current-day, .datepick-unselectable) {
+		--wpbc-simple-edge: 94%;
+	}
+}

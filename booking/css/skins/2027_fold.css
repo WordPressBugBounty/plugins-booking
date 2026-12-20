@@ -1,0 +1,28 @@
+/* Fold | Booking Calendar 2027, design 50. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc-change-gap: 7% 4%;
+	--wpbc-change-radius: 7px;
+	--wpbc_cal-selected-day-color: #1e4369;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 6% 4%;
+	--wpbc-cap-radius: 6px;
+	--wpbc-range-inset: 6%;
+	--wpbc-range-radius: 6px;
+	--wpbc-end-inset: 4%;
+	--wpbc-book-radius: 7px;
+	--wpbc-book-gap: 4%;
+}
+
+.datepick-inline td:is(.full_day_booking, [data-wpbc-stay]) {
+	--wpbc-join-radius: 15%;
+}
+
+/* Leave an even gutter between tiles throughout a range. */
+.bk_calendar_frame .datepick-inline td:is(.datepick-current-day, .datepick-days-cell-over):not(.datepick-unselectable) .wpbc-cell-box::before {
+	inset-inline: 4%;
+	border-radius: 6px;
+}

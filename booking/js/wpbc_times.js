@@ -73,6 +73,125 @@ function wpbc_is_date_has_only_working_time_limits_for_dots( date_bookings_obj, 
 }
 
 /**
+ * Find a continuous stay in the original booking, before merging intervals
+ * or adding buffers. Repeated appointments must retain their individual dots.
+ *
+ * @param {Object} booking One resource's booked interval details.
+ * @return {Object|null} SQL boundaries and actual HH:mm times, or no stay.
+ */
+function wpbc_calendar_timed_stay( booking ) {
+	var dates = booking?.__summary__booking?.__dates_obj?.readable_dates;
+	var days  = Object.keys( dates || {} );
+	if ( days.length < 2 || ( booking.source_type && 'booking' !== booking.source_type ) ) {
+		return null;
+	}
+
+	// The capacity response is in date order. Compare calendar days in UTC
+	// so a daylight saving transition cannot break a continuous booking.
+	var first  = days[0];
+	var last   = days[days.length - 1];
+	var day_ms = 24 * 60 * 60 * 1000;
+	var first_ms = Date.parse( first );
+	for ( var i = 0; i < days.length; i++ ) {
+		if ( ! /^\d{4}-\d{2}-\d{2}$/.test( days[i] ) || Date.parse( days[i] ) !== first_ms + i * day_ms ) {
+			return null;
+		}
+		var intervals = dates[days[i]];
+		if ( ! Array.isArray( intervals ) || 1 !== intervals.length || 'string' !== typeof intervals[0] ) {
+			return null;
+		}
+		if ( i > 0 && i < days.length - 1 && '00:00:00 - 24:00:00' !== intervals[0] ) {
+			return null;
+		}
+	}
+	var start = dates[first][0].match( /^((?:[01]\d|2[0-3]):[0-5]\d):[0-5]\d - 24:00:00$/ );
+	var end   = dates[last][0].match( /^00:00:00 - ((?:[01]\d|2[0-3]):[0-5]\d):[0-5]\d$/ );
+	return start && end ? { first: first, last: last, start: start[1], end: end[1] } : null;
+}
+
+/**
+ * Expose the visitor's time to skins on each picker redraw. Use attributes
+ * so link text stays numeric and price and time-slot markup stays intact.
+ *
+ * @param {jQuery.Event}  event       Picker load or refresh event.
+ * @param {number|string} resource_id Resource belonging to this picker.
+ * @param {jQuery|Object} calendar    Host on load, picker instance on refresh.
+ * @return {void}
+ */
+jQuery( document ).on( 'wpbc_datepick_inline_calendar_loaded wpbc_datepick_inline_calendar_refresh', function ( event, resource_id, calendar ) {
+	var container = 'wpbc_datepick_inline_calendar_loaded' === event.type ? calendar : calendar && calendar.dpDiv;
+	if ( ! container || ! resource_id || 'undefined' === typeof _wpbc || 'function' !== typeof _wpbc.bookings_in_calendar__get_for_date ) {
+		return;
+	}
+
+	var resources = _wpbc.booking__get_param_value?.( resource_id, 'resources_id_arr__in_dates' );
+	var single    = Array.isArray( resources ) && 1 === resources.length;
+	var stays     = new Map();
+	var previous  = new Map();
+	var format    = String( _wpbc.calendar__get_param_value?.( resource_id, 'booking_time_format' ) || '' ).replace( /\\./g, '' );
+
+	container.find( 'td.check_in_time, td.check_out_time, td.times_clock, td.full_day_booking' ).each( function () {
+		var date = this.className.match( /(?:^|\s)sql_date_(\d{4}-\d{2}-\d{2})(?:\s|$)/ );
+		var link = this.querySelector( '.date-cell-content > a' );
+		if ( ! date ) {
+			return;
+		}
+
+		var day  = _wpbc.bookings_in_calendar__get_for_date( resource_id, date[1] );
+		var hint = day && day.summary && day.summary.hint__in_day__changeover;
+		if ( link && hint && 'string' === typeof hint.time && hint.time && 'string' === typeof hint.label ) {
+			link.setAttribute( 'data-wpbc-changeover-time', hint.time );
+			link.setAttribute( 'data-wpbc-changeover-label', hint.label );
+		}
+
+		// Only connect the same booking in the same row. The shared changeover
+		// day can close one booking and start another with a different status.
+		var details = single && day && day[resources[0]]?.__booked__times__details;
+		if ( ! details || this.classList.contains( 'wpbc_unbookable_date_gap' ) ) {
+			return;
+		}
+		var records = Object.values( details );
+		var shared  = this.matches( '.check_in_time.check_out_time' );
+		if ( records.length !== ( shared ? 2 : 1 ) ) {
+			return;
+		}
+		for ( var booking of records ) {
+			if ( ! booking || ! Number( booking.booking_id ) || ( booking.source_type && 'booking' !== booking.source_type ) ) {
+				continue;
+			}
+			var id = booking.booking_id;
+			if ( ! stays.has( id ) ) {
+				stays.set( id, wpbc_calendar_timed_stay( booking ) );
+			}
+			var stay = stays.get( id );
+			if ( ! stay || ! booking.__summary__booking?.__dates_obj?.readable_dates?.[date[1]] ) {
+				continue;
+			}
+			var side = date[1] === stay.first ? 'start' : date[1] === stay.last ? 'end' : 'middle';
+			this.dataset.wpbcStay = shared ? 'shared' : side;
+			var neighbor = previous.get( id );
+			if ( neighbor && neighbor.nextElementSibling === this ) {
+				neighbor.classList.add( 'wpbc-stay-next' );
+				this.classList.add( 'wpbc-stay-prev' );
+			}
+			previous.set( id, this );
+
+			// Changeovers already have the visitor's time. Only ordinary timed
+			// stays show the booking's own start and end, never the resource rule.
+			if ( link && 'middle' !== side && this.classList.contains( 'times_clock' ) && this.querySelector( '.wpbc_time_dots' ) ) {
+				var time = stay[side];
+				if ( /[gh]/.test( format ) ) {
+					var hour = Number( time.slice( 0, 2 ) );
+					var period = hour < 12 ? 'am' : 'pm';
+					time = ( hour % 12 || 12 ) + ( ':00' === time.slice( 2 ) ? '' : time.slice( 2 ) ) + ' ' + ( format.includes( 'A' ) ? period.toUpperCase() : period );
+				}
+				link.dataset.wpbcStayTime = time;
+			}
+		}
+	} );
+} );
+
+/**
  * Get dots for partially  booked dates.
  *    For parent booking resources with  specific capacity,
  *    System do not show partially booked dates,  if at least one child booking resource fully  available

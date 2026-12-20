@@ -170,6 +170,18 @@ function wpbc_enqueue_styles__calendar() {
 	$calendar_skin_path = wpbc_get_calendar_skin_url();
 	if ( ! empty( $calendar_skin_path ) ) {
 		wp_enqueue_style( 'wpbc-calendar-skin', $calendar_skin_path, array(), WP_BK_VERSION_NUM );
+
+		// Skin previews can switch stylesheets without reloading the calendar.
+		if ( in_array( wp_basename( $calendar_skin_path ), array( '2027_journey.css', '2027_band.css' ), true )
+			|| wpbc_is_setup_wizard_page() || wpbc_is_builder_booking_form_page() || wpbc_is_settings_themes_page() ) {
+			$labels = sprintf(
+				'.bk_calendar_frame { --wpbc-simple-leave-label: %s; --wpbc-simple-arrive-label: %s; --wpbc-simple-booked-label: %s; }',
+				wp_json_encode( _x( 'Leave', 'Short calendar label for check-out only', 'booking' ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ),
+				wp_json_encode( _x( 'Arrive', 'Short calendar label for check-in only', 'booking' ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ),
+				wp_json_encode( __( 'Booked', 'booking' ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG )
+			);
+			wp_add_inline_style( 'wpbc-calendar', $labels );
+		}
 	}
 
 }
@@ -200,8 +212,9 @@ function wpbc_get_calendar_skin_url() {
 	// -----------------------------------------------------------------------------------------------------------------
 	// Check if this skin exist in Usual folder.
 	// -----------------------------------------------------------------------------------------------------------------
-	if ( file_exists( WPBC_PLUGIN_DIR . str_replace( WPBC_PLUGIN_URL, '', get_bk_option( 'booking_skin') ) ) ) {
-		$calendar_skin_path = WPBC_PLUGIN_URL . str_replace( WPBC_PLUGIN_URL, '', get_bk_option( 'booking_skin') );
+	$bundled_skin = str_replace( WPBC_PLUGIN_URL, '', $check_skin_path );
+	if ( file_exists( WPBC_PLUGIN_DIR . $bundled_skin ) ) {
+		$calendar_skin_path = WPBC_PLUGIN_URL . $bundled_skin;
 	}
 
 	// -----------------------------------------------------------------------------------------------------------------

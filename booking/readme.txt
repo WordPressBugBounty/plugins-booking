@@ -5,7 +5,7 @@ Tags: booking calendar, bookings, appointments, reservations, booking form
 Requires at least: 5.3
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 12.0.2
+Stable tag: 12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,24 @@ This new functionality brings a more modern, user-friendly, and flexible way to 
 
 
 == Changelog ==
+= 12.1 =
+- Changes in **all** versions:
+	* **Improvement**: New installations use the Veil calendar skin by default. Updates keep your current calendar skin.
+	* **Improvement**: Choose from 47 designs under **Calendar Skins**. All 18 **Arrival** palettes, including **Arrival / Bluebell**, use **Arrival Duo** shading to distinguish approved and pending bookings. Older designs remain available under **Legacy Calendar Skins**.
+	* **Improvement**: Loop, Drift and 15 other minimalist skins group timed stays in one outline per week and show the booked start and end times. Individual appointments keep their dotted circles.
+	* **Fix**: Nine calendar skins show clearer check-in and check-out dates. Stripes, borders and lines now follow the occupied part of the day.
+	* **Fix**: Booking stripes line up across dates in Reed, Tariff, Veil and Weave. Reed and Axis show taller legend samples.
+	* **Fix**: All 17 minimalist calendar skins now outline full-day bookings at the same height as timed stays, including in Free and Personal.
+	* **Fix**: Search and booking filter calendars now match the booking form’s date shapes and spacing across all 47 new skins.
+	* **Improvement**: Tariff and Weave connect selected dates in one outline per week. Axis, Drift, Facet, Reserve, Sail, Suite, Veil and Wedge highlight the first and last dates with a dark background and white text.
+	* **Fix**: Wedge removes the thin white line between check-in and the next booked date. Azure adds space between weeks.
+	* **New**: With changeover days enabled, **Arrival** and all its variants show check-in and check-out times. Other designs mark shared dates with labels, arrows, bands or dots.
+- Changes in **Business Small / Business Medium / Business Large / MultiUser** versions:
+	* **Fix**: Automatically canceled bookings now revoke their payment links. Bookings in Trash cannot start new Stripe Checkout Sessions.
+	* **Fix**: Stripe Checkout now opens through a direct payment link and uses the payment method selection supported by Stripe’s Endive API.
+- Changes in **Business Medium / Business Large / MultiUser** versions:
+	* **New**: Offer guests a choice between a deposit and full payment with separate Stripe Checkout buttons. Update both Booking Calendar and Booking Calendar Pro.
+
 = 12.0.2 =
 - Changes in **all** versions:
 	* **Fix**: Automatically repairs legacy booking-date tables missing the row identifier required by the Booking Inspector, while preserving existing bookings and indexes.
@@ -263,5 +281,8 @@ This new functionality brings a more modern, user-friendly, and flexible way to 
 [Full changelog](https://wpbookingcalendar.com/changelog/)
 
 == Upgrade Notice ==
+= 12.1 =
+Choose from 47 new calendar skins. In Business Small and higher editions, see check-in and check-out availability directly on changeover dates.
+
 = 12.0 =
 Introduces the redesigned Timeline with scrolling date navigation, saved Resource workspaces, booking creation, Booking Overview and Inspector, drag-and-drop movement, resizing, reviewed date or Resource changes, and expandable Time Sections. Also improves Add Booking and administration navigation. Timeline Legacy remains available.

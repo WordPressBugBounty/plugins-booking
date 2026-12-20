@@ -1,0 +1,27 @@
+/* Sail | Booking Calendar 2027, design 53. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc_cal-selected-day-color: #183d61;
+	--wpbc-nav-radius: 9px;
+	--wpbc-nav-bg: #f5f8fc;
+	--wpbc-nav-ink: #3047ae;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 7% 0;
+	--wpbc-cap-radius: 9px;
+	--wpbc-book-border: 1px;
+	--wpbc-book-line: #e3e7ea;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}
+
+.bk_calendar_frame td:is(.datepick-current-day, .datepick-days-cell-over) {
+	--wpbc-cap-inner-start: var(--wpbc-prev, 9px);
+	--wpbc-cap-inner-end: var(--wpbc-next, 9px);
+}

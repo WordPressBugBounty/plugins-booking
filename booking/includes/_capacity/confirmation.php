@@ -2,6 +2,53 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;                                             // Exit if accessed directly            // FixIn: 9.8.0.4.
 
+/**
+ * Authenticate a short-lived payment offer against the current booking.
+ *
+ * The same booking hash may later be used to request a different amount.
+ * Changing the resource, payment nonce, saved cost or booking hash invalidates the offer.
+ *
+ * @param object $booking Booking row from the current site's database.
+ * @param array  $offer   Server-generated costs, payment rows and description.
+ * @return string Keyed digest, or an empty string for incomplete data.
+ */
+function wpbc_payment_offer_token( $booking, $offer ) {
+	if ( ! isset( $booking->booking_id, $booking->booking_type, $booking->hash, $booking->pay_status, $booking->cost )
+		|| ! is_numeric( $booking->pay_status ) || empty( $booking->hash ) || ! is_array( $offer ) ) {
+		return '';
+	}
+	$data = wp_json_encode( array( get_current_blog_id(), $booking->booking_id, $booking->booking_type, $booking->hash, $booking->pay_status, $booking->cost, $offer ) );
+	return false === $data ? '' : hash_hmac( 'sha256', $data, wp_salt() );
+}
+
+/**
+ * Retain a pair of already generated gateway rows for the immediate thank-you page redirect.
+ *
+ * @param array $params Confirmation values with booking ID, prices, description and gateway rows.
+ * @return string|null Token on success, empty string if storage failed, null for ordinary redirects.
+ */
+function wpbc_store_redirect_payment_choices( $params ) {
+	if ( 2 !== count( $params['gateway_rows'] ) ) {
+		return null;
+	}
+	/**
+	 * Allow gateways to reuse their existing payment choices across the confirmation redirect.
+	 *
+	 * @param bool  $preserve Whether to keep the generated links for up to 15 minutes.
+	 * @param array $rows     Total and deposit rows with enabled gateways and their output.
+	 * @return bool True to reuse the generated rows on the current site.
+	 */
+	if ( ! apply_filters( 'wpbc_preserve_payment_choices', false, $params['gateway_rows'] ) ) {
+		return null;
+	}
+	$offer = array_intersect_key( $params, array_flip( array( 'total_cost', 'deposit_cost', 'booking_summary', 'gateway_rows' ) ) );
+	$token = wpbc_payment_offer_token( wpbc_db_get_booking_details( $params['booking_id'] ), $offer );
+	if ( '' === $token || ! set_transient( 'wpbc_offer_' . $token, $offer, 15 * MINUTE_IN_SECONDS ) ) {
+		return '';
+	}
+	return $token;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // ==  Get Booking Confirmation Data
 // ---------------------------------------------------------------------------------------------------------------------
@@ -318,9 +365,11 @@ function wpbc_booking_confirmation( $params_arr ){
 			&& ( ! empty( $params_arr['gateway_rows'] ) )
 	    ){
 
-			$is_show_both_deposit_and_total = ( ( 'On' == get_bk_option( 'booking_show_deposit_and_total_payment' ) ) && ( $is_deposit ) );
-
 			foreach ( $params_arr['gateway_rows'] as $row_num => $gateway_row ) {
+
+				if ( empty( $gateway_row['gateways_arr'] ) ) {
+					continue;
+				}
 
 				$ty_payment_gateways_before = '';
 				$ty_payment_gateways_after  = '';
@@ -346,19 +395,16 @@ function wpbc_booking_confirmation( $params_arr ){
 					 * $payment_gateway['gateway_id']          =   stripe_v3
 					 */
 
+					// Older Pro builds share one global Stripe click handler across rows. Keep their single button.
+					if ( ! empty( $gateway_row['is_for_deposit'] ) && count( $params_arr['gateway_rows'] ) > 1
+						&& 'stripe_v3' === $payment_gateway['gateway_id'] && false !== strpos( $payment_gateway['output'], 'wpbc_stripe_payment()' ) ) {
+						continue;
+					}
 					if ( ! in_array( $payment_gateway['gateway_id'], array( 'bank_transfer', 'pay_cash' ) ) ) {
 
-						if (    ( $is_show_both_deposit_and_total )
-							 && ( $params_arr['gateway_rows'][ $row_num ]['is_for_deposit'] )
-						     && ( in_array( $payment_gateway['gateway_id'], array( 'stripe_v3' ) ) ) ) {
-
-							// Skip 'Stripe' for showing total  cost, if activated both "Total | Deposit",  because we can show only 1 button
-
-						} else {
-							$ty_payment_gateways_before .= '<div class="wpbc_ty__gateway wpbc_col_auto_width">'
-							                               . $payment_gateway['output']
-							                               . '</div>';
-						}
+						$ty_payment_gateways_before .= '<div class="wpbc_ty__gateway wpbc_col_auto_width">'
+							. $payment_gateway['output']
+							. '</div>';
 					} else {
 
 						$ty_payment_gateways_after .=   '<div class="wpbc_ty__gateway">'
@@ -395,6 +441,16 @@ function wpbc_booking_confirmation( $params_arr ){
 			// FixIn: 10.10.3.3.
 			if ( ! empty( $confirmation['ty_payment_gateways'] ) ) {
 				$confirmation['ty_url'] .= ( ( false === strpos( $confirmation['ty_url'], '?' ) ) ? '?' : '&' ) . 'booking_pay=1';
+
+				// The database holds only the deposit. Reuse both issued links across the immediate redirect.
+				$token = $is_deposit ? wpbc_store_redirect_payment_choices( $params_arr ) : null;
+				if ( '' === $token ) {
+					// Keep the original buttons usable if the cache cannot retain the offer.
+					$confirmation['ty_is_redirect'] = 'message';
+					$confirmation['ty_url']         = '';
+				} elseif ( null !== $token ) {
+					$confirmation['ty_url'] .= '&wpbc_offer=' . $token;
+				}
 			}
 		}
 

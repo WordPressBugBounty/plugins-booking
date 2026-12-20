@@ -1,0 +1,11 @@
+/* Laurel | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #E0EDDB;
+	--wpbc_cal-approved-text-color: #3A6142;
+	--wpbc_cal-pending-day-color: #F9DDE1;
+	--wpbc_cal-pending-text-color: #904153;
+	--wpbc_cal-selected-day-color: #264D40;
+}

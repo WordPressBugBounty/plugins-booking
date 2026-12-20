@@ -1,0 +1,57 @@
+/* Relay | Booking Calendar 2027, design 45. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-vertical-border: 0px;
+	--wpbc-vertical-width: 24%;
+	--wpbc_cal-selected-day-color: #1f4e98;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-header-rule: 1px solid var(--wpbc-line);
+	--wpbc-week-case: uppercase;
+	--wpbc-week-spacing: .045em;
+	--wpbc_cal-text-weekdays-size: clamp(10px, 2.85cqi, 12px);
+	--wpbc-book-top: 48%;
+	--wpbc-book-bottom: 48%;
+	--wpbc-number-bg: white;
+	--wpbc-number-pad: 3px;
+}
+
+.datepick-inline td.full_day_booking {
+	--wpbc-book-bg: var(--wpbc-stroke);
+}
+.bk_calendar_frame .datepick-inline td.full_day_booking,
+.datepick-inline :is(.wpbc-co-out, .wpbc-co-in) {
+	--wpbc-book-bg: linear-gradient(var(--wpbc-stroke), var(--wpbc-stroke)) center / 100% 2px no-repeat;
+}
+
+/* Terminate the line beside the numeral, leaving the time and arrows clear. */
+.datepick-inline:not(.wpbc_change_over_triangle *) :is(.check_in_time .wpbc-co-in, .check_out_time .wpbc-co-out)::before {
+	content: "";
+	position: absolute;
+	top: calc(50% - 2.5px);
+	width: 5px;
+	height: 5px;
+	background: var(--wpbc-stroke);
+	border-radius: 50%;
+}
+.datepick-inline .wpbc-co-in::before {
+	inset-inline-start: 0;
+}
+.datepick-inline .wpbc-co-out::before {
+	inset-inline-end: 0;
+}
+
+@container wpbc_c__datepick-one-month (width >= 360px) {
+	.datepick-inline:not(.datepick-rtl) td.check_in_time a[data-wpbc-changeover-time]::after,
+	.datepick-inline.datepick-rtl td.check_out_time a[data-wpbc-changeover-time]::after {
+		content: "\2190\00a0" attr(data-wpbc-changeover-time) / attr(data-wpbc-changeover-label);
+	}
+	.datepick-inline:not(.datepick-rtl) td.check_out_time a[data-wpbc-changeover-time]::after,
+	.datepick-inline.datepick-rtl td.check_in_time a[data-wpbc-changeover-time]::after {
+		content: attr(data-wpbc-changeover-time) "\00a0\2192" / attr(data-wpbc-changeover-label);
+	}
+}

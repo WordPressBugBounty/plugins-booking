@@ -658,14 +658,7 @@ function wpbc_settings_themes__normalize_calendar_skin_value( $skin_value ) {
 	$upload_dir = wp_upload_dir();
 	$upload_url = ( ! empty( $upload_dir['baseurl'] ) ) ? $upload_dir['baseurl'] : '';
 
-	return str_replace(
-		array(
-			WPBC_PLUGIN_URL,
-			$upload_url,
-		),
-		'',
-		$skin_value
-	);
+	return str_replace( array( WPBC_PLUGIN_DIR, WPBC_PLUGIN_URL, $upload_url ), '', $skin_value );
 }
 
 /**

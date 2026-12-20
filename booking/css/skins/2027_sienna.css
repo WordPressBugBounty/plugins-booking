@@ -1,0 +1,11 @@
+/* Sienna | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #DAEAE2;
+	--wpbc_cal-approved-text-color: #385D53;
+	--wpbc_cal-pending-day-color: #F9DDD2;
+	--wpbc_cal-pending-text-color: #88483B;
+	--wpbc_cal-selected-day-color: #843E32;
+}

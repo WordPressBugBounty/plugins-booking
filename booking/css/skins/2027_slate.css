@@ -1,0 +1,11 @@
+/* Slate | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #E2E6EC;
+	--wpbc_cal-approved-text-color: #44536B;
+	--wpbc_cal-pending-day-color: #F4EACD;
+	--wpbc_cal-pending-text-color: #795C21;
+	--wpbc_cal-selected-day-color: #272F3B;
+}

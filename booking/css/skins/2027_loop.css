@@ -1,0 +1,28 @@
+/* Loop | Booking Calendar 2027, design 32. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc-change-gap: 9% max(6%, 50% - .41 * var(--wpbc-height));
+	--wpbc-change-radius: 50%;
+	--wpbc_cal-selected-day-color: #1549b8;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-year: #14263d;
+	--wpbc-year-weight: 550;
+	--wpbc-week-case: uppercase;
+	--wpbc-week-spacing: .045em;
+	--wpbc_cal-text-weekdays-size: clamp(10px, 2.85cqi, 12px);
+	--wpbc_cal-selected-text-color: #1549b8;
+	--wpbc-cap-color: white;
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 10px;
+	--wpbc-cap-width: min(76%, .74 * var(--wpbc-height));
+	--wpbc-book-radius: 40px;
+	--wpbc-book-top: 10%;
+	--wpbc-book-bottom: 10%;
+	--wpbc-book-border: 1px;
+	--wpbc_cal-approved-day-color: transparent;
+  	--wpbc_cal-pending-day-color: transparent;
+}

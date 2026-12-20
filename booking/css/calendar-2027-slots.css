@@ -1,0 +1,68 @@
+/* Shared by Azure and June (including Silica and the Simple family).
+   The picker emits one middle dot per occupied interval. Keep the glyphs
+   in their own band so increasing their size never moves the day number. */
+.datepick-inline table.wpbc_calendar td.times_clock .date-content-top .wpbc_time_dots {
+	inset-block: 0;
+	flex-flow: row nowrap;
+	justify-content: center;
+	font: 700 clamp(21px, 7.5cqi, 28px) / 1 "Segoe UI", system-ui, sans-serif;
+	letter-spacing: normal;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+.datepick-inline table.wpbc_calendar td.times_clock:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability) .date-content-top .wpbc_time_dots {
+	font-size: clamp(16px, 5.5cqi, 22px);
+}
+
+/* Timed stays and individual slots both use times_clock. Extend the fill
+   only from a fully booked neighbor with the same status, including across
+   a week break. Mixed slots keep their neutral treatment. */
+.bk_calendar_frame .datepick-inline td.times_clock:has(.wpbc_time_dots).date_approved:not(.date2approve):where(
+	.full_day_booking.datepick-unselectable.date_approved + td,
+	:has(+ .full_day_booking.datepick-unselectable.date_approved),
+	tr:has(> .full_day_booking.datepick-unselectable.date_approved:last-child) + tr > :nth-child(1 of .datepick-days-cell),
+	tr:has(+ tr > .full_day_booking.datepick-unselectable.date_approved:nth-child(1 of .datepick-days-cell)) > :last-child
+) {
+	--wpbc_cal-timespartly-day-color: var(--wpbc_cal-approved-day-color);
+}
+.bk_calendar_frame .datepick-inline td.times_clock:has(.wpbc_time_dots).date2approve:not(.date_approved):where(
+	.full_day_booking.datepick-unselectable.date2approve + td,
+	:has(+ .full_day_booking.datepick-unselectable.date2approve),
+	tr:has(> .full_day_booking.datepick-unselectable.date2approve:last-child) + tr > :nth-child(1 of .datepick-days-cell),
+	tr:has(+ tr > .full_day_booking.datepick-unselectable.date2approve:nth-child(1 of .datepick-days-cell)) > :last-child
+) {
+	--wpbc_cal-timespartly-day-color: var(--wpbc_cal-pending-day-color);
+}
+
+/* Only mark actual slot bookings. Working hours alone can give a day
+   the same classes without any dots. Leave the selection outline clear. */
+.datepick-inline table.wpbc_calendar td.times_clock:has(.wpbc_time_dots):not(
+	.check_in_time, .check_out_time, .datepick-unselectable,
+	.datepick-days-cell-over, .datepick-current-day, :focus-within
+) .wpbc-cell-box {
+	--wpbc-slot-ring: "";
+	--wpbc-slot-hint-bg: var(--wpbc-slot-surface, var(--wpbc_cal-timespartly-day-color));
+}
+.datepick-inline table.wpbc_calendar td.times_clock .wpbc-cell-box::before {
+	content: var(--wpbc-slot-ring, none);
+	position: absolute;
+	inset: 1px;
+	margin: auto;
+	aspect-ratio: 1;
+	max-width: calc(100% - 2px);
+	max-height: calc(100% - 2px);
+	box-sizing: border-box;
+	border: 1px dashed #94a6b9;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+/* Leave a break in the dashes where a long price or capacity crosses
+   the circle. The optional plain slot style uses the calendar surface. */
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock {
+	--wpbc-slot-surface: var(--wpbc_cal-main-background-color);
+}
+.datepick-inline table.wpbc_calendar td.times_clock .date-content-bottom > span {
+	background-color: var(--wpbc-slot-hint-bg, transparent);
+}

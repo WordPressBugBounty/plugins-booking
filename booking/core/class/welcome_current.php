@@ -4,6 +4,83 @@
 if ( !defined( 'ABSPATH' ) ) exit;
 
 /**
+ * Present the 12.1 calendar designs and the Stripe options available in this edition.
+ *
+ * @param WPBC_Welcome $obj Welcome-page renderer and image loader.
+ * @return void Outputs one release section.
+ */
+function wpbc_welcome_section_12_1( $obj ) {
+	$section_parameters = array( 'version_num' => '12.1', 'show_expand' => true );
+	$has_deposits       = class_exists( 'wpdev_bk_biz_m' );
+	$is_business        = class_exists( 'wpdev_bk_biz_s' ) || $has_deposits;
+ // $obj->asset_path = 'http://beta/assets/'; // TODO: comment this in production.
+	$obj->expand_section_start( $section_parameters );
+	?>
+	<div class="wpbc_wn_container">
+		<div class="wpbc_wn_section" style="gap: 10px 32px;">
+			<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
+				<img
+					src="<?php echo esc_attr( $obj->section_img_url( '12.1/wp_booking_calendar__calendar_skins.png' ) ); ?>"
+					width="1600" height="900" loading="lazy"
+					alt="<?php echo esc_attr( 'January 27–30 selected in Arrival with round ends and in Weave with a rectangular outline' ); ?>"
+					style="margin:10px 0;width:98%;height:auto;"
+				/>
+			</div>
+			<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+				<h2><?php echo esc_html( '47 New Calendar Skins' ); ?></h2>
+				<p><?php echo esc_html( 'See how the same four dates look in two of the new designs. Arrival circles the first and last dates. Weave outlines the whole selection and uses diagonal stripes to mark booked days.' ); ?></p>
+				<p><?php echo esc_html( 'New installations start with Veil. All 18 Arrival palettes, including Bluebell, use Arrival Duo shading to distinguish approved and pending bookings.' ); ?></p>
+				<p><?php echo esc_html( 'Preview the designs in Settings → Appearance / Theme → Calendar Skin. Updating keeps your current skin. You can still choose older designs under Legacy Calendar Skins.' ); ?></p>
+			</div>
+		</div>
+
+		<?php if ( $is_business ) { ?>
+			<div class="wpbc_wn_section" style="gap: 10px 32px;">
+				<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
+					<img
+						src="<?php echo esc_attr( $obj->section_img_url( '12.1/wp_booking_calendar__changeover_times.png' ) ); ?>"
+						width="1600" height="900" loading="lazy"
+						alt="<?php echo esc_attr( 'Arrival Duo shows check-out by 10 am on January 4 and check-in from 2 pm on January 7' ); ?>"
+						style="margin:10px 0;width:98%;height:auto;"
+					/>
+				</div>
+				<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+					<h2><?php echo esc_html( 'Show Guests When They Can Arrive or Leave' ); ?></h2>
+					<p><?php echo esc_html( 'When two stays share a date, Arrival and its variants show the available check-in or check-out time right below the day.' ); ?></p>
+					<p><?php echo esc_html( 'In this example, January 4–7 is already booked. A guest booking the night before can check out by 10 am on January 4. The next guest can check in from 2 pm on January 7.' ); ?></p>
+					<p><?php echo esc_html( 'To show these times, enable changeover days in Business Small or higher and choose an Arrival skin such as Arrival Duo.' ); ?></p>
+				</div>
+			</div>
+		<?php } ?>
+
+		<?php if ( $is_business && function_exists( 'wpbc_stripe_v3_matches_payment_choice' ) ) { ?>
+			<div class="wpbc_wn_section" style="gap: 10px 32px;">
+				<?php if ( $has_deposits ) { ?>
+					<div class="wpbc_wn_col" style="flex: 1 1 50%;margin: 0;padding: 0;">
+						<img
+							src="<?php echo esc_attr( $obj->section_img_url( '12.1/wp_booking_calendar__stripe_deposit_and_total.png' ) ); ?>"
+							width="1600" height="900" loading="lazy"
+							alt="<?php echo esc_attr( 'Stripe payment options for a $100 booking. Pay $100 in full or pay a $25 deposit with $75 remaining.' ); ?>"
+							style="margin:10px 0;width:98%;height:auto;"
+						/>
+					</div>
+				<?php } ?>
+				<div class="wpbc_wn_col" style="flex: 1 1 30%;margin: 0;padding: 0;">
+					<h2><?php echo esc_html( $has_deposits ? 'Pay a Deposit or the Full Price with Stripe' : 'Direct Links to Stripe Checkout' ); ?></h2>
+					<?php if ( $has_deposits ) { ?>
+						<p><?php echo esc_html( 'Give guests two payment buttons at checkout. For a $100 stay with a $25 deposit, they can pay $25 now or the full $100.' ); ?></p>
+						<p><?php echo esc_html( 'In Business Medium, Business Large and MultiUser, set a deposit for the resource in Prices. Enable “Show deposit and total booking cost together” in Payment Setup and choose one-time payments in Stripe. Check the payment in Stripe before requesting a balance.' ); ?></p>
+					<?php } ?>
+					<p><?php echo esc_html( 'Payment links now open Stripe Checkout directly. Automatic cancellation revokes the payment link, and bookings in Trash can no longer start a new checkout.' ); ?></p>
+				</div>
+			</div>
+		<?php } ?>
+	</div>
+	<?php
+	$obj->expand_section_end( $section_parameters );
+}
+
+/**
  * Render the English-only Booking Calendar 12.0.2 release overview.
  *
  * @param object $obj Welcome-page renderer and image loader.
@@ -14,7 +91,7 @@ function wpbc_welcome_section_12_0_2( $obj ) {
 //		return;
 //	}
 
-	$section_parameters = array( 'version_num' => '12.0.2', 'show_expand' => !true );
+	$section_parameters = array( 'version_num' => '12.0.2', 'show_expand' => true );
 	$obj->expand_section_start( $section_parameters );
 	// $obj->asset_path = 'http://beta/assets/'; // TODO: comment this in production.
 	?>
@@ -88,7 +165,7 @@ function wpbc_welcome_section_12_0_2( $obj ) {
  */
 function wpbc_welcome_section_12_0( $obj ) {
 
-	$section_parameters = array( 'version_num' => '12.0', 'show_expand' => !true );
+	$section_parameters = array( 'version_num' => '12.0', 'show_expand' => true );
 	$obj->expand_section_start( $section_parameters );
 	// $obj->asset_path = 'http://beta/assets/'; // TODO: comment this in production.
 	?>

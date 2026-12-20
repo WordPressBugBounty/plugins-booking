@@ -1,0 +1,573 @@
+@import url("calendar-2027-popup.css");
+
+/* Shared datepicker layout for the 2027 minimalist skins. Loaded after calendar.css.
+ * Size each month independently. Keep the box, text metrics and hit area fixed
+ * while the picker moves the highlight. Only the two paint layers change. */
+.datepick-inline {
+	--wpbc_cal-main-background-color: #fff;
+	--wpbc_cal-available-text-color: #14263d;
+	--wpbc_cal-unavailable-text-color: #78899f;
+	--wpbc_cal-unavailable-day-color: #f4f6f9;
+	--wpbc_cal-approved-day-color: #e8eef3;
+	--wpbc_cal-approved-text-color: #315f86;
+	--wpbc_cal-pending-day-color: #f5ece3;
+	--wpbc_cal-pending-text-color: #975015;
+	--wpbc_cal-timespartly-day-color: #fff;
+	--wpbc_cal-text-weekdays-color: #586c85;
+	--wpbc_cal-text-header-size: clamp(16px, 5.45cqi, 24px);
+	--wpbc_cal-text-general-size: clamp(13px, 4.3cqi, 18px);
+	--wpbc_cal-text-weekdays-size: clamp(10px, 3.2cqi, 14px);
+	--wpbc_cal-text-cost-size: clamp(8px, 2.6cqi, 11px);
+	--wpbc_cal-range-day-color: color-mix(in srgb, var(--wpbc_cal-selected-day-color) 11%, white);
+	--wpbc-line: #dfe6ef;
+	--wpbc-height: clamp(44px, 15cqi, 68px);
+	font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	color: var(--wpbc_cal-available-text-color);
+	background: #fff;
+}
+/* Datepick mounts input popups outside .bk_calendar_frame. Keep the same
+ * skin on both roots without styling the legend as a calendar. */
+.bk_calendar_frame .datepick-inline,
+#datepick-div.datepick-inline {
+	box-sizing: border-box;
+	align-items: flex-start;
+	padding: 14px 0;
+	border-radius: 16px;
+	box-shadow: 0 0 0 1px var(--wpbc-line);
+}
+.bk_calendar_frame .datepick-inline .datepick-one-month,
+#datepick-div.datepick-inline .datepick-one-month {
+	padding: 0 clamp(8px, 3.6%, 20px);
+}
+.bk_calendar_frame .datepick-multi .datepick-one-month {
+	padding: 0 clamp(8px, 1.5%, 18px) 10px;
+}
+.bk_calendar_frame .datepick-inline .calendar-links,
+#datepick-div.datepick-inline .calendar-links {
+	position: relative;
+	z-index: 2;
+	box-sizing: border-box;
+	padding-inline: clamp(8px, 3.6%, 20px);
+	justify-content: var(--wpbc-nav, flex-end);
+	direction: ltr;
+	gap: 4px;
+	pointer-events: none;
+}
+.bk_calendar_frame .datepick-inline.datepick-multi .calendar-links {
+	padding-inline: clamp(8px, 1.5%, 18px);
+}
+.bk_calendar_frame .calendar-links :is(.datepick-prev, .datepick-next),
+#datepick-div.datepick-inline .calendar-links :is(.datepick-prev, .datepick-next) {
+	flex: 0 0 32px;
+	margin: 0;
+}
+.bk_calendar_frame .datepick-inline .calendar-links :is(.datepick-prev, .datepick-next) a,
+#datepick-div.datepick-inline .calendar-links :is(.datepick-prev, .datepick-next) a {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	box-sizing: border-box;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	font-size: 0;
+	pointer-events: auto;
+	border: var(--wpbc-nav-border, none);
+	border-radius: 50%;
+	border-radius: var(--wpbc-nav-radius, 50%);
+	background: var(--wpbc-nav-bg, transparent);
+	color: var(--wpbc-nav-ink, var(--wpbc_cal-available-text-color));
+}
+.bk_calendar_frame .datepick-inline .calendar-links a::before,
+#datepick-div.datepick-inline .calendar-links a::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border: solid currentColor;
+	border-width: 1.8px 1.8px 0 0;
+	transform: rotate(45deg) translate(-1px, 1px);
+}
+.bk_calendar_frame .calendar-links > :first-child a::before,
+#datepick-div.datepick-inline .calendar-links > :first-child a::before {
+	transform: rotate(-135deg) translate(-1px, 1px);
+}
+.bk_calendar_frame .datepick-inline .calendar-links :is(.datepick-prev, .datepick-next) a:hover,
+#datepick-div.datepick-inline .calendar-links :is(.datepick-prev, .datepick-next) a:hover {
+	background: var(--wpbc_cal-range-day-color);
+}
+.datepick-inline a:focus-visible {
+	outline: 2px solid currentColor !important;
+	outline-offset: -2px;
+}
+.bk_calendar_frame .datepick-inline .datepick-header,
+#datepick-div.datepick-inline .datepick-header {
+	display: flex;
+	align-items: center;
+	justify-content: var(--wpbc-heading, center);
+	flex-wrap: wrap;
+	gap: 0;
+	box-sizing: border-box;
+	padding: var(--wpbc-heading-padding, 0 35px);
+	min-height: 40px;
+	margin-bottom: 1.4cqi;
+	font-size: var(--wpbc_cal-text-header-size);
+	font-weight: 660;
+	letter-spacing: -.045em;
+	line-height: 1.2;
+	border-bottom: var(--wpbc-header-rule, none);
+}
+.datepick-inline.datepick-rtl {
+	direction: rtl;
+}
+.datepick-inline .datepick-header span {
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+.datepick-inline .datepick-header span + span {
+	color: var(--wpbc-year, var(--wpbc_cal-text-weekdays-color));
+	font-weight: var(--wpbc-year-weight, 430);
+}
+.datepick-inline table.wpbc_calendar {
+	table-layout: fixed;
+}
+.datepick-inline table.wpbc_calendar .datepick-title-row th {
+	color: var(--wpbc_cal-text-weekdays-color);
+	font-weight: 550;
+	font-size: var(--wpbc_cal-text-weekdays-size);
+	text-transform: var(--wpbc-week-case, none);
+	letter-spacing: var(--wpbc-week-spacing, normal);
+	line-height: 3;
+}
+.datepick-inline table.wpbc_calendar .datepick-title-row th > * {
+	font: inherit;
+	color: inherit;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell,
+.bk_calendar_frame .datepick-inline table.wpbc_calendar th,
+#datepick-div.datepick-inline table.wpbc_calendar :is(td.datepick-days-cell, th) {
+	border-width: 0 !important;
+}
+.datepick-inline td.datepick-days-cell .wpbc-cell-box {
+	height: var(--wpbc-height);
+	aspect-ratio: auto;
+	box-shadow: var(--wpbc-row-rule, none);
+}
+.datepick-inline td.datepick-days-cell .date-cell-content {
+	position: relative;
+	z-index: 1;
+	justify-content: center;
+	align-items: center;
+	color: var(--wpbc-ink, var(--wpbc_cal-available-text-color));
+}
+.datepick-inline td.datepick-days-cell .date-cell-content > :is(a, span) {
+	flex: none;
+	font: 560 var(--wpbc_cal-text-general-size)/1.1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+	letter-spacing: -.025em;
+	color: inherit;
+	transition: none;
+}
+.datepick-inline td.datepick-unselectable {
+	--wpbc-ink: var(--wpbc_cal-unavailable-text-color);
+}
+.datepick-inline td.datepick-unselectable .date-cell-content > span {
+	text-decoration: line-through;
+	font-weight: 430;
+}
+.datepick-inline td.datepick-today .date-cell-content > :is(a, span)::before {
+	content: "";
+	position: absolute;
+	inset-inline-end: -6px;
+	top: 0;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+/* Size rows from the enabled hints, independently of selection state.
+ * Leave space for a changeover time, rate and capacity on the same day. */
+.datepick-inline table.wpbc_calendar:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability) {
+	--wpbc-height: clamp(58px, 18cqi, 84px);
+}
+.datepick-inline table.wpbc_calendar:has(a[data-wpbc-stay-time] + .date-content-bottom > span) {
+	--wpbc-height: clamp(62px, 18cqi, 84px);
+}
+.datepick-inline table.wpbc_calendar:has(a[data-wpbc-stay-time] + .date-content-bottom > span + span) {
+	--wpbc-height: clamp(75px, 21cqi, 98px);
+}
+.datepick-inline td:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability, :is(a[data-wpbc-changeover-time], a[data-wpbc-stay-time]) + .date-content-bottom > span) {
+	--wpbc-cap-gap: 10% 4%;
+	--wpbc-cap-radius: 8px;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+}
+.datepick-inline td.datepick-days-cell .date-cell-content .date-content-top {
+	position: absolute;
+	top: 0;
+	height: 24%;
+}
+.datepick-inline td.datepick-days-cell .date-cell-content .date-content-bottom {
+	flex: none;
+	height: auto;
+	color: var(--wpbc-hint, var(--wpbc_cal-text-weekdays-color));
+}
+.datepick-inline td.datepick-days-cell .date-content-bottom span {
+	flex: none;
+	max-width: 100%;
+	font-size: var(--wpbc_cal-text-cost-size);
+	font-weight: 480;
+	line-height: 1.1;
+	letter-spacing: -.035em;
+	white-space: nowrap;
+	color: inherit;
+}
+.datepick-inline td.datepick-days-cell .date-content-bottom > span:first-child {
+	margin-top: 2px;
+}
+.datepick-inline td.datepick-days-cell .date-content-bottom .wpbc_in_date_hint__cost {
+	max-width: none;
+}
+.datepick-inline td.datepick-days-cell .date-content-bottom .wpbc_in_date_hint__availability_title {
+	flex: 0 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* The dot band is already absolute. Keep the numeral on the normal baseline. */
+.datepick-inline td.times_clock:has(.date-content-bottom > span) .date-content-top {
+	height: 18%;
+}
+@container wpbc_c__datepick-one-month (width < 360px) {
+	.datepick-inline td.datepick-days-cell .date-content-bottom .wpbc_in_date_hint__availability_title {
+		max-width: 0;
+	}
+}
+@container wpbc_c__datepick-one-month (width < 300px) {
+	.datepick-inline .datepick-days-cell .date-content-bottom .wpbc_in_date_hint__cost {
+		scale: .82 1;
+	}
+}
+
+/* A shared date can have two different statuses. Resolve the colors again
+ * on each occupied half so the pending side cannot recolor the approved one. */
+.datepick-inline :is(.date_approved, .check_in_time_date_approved, .check_out_time_date_approved),
+.datepick-inline .check_in_time_date_approved .wpbc-co-in,
+.datepick-inline .check_out_time_date_approved .wpbc-co-out {
+	--wpbc-tone: var(--wpbc_cal-approved-text-color);
+	--wpbc-tint: var(--wpbc_cal-approved-day-color);
+	--wpbc-stroke: #88a5bf;
+	--wpbc-stripe: #dce5ee;
+	--wpbc-direction: 135deg;
+	--wpbc-border-style: solid;
+}
+.datepick-inline :is(.date2approve, .check_in_time_date2approve, .check_out_time_date2approve),
+.datepick-inline .check_in_time_date2approve .wpbc-co-in,
+.datepick-inline .check_out_time_date2approve .wpbc-co-out {
+	--wpbc-tone: var(--wpbc_cal-pending-text-color);
+	--wpbc-tint: var(--wpbc_cal-pending-day-color);
+	--wpbc-stroke: #d59b6b;
+	--wpbc-stripe: #f0e1d4;
+	--wpbc-direction: 45deg;
+	--wpbc-border-style: dashed;
+}
+.datepick-inline td:is(.date_approved, .date2approve):not(.timespartly, .wpbc_unbookable_date_gap, .datepick-current-day, .datepick-days-cell-over) {
+	--wpbc-ink: var(--wpbc-tone);
+}
+.datepick-inline td:is(.date_approved, .date2approve):not(.timespartly, .wpbc_unbookable_date_gap, .datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box::after,
+.datepick-inline td[data-wpbc-stay]:not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box::after {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+	inset-block: var(--wpbc-book-top, 7%) var(--wpbc-book-bottom, 7%);
+	inset-inline: var(--wpbc-book-start, var(--wpbc-book-gap, 0px)) var(--wpbc-book-end, var(--wpbc-book-gap, 0px));
+	background: var(--wpbc-book-bg, var(--wpbc-tint));
+	border: var(--wpbc-book-border, 0px) var(--wpbc-border-style) var(--wpbc-book-line, var(--wpbc-stroke));
+	border-inline-width: var(--wpbc-start-line, var(--wpbc-book-border, 0px)) var(--wpbc-end-line, var(--wpbc-book-border, 0px));
+	border-start-start-radius: var(--wpbc-start-round, var(--wpbc-book-radius, 10px));
+	border-end-start-radius: var(--wpbc-start-round, var(--wpbc-book-radius, 10px));
+	border-start-end-radius: var(--wpbc-end-round, var(--wpbc-book-radius, 10px));
+	border-end-end-radius: var(--wpbc-end-round, var(--wpbc-book-radius, 10px));
+}
+.datepick-inline td.full_day_booking.date_approved:not([data-wpbc-stay]) + td.full_day_booking.date_approved:not([data-wpbc-stay]),
+.datepick-inline td.full_day_booking.date2approve:not([data-wpbc-stay]) + td.full_day_booking.date2approve:not([data-wpbc-stay]),
+.datepick-inline td.wpbc-stay-prev {
+	--wpbc-start-round: var(--wpbc-join-radius, 0px);
+	--wpbc-start-line: 0px;
+	--wpbc-book-start: var(--wpbc-join-gap, 0px);
+}
+.datepick-inline td.full_day_booking.date_approved:not([data-wpbc-stay]):has(+ .full_day_booking.date_approved:not([data-wpbc-stay])),
+.datepick-inline td.full_day_booking.date2approve:not([data-wpbc-stay]):has(+ .full_day_booking.date2approve:not([data-wpbc-stay])),
+.datepick-inline td.wpbc-stay-next {
+	--wpbc-end-round: var(--wpbc-join-radius, 0px);
+	--wpbc-end-line: 0px;
+	--wpbc-book-end: var(--wpbc-join-gap, 0px);
+}
+.datepick-inline td.full_day_booking.datepick-unselectable .date-cell-content > span {
+	background: var(--wpbc-number-bg, transparent);
+	padding-inline: var(--wpbc-number-pad, 0);
+}
+/* A digit-wide line disappears into a 4 or 7. Extend it equally on both sides. */
+.bk_calendar_frame .datepick-inline td.datepick-unselectable .date-cell-content > span,
+.bk_calendar_frame .datepick-inline td.times_clock[data-wpbc-stay]:not(.datepick-current-day, .datepick-days-cell-over) .date-cell-content > a {
+	min-width: 1.5em;
+	text-decoration-color: transparent;
+	background-image: linear-gradient(currentColor, currentColor);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 1px;
+}
+.datepick-inline td.times_clock.date_approved.date2approve {
+	--wpbc-tone: var(--wpbc_cal-text-weekdays-color);
+}
+.datepick-inline td.times_clock .date-content-top .wpbc_time_dots {
+	color: var(--wpbc-hint, var(--wpbc-tone, var(--wpbc_cal-text-weekdays-color)));
+}
+.datepick-inline td.times_clock:has(.wpbc_time_dots):not([data-wpbc-stay], .datepick-unselectable, .datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	background: var(--wpbc-slot-surface, var(--wpbc_cal-timespartly-day-color));
+	border-radius: 50%;
+}
+
+/* Full days have no timed-stay attributes. Give them the same outline
+ * in the picker while preserving each skin's separate legend marks. */
+:where(.bk_calendar_frame) .datepick-inline td.full_day_booking,
+.datepick-inline td[data-wpbc-stay] {
+	--wpbc-book-top: 7%;
+	--wpbc-book-bottom: 7%;
+	--wpbc-book-gap: 0px;
+	--wpbc-book-border: 1px;
+	--wpbc-join-radius: 0px;
+	--wpbc-join-gap: 0px;
+}
+.datepick-inline td[data-wpbc-stay] {
+	--wpbc-change-gap: 7% 0;
+	--wpbc-change-line: 0px;
+}
+.datepick-inline td[data-wpbc-stay].timespartly {
+	--wpbc-book-bg: transparent;
+}
+.datepick-inline td[data-wpbc-stay].times_clock {
+	--wpbc-book-bg: var(--wpbc-slot-surface, var(--wpbc-tint));
+}
+.datepick-inline td[data-wpbc-stay].times_clock:not(.datepick-current-day, .datepick-days-cell-over) {
+	--wpbc-ink: var(--wpbc-tone);
+}
+.datepick-inline table.wpbc_calendar td.times_clock[data-wpbc-stay] .wpbc-cell-box::before {
+	--wpbc-slot-ring: none;
+}
+.datepick-inline td[data-wpbc-stay] .wpbc-cell-box .wpbc-diagonal-el {
+	border-start-start-radius: var(--wpbc-start-round, var(--wpbc-book-radius, 10px));
+	border-end-start-radius: var(--wpbc-start-round, var(--wpbc-book-radius, 10px));
+	border-start-end-radius: var(--wpbc-end-round, var(--wpbc-book-radius, 10px));
+	border-end-end-radius: var(--wpbc-end-round, var(--wpbc-book-radius, 10px));
+}
+.datepick-inline td.datepick-days-cell[data-wpbc-stay] .date-cell-content .date-content-top {
+	top: 7%;
+	height: 19%;
+}
+.datepick-inline td.times_clock[data-wpbc-stay]:has(.date-content-bottom > span) .date-cell-content {
+	box-sizing: border-box;
+	padding-top: calc(.12 * var(--wpbc-height));
+}
+.datepick-inline td[data-wpbc-stay] a[data-wpbc-stay-time] {
+	position: relative;
+}
+.datepick-inline td[data-wpbc-stay] a[data-wpbc-stay-time]::after {
+	content: attr(data-wpbc-stay-time);
+	position: absolute;
+	top: 100%;
+	font-size: clamp(8px, 2.55cqi, 11px);
+	line-height: 1.15;
+	font-weight: 600;
+	white-space: nowrap;
+	direction: ltr;
+}
+.datepick-inline td[data-wpbc-stay] a[data-wpbc-stay-time] + .date-content-bottom:not(:empty) {
+	margin-top: calc(1.15 * clamp(8px, 2.55cqi, 11px));
+}
+.wpbc_ajx_availability_container .datepick-inline td.resource_unavailable:not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	background: repeating-linear-gradient(135deg, #eee 0 3px, white 3px 8px);
+}
+
+/* Each occupied half is independent, including pending-to-approved turnovers.
+ * calendar.css switches the SVG polygons between vertical and diagonal. */
+.datepick-inline .wpbc-cell-box .wpbc-diagonal-el {
+	inset: var(--wpbc-change-gap, 7% 0);
+	width: auto;
+	height: auto;
+	overflow: hidden;
+	border-radius: var(--wpbc-change-radius, 0);
+	box-shadow: 0 0 0 var(--wpbc-change-line, 0px) var(--wpbc-stripe);
+}
+.wpbc_change_over_triangle .datepick-inline .wpbc-cell-box .wpbc-diagonal-el {
+	border-radius: 0;
+	box-shadow: none;
+}
+.datepick-inline .wpbc-diagonal-el polygon {
+	fill: transparent;
+}
+.datepick-inline .check_out_time_date_approved .wpbc-co-out polygon,
+.datepick-inline .check_in_time_date_approved .wpbc-co-in polygon {
+	fill: var(--wpbc_cal-approved-day-color);
+}
+.datepick-inline .check_out_time_date2approve .wpbc-co-out polygon,
+.datepick-inline .check_in_time_date2approve .wpbc-co-in polygon {
+	fill: var(--wpbc_cal-pending-day-color);
+}
+.datepick-inline.datepick-rtl .wpbc-diagonal-el svg {
+	transform: scaleX(-1);
+}
+.datepick-inline td:is(.check_in_time, .check_out_time):not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over) {
+	--wpbc-ink: var(--wpbc-tone);
+}
+.datepick-inline td.datepick-days-cell .date-cell-content > a[data-wpbc-changeover-time] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+.datepick-inline td.datepick-days-cell a[data-wpbc-changeover-time]::after {
+	content: attr(data-wpbc-changeover-time);
+	content: attr(data-wpbc-changeover-time) / attr(data-wpbc-changeover-label);
+	font-size: clamp(8px, 2.55cqi, 11px);
+	font-weight: 600;
+	line-height: 1.15;
+	white-space: nowrap;
+	direction: ltr;
+	margin-top: 1px;
+}
+.datepick-inline td.datepick-days-cell a[data-wpbc-changeover-time*=" "]::after {
+	scale: .83 1;
+}
+
+/* The long localized hint needs two lines. Keep the compact clock when
+ * a rate or a capacity label already uses the space below the date. */
+@container wpbc_c__datepick-one-month (width >= 400px) {
+	.datepick-inline td.datepick-days-cell a[data-wpbc-changeover-label]:where(:has(+ .date-content-bottom:empty))::after {
+		content: var(--wpbc-change-caption, attr(data-wpbc-changeover-time)) / attr(data-wpbc-changeover-label);
+		font-size: var(--wpbc-caption-size, clamp(8px, 2.55cqi, 11px));
+		max-width: 13cqi;
+		white-space: var(--wpbc-caption-wrap, nowrap);
+		text-wrap-style: balance;
+		text-align: center;
+		direction: inherit;
+		line-height: 1.1;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+	}
+}
+
+/* The range lives behind the text. Use immediate neighbors for the two
+ * joins. Never search other months on each pointer move. */
+.bk_calendar_frame td.datepick-current-day,
+.bk_calendar_frame td.datepick-days-cell-over:not(.datepick-unselectable),
+#datepick-div.datepick-inline td.datepick-days-cell:not(.datepick-unselectable):is(.datepick-current-day, .datepick-days-cell-over, :has(a:focus-visible)) {
+	opacity: 1 !important;
+	--wpbc-ink: var(--wpbc_cal-selected-text-color, white);
+	--wpbc-hint: var(--wpbc-ink);
+	--wpbc-cap: "";
+	--wpbc-range: var(--wpbc-single-range, none);
+}
+.bk_calendar_frame td.datepick-current-day + td.datepick-current-day,
+.bk_calendar_frame td.datepick-days-cell-over + td.datepick-days-cell-over {
+	--wpbc-range: "";
+	--wpbc-prev: 0px;
+}
+.bk_calendar_frame td.datepick-current-day:has(+ .datepick-current-day),
+.bk_calendar_frame td.datepick-days-cell-over:has(+ .datepick-days-cell-over) {
+	--wpbc-range: "";
+	--wpbc-next: 0px;
+}
+
+/* A preview may wrap at either edge of a week. Only inspect the boundary
+ * cells of the neighboring row. Committed stays have explicit endpoints. */
+.bk_calendar_frame td.datepick-current-day:not(.selected_check_in_out):is([style*="opacity"], .datepick-current-day + td, :has(+ .datepick-current-day)),
+.bk_calendar_frame tr:has(> .datepick-current-day:last-child) + tr > td.datepick-current-day:first-child:not(.selected_check_in_out),
+.bk_calendar_frame tr:has(+ tr > .datepick-current-day:first-child) > td.datepick-current-day:last-child:not(.selected_check_in_out),
+.bk_calendar_frame .datepick-days-cell-over + td.datepick-days-cell-over:has(+ .datepick-days-cell-over),
+.bk_calendar_frame tr:has(> .datepick-days-cell-over:last-child) + tr > td.datepick-days-cell-over:first-child:has(+ .datepick-days-cell-over),
+.bk_calendar_frame tr:has(+ tr > .datepick-days-cell-over:first-child) > .datepick-days-cell-over + td.datepick-days-cell-over:last-child {
+	--wpbc-cap: none;
+	--wpbc-range: "";
+	--wpbc-ink: var(--wpbc_cal-selected-day-color);
+	--wpbc-edge: 0px;
+}
+.bk_calendar_frame .datepick-inline td.times_clock:is(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box::before {
+	/* The range takes over the same layer as the idle time-slot ring. */
+	aspect-ratio: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+}
+.bk_calendar_frame .datepick-inline td:is(.datepick-current-day, .datepick-days-cell-over):not(.datepick-unselectable) .wpbc-cell-box::before,
+#datepick-div.datepick-inline td:not(.datepick-unselectable):is(.datepick-current-day, .datepick-days-cell-over, :has(a:focus-visible)) .wpbc-cell-box::before {
+	content: var(--wpbc-range);
+	position: absolute;
+	pointer-events: none;
+	inset-block: var(--wpbc-range-inset, 7%);
+	inset-inline: var(--wpbc-prev, var(--wpbc-edge, var(--wpbc-end-inset, 50%))) var(--wpbc-next, var(--wpbc-edge, var(--wpbc-end-inset, 50%)));
+	background: var(--wpbc_cal-range-day-color);
+	border: var(--wpbc-outline, 0px) solid var(--wpbc_cal-selected-day-color);
+	border-inline-width: var(--wpbc-prev, var(--wpbc-outline, 0px)) var(--wpbc-next, var(--wpbc-outline, 0px));
+	border-start-start-radius: var(--wpbc-prev, var(--wpbc-range-radius, 0px));
+	border-end-start-radius: var(--wpbc-prev, var(--wpbc-range-radius, 0px));
+	border-start-end-radius: var(--wpbc-next, var(--wpbc-range-radius, 0px));
+	border-end-end-radius: var(--wpbc-next, var(--wpbc-range-radius, 0px));
+	aspect-ratio: auto;
+}
+.bk_calendar_frame td:is(.datepick-current-day, .datepick-days-cell-over):not(.datepick-unselectable) .wpbc-cell-box::after,
+#datepick-div.datepick-inline td:not(.datepick-unselectable):is(.datepick-current-day, .datepick-days-cell-over, :has(a:focus-visible)) .wpbc-cell-box::after {
+	content: var(--wpbc-cap);
+	position: absolute;
+	pointer-events: none;
+	inset: var(--wpbc-cap-gap, 0);
+	margin: auto;
+	box-sizing: border-box;
+	width: var(--wpbc-cap-width, min(94%, .86 * var(--wpbc-height)));
+	aspect-ratio: var(--wpbc-cap-ratio, 1);
+	max-height: 96%;
+	background: var(--wpbc-cap-color, var(--wpbc_cal-selected-day-color));
+	border: var(--wpbc-cap-line, 0px) solid var(--wpbc_cal-selected-day-color);
+	border-start-start-radius: var(--wpbc-cap-inner-start, var(--wpbc-cap-radius, 50%));
+	border-end-start-radius: var(--wpbc-cap-inner-start, var(--wpbc-cap-radius, 50%));
+	border-start-end-radius: var(--wpbc-cap-inner-end, var(--wpbc-cap-radius, 50%));
+	border-end-end-radius: var(--wpbc-cap-inner-end, var(--wpbc-cap-radius, 50%));
+}
+
+/* A single hover is lighter than a committed pick. */
+#datepick-div.datepick-inline td.datepick-days-cell:not(.datepick-unselectable, .datepick-current-day):is(.datepick-days-cell-over, :has(a:focus-visible)),
+.bk_calendar_frame td.datepick-days-cell-over:not(
+	.datepick-current-day, .datepick-unselectable,
+	.datepick-days-cell-over + td, :has(+ .datepick-days-cell-over),
+	tr:has(> .datepick-days-cell-over:last-child) + tr > :first-child,
+	tr:has(+ tr > .datepick-days-cell-over:first-child) > :last-child
+) {
+	--wpbc-ink: var(--wpbc_cal-selected-day-color);
+	--wpbc-cap-color: var(--wpbc_cal-range-day-color);
+	--wpbc-cap-line: calc(1px - var(--wpbc-outline, 0px));
+}
+
+.block_hints.datepick {
+	--wpbc_cal_legend-day-cell-height: 36px;
+	--wpbc_cal_legend-day-cell-width: 36px;
+	--wpbc_cal_legend-day-cell-font-size: 13px;
+}
+.block_hints .datepick-inline {
+	--wpbc-height: 36px;
+	--wpbc_cal-text-general-size: 13px;
+}
+.block_hints .date_available:not(.timespartly) .wpbc-cell-box {
+	box-shadow: inset 0 0 0 1px var(--wpbc-line);
+	border-radius: 9px;
+}
+@media (forced-colors: active) {
+	.bk_calendar_frame .datepick-inline td.datepick-unselectable .date-cell-content > span {
+		text-decoration-color: currentColor;
+	}
+	.bk_calendar_frame td:is(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box,
+	#datepick-div.datepick-inline td:is(.datepick-current-day, .datepick-days-cell-over):not(.datepick-unselectable) .wpbc-cell-box {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}

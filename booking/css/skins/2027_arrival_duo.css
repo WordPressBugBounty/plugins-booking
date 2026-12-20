@@ -1,0 +1,76 @@
+/* Arrival Duo | Arrival's check-in and check-out times with two booking tints. */
+@import url("2027_arrival.css");
+
+:root {
+	--wpbc-simple-approved-fill: #f2f6fa;
+	--wpbc_cal-approved-day-color: var(--wpbc-simple-approved-fill);
+	--wpbc_cal-approved-text-color: #49637d;
+}
+
+/* Arrow uses the approved day color for the darker stripe on changeovers.
+   Tint the occupied half independently, including mixed-status days. */
+.datepick-inline td.check_out_time_date_approved {
+	--wpbc-simple-morning-fill: var(--wpbc-simple-approved-fill);
+}
+.datepick-inline td.check_in_time_date_approved {
+	--wpbc-simple-afternoon-fill: var(--wpbc-simple-approved-fill);
+}
+
+/* The parent already draws diagonal splits and any split with a pending
+   half. Match its centered caps for vertical, single-sided changeovers. */
+.datepick-inline table.wpbc_calendar td:is(.check_in_time_date_approved, .check_out_time_date_approved):not(.wpbc_change_over_triangle *, .check_in_time_date2approve, .check_out_time_date2approve) .wpbc-cell-box::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: var(--wpbc-simple-approved-fill);
+}
+.datepick-inline table.wpbc_calendar td.check_in_time_date_approved:not(.check_out_time, .wpbc_change_over_triangle *) .wpbc-cell-box::before {
+	inset-inline-start: 50%;
+	border-start-start-radius: 100% 50%;
+	border-end-start-radius: 100% 50%;
+}
+.datepick-inline table.wpbc_calendar td.check_out_time_date_approved:not(.check_in_time, .wpbc_change_over_triangle *) .wpbc-cell-box::before {
+	inset-inline-end: 50%;
+	border-start-end-radius: 100% 50%;
+	border-end-end-radius: 100% 50%;
+}
+
+/* Continue approved bands across week breaks without rounding the join. */
+.bk_calendar_frame tr:has(+ tr > :nth-child(1 of .datepick-days-cell):is(.full_day_booking.date_approved, .check_out_time_date_approved))
+	> td.full_day_booking.date_approved:last-child:not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+.bk_calendar_frame tr:has(> :is(.full_day_booking.date_approved, .check_in_time_date_approved):last-child) + tr
+	> td.full_day_booking.date_approved:nth-child(1 of .datepick-days-cell):not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+/* The picker pads each visible month to six rows. Skip blank cells and
+   trailing weeks when joining the last real date to the next month's first. */
+.bk_calendar_frame .datepick-one-month:has(
+	+ .datepick-one-month tbody > tr:first-child
+	> :nth-child(1 of .datepick-days-cell:not(.datepick-other-month)):is(.full_day_booking.date_approved, .check_out_time_date_approved)
+)
+	tr:not(:has(~ tr > .datepick-days-cell:not(.datepick-other-month)))
+	> td.full_day_booking.date_approved:nth-last-child(1 of .datepick-days-cell:not(.datepick-other-month)):not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+/* A month ends before a blank cell, or exactly at the end of week
+   four or five. In the latter case the next row is entirely padding. */
+.bk_calendar_frame .datepick-one-month:is(
+	:has(:is(.full_day_booking.date_approved, .check_in_time_date_approved) + .datepick-other-month),
+	:has(tr:nth-child(5) > :is(.full_day_booking.date_approved, .check_in_time_date_approved):last-child):has(
+		tr:nth-child(6) > .datepick-other-month:nth-child(1 of .datepick-days-cell)
+	),
+	:has(tr:nth-child(4) > :is(.full_day_booking.date_approved, .check_in_time_date_approved):last-child):has(
+		tr:nth-child(5) > .datepick-other-month:nth-child(1 of .datepick-days-cell)
+	)
+) + .datepick-one-month tbody > tr:first-child
+	> td.full_day_booking.date_approved:nth-child(1 of .datepick-days-cell:not(.datepick-other-month)):not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}

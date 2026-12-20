@@ -1,0 +1,11 @@
+/* Mulberry | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #EADFF2;
+	--wpbc_cal-approved-text-color: #654376;
+	--wpbc_cal-pending-day-color: #FBE3C9;
+	--wpbc_cal-pending-text-color: #834B27;
+	--wpbc_cal-selected-day-color: #583550;
+}

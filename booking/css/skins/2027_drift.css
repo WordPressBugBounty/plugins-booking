@@ -1,0 +1,44 @@
+/* Drift | Booking Calendar 2027, design 38. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc_cal-selected-day-color: #1a3653;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-header-rule: 1px solid var(--wpbc-line);
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 7% 0;
+	--wpbc-cap-radius: 9px;
+	--wpbc-book-top: 81%;
+	--wpbc-book-bottom: 9%;
+	--wpbc-book-radius: 20px;
+	--wpbc-book-gap: 18%;
+}
+
+/* Match the changeover fill to the two diagonally opposed outline corners. */
+.datepick-inline td:is(.date_approved, .date2approve, [data-wpbc-stay]):not(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box::after,
+.datepick-inline td[data-wpbc-stay] .wpbc-cell-box .wpbc-diagonal-el {
+	border-end-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}
+
+.bk_calendar_frame td:is(.datepick-current-day, .datepick-days-cell-over) {
+	--wpbc-cap-inner-start: var(--wpbc-prev, 9px);
+	--wpbc-cap-inner-end: var(--wpbc-next, 9px);
+}
+
+.datepick-inline td.full_day_booking {
+	--wpbc-book-bg: repeating-linear-gradient(115deg, var(--wpbc-stroke) 0 3px, transparent 3px 6px);
+}
+.bk_calendar_frame .datepick-inline td.full_day_booking {
+	--wpbc-book-bg: repeating-linear-gradient(115deg, var(--wpbc-stroke) 0 3px, transparent 3px 6px) bottom / 100% 12% no-repeat;
+}

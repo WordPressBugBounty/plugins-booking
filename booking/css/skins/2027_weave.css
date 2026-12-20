@@ -1,0 +1,32 @@
+/* Weave | Booking Calendar 2027, design 39. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-stripes.css");
+
+.datepick-inline {
+	--wpbc-change-gap: 7% 4%;
+	--wpbc-change-radius: 7px;
+	--wpbc-change-line: 1px;
+	--wpbc_cal-selected-day-color: #483631;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 10% 4%;
+	--wpbc-cap-radius: 6px;
+	--wpbc-single-range: "";
+	--wpbc-outline: 1px;
+	--wpbc-range-inset: 6%;
+	--wpbc-range-radius: 6px;
+	--wpbc-end-inset: 0px;
+	--wpbc-book-radius: 6px;
+	--wpbc-number-bg: white;
+	--wpbc-number-pad: 3px;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

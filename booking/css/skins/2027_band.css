@@ -1,0 +1,109 @@
+/* Band | 322 Booked span, Circle. */
+@import url("2027_arrow.css");
+
+/* The inner tile paints the range endpoint. Keep the changeover line
+   and any pending half on the full width of the day during previews. */
+.bk_calendar_frame td.datepick-days-cell-over:is(.check_in_time, .check_out_time) .wpbc-cell-box {
+	--wpbc-june-preview-width: 100%;
+	--wpbc-june-preview-background: transparent;
+}
+
+/* The optional slot style also colors nested spans. Keep the number and
+   dots on the tile readable, and the capacity below it on the page. */
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock.datepick-days-cell-over {
+	--wpbc_cal-timespartly-text-color: var(--wpbc-june-ink);
+}
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock:is(.datepick-current-day, .datepick-days-cell-over) .wpbc_in_date_hint__availability:first-child {
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-range-text-color);
+}
+
+:root {
+	--wpbc-simple-booked: #e2e8ef;
+	--wpbc-simple-pending: #f1d49e;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar {
+	--wpbc-simple-line: clamp(11px, 3.65cqi, 20px);
+	--wpbc-simple-offset: min(.3cqi, 2px);
+}
+/* Changeovers can contain hidden slot dots. Only a capacity count above
+   the day needs the space reserved for the lifted numeral. */
+.bk_calendar_frame .datepick-inline td:is(.check_in_time, .check_out_time, .full_day_booking.datepick-unselectable):not(.datepick-current-day, .datepick-days-cell-over) .date-cell-content:not(:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability)) > :is(a, span) {
+	translate: 0 -.22em;
+}
+.datepick-inline table.wpbc_calendar td.full_day_booking.datepick-unselectable .wpbc-cell-box::after {
+	background: var(--wpbc-simple-booked);
+}
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	content: none;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell.check_in_time:not(.check_out_time) .wpbc-cell-box .wpbc-diagonal-el {
+	background: var(--wpbc-june-afternoon);
+	clip-path: polygon(64% 0, 100% 0, 100% 100%, 45% 100%);
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell.check_out_time:not(.check_in_time) .wpbc-cell-box .wpbc-diagonal-el {
+	background: var(--wpbc-june-morning);
+	clip-path: polygon(0 0, 55% 0, 36% 100%, 0 100%);
+}
+
+/* Center a single label on each run of approved nights in this week.
+   The picker renders separate cells, with at most seven in a row. */
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 2;
+}
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 3;
+}
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 4;
+}
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 5;
+}
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 6;
+}
+.bk_calendar_frame td.full_day_booking.date_approved.datepick-unselectable:has(+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable
+	+ .full_day_booking.date_approved.datepick-unselectable) {
+	--wpbc-simple-span: 7;
+}
+.bk_calendar_frame .datepick-inline td.full_day_booking.date_approved.datepick-unselectable:not(.full_day_booking.date_approved.datepick-unselectable + td) .wpbc-cell-box::before {
+	content: var(--wpbc-simple-booked-label, "Booked");
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: 0;
+	bottom: var(--wpbc-simple-offset);
+	width: calc(100% * var(--wpbc-simple-span, 1));
+	line-height: var(--wpbc-simple-line);
+	font-size: clamp(9px, 2.3cqi, 12px);
+	font-weight: 550;
+	color: #50637a;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+@container wpbc_c__datepick-one-month (width < 310px) {
+	/* Keep the ribbon clear of the date when capacity occupies the top. */
+	.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+		--wpbc-simple-line: 10px;
+		--wpbc-simple-offset: -2px;
+	}
+	.bk_calendar_frame .datepick-inline td.full_day_booking.date_approved:not(:has(+ .full_day_booking.date_approved.datepick-unselectable)) {
+		--wpbc-simple-booked-label: none;
+	}
+}

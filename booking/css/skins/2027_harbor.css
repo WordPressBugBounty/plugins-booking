@@ -1,0 +1,11 @@
+/* Harbor | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #DDEBF7;
+	--wpbc_cal-approved-text-color: #325879;
+	--wpbc_cal-pending-day-color: #F9E7C8;
+	--wpbc_cal-pending-text-color: #83551A;
+	--wpbc_cal-selected-day-color: #183D61;
+}

@@ -1,0 +1,45 @@
+/* Dot | 326 End points, Circle. */
+@import url("2027_arrow.css");
+
+/* The inner tile paints the range endpoint. Keep the changeover line
+   and any pending half on the full width of the day during previews. */
+.bk_calendar_frame td.datepick-days-cell-over:is(.check_in_time, .check_out_time) .wpbc-cell-box {
+	--wpbc-june-preview-width: 100%;
+	--wpbc-june-preview-background: transparent;
+}
+
+/* The optional slot style also colors nested spans. Keep the number and
+   dots on the tile readable, and the capacity below it on the page. */
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock.datepick-days-cell-over {
+	--wpbc_cal-timespartly-text-color: var(--wpbc-june-ink);
+}
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock:is(.datepick-current-day, .datepick-days-cell-over) .wpbc_in_date_hint__availability:first-child {
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-range-text-color);
+}
+
+.bk_calendar_frame .datepick-inline table.wpbc_calendar,
+.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+	--wpbc-simple-line: 1.5px;
+	--wpbc-simple-offset: clamp(3.5px, 3.5cqi - 5px, 12px);
+}
+.datepick-inline table.wpbc_calendar td.full_day_booking.datepick-unselectable .wpbc-cell-box::after {
+	background: var(--wpbc-simple-booked);
+}
+/* Center each stop on the junction between the open and occupied halves.
+   The hollow end indicates departure and the solid end permits arrival. */
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	box-sizing: border-box;
+	left: 50%;
+	right: auto;
+	width: clamp(7px, 1.88cqi, 11px);
+	height: clamp(7px, 1.88cqi, 11px);
+	transform: translate(-50%, -50%);
+	clip-path: none;
+	border: 1.5px solid #536b84;
+	border-radius: 50%;
+	background: #fff;
+}
+.datepick-inline table.wpbc_calendar td.check_out_time .wpbc-diagonal-el::before {
+	border-color: var(--wpbc-simple-arrival);
+	background: var(--wpbc-simple-arrival);
+}

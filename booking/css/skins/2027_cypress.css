@@ -1,0 +1,11 @@
+/* Cypress | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #D1E8DF;
+	--wpbc_cal-approved-text-color: #2E5C50;
+	--wpbc_cal-pending-day-color: #F4EAC5;
+	--wpbc_cal-pending-text-color: #73551F;
+	--wpbc_cal-selected-day-color: #234847;
+}

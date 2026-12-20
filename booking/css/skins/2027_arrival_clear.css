@@ -1,0 +1,46 @@
+/* Arrival Clear | By & from, Circle. Keep Arrival's times, amber text and
+   night stripes without tinting pending dates or the legend. */
+@import url("2027_arrival.css");
+
+/* The inner tile paints the range endpoint. Keep the changeover line
+   and any pending half on the full width of the day during previews. */
+.bk_calendar_frame td.datepick-days-cell-over:is(.check_in_time, .check_out_time) .wpbc-cell-box {
+	--wpbc-june-preview-width: 100%;
+	--wpbc-june-preview-background: transparent;
+}
+
+/* The optional slot style also colors nested spans. Keep the number and
+   dots on the tile readable, and the capacity below it on the page. */
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock.datepick-days-cell-over {
+	--wpbc_cal-timespartly-text-color: var(--wpbc-june-ink);
+}
+.wpbc_timeslot_day_bg_as_available .datepick-inline td.times_clock:is(.datepick-current-day, .datepick-days-cell-over) .wpbc_in_date_hint__availability:first-child {
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-range-text-color);
+}
+
+/* Arrival places times below the circle on smaller months. Above that
+   breakpoint, lift the stripe and its time together to clear the price. */
+@container wpbc_c__datepick-one-month (width >= 300px) {
+	.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar:has(a[data-wpbc-changeover-time]) {
+		--wpbc-simple-offset: clamp(3px, .8cqi, 5px);
+	}
+}
+
+.datepick-inline table.wpbc_calendar td.date2approve:not(.datepick-current-day, .datepick-days-cell-over, :has(a:focus-visible)) .wpbc-cell-box,
+.block_hints .block_pending {
+	background: transparent;
+}
+/* Suppress the tint while retaining Arrow's optional diagonal edge. */
+.datepick-inline td:is(.check_in_time_date2approve, .check_out_time_date2approve, .times_clock.date2approve) {
+	--wpbc_cal-pending-day-color: transparent;
+}
+/* When pending days remain selectable, the picker omits the strike.
+   Retain the stripe as a second indication of the pending booking. */
+.bk_calendar_frame .datepick-inline td.full_day_booking.date2approve:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 var(--wpbc-simple-offset);
+	height: var(--wpbc-simple-line);
+	background: repeating-linear-gradient(115deg, var(--wpbc-simple-pending) 0 2px, transparent 2px 4px);
+	pointer-events: none;
+}

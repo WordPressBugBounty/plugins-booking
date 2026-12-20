@@ -1,0 +1,24 @@
+/* Wedge | Booking Calendar 2027, design 49. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc_cal-selected-day-color: #254265;
+	--wpbc_cal-range-day-color: #edf3fa;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-range-inset: 15%;
+	--wpbc_cal-approved-day-color: #e2e9f0;
+}
+
+/* Cover the fractional SVG edge only where this stay continues in the same row. */
+.datepick-inline:not(.wpbc_change_over_triangle *) td.check_in_time.wpbc-stay-next .wpbc-diagonal-el {
+	inset-inline-end: -1px;
+}
+
+.datepick-inline a[data-wpbc-changeover-label]::after {
+	--wpbc-change-caption: attr(data-wpbc-changeover-label);
+	--wpbc-caption-wrap: normal;
+	--wpbc-caption-size: clamp(9px, 2.15cqi, 10px);
+}

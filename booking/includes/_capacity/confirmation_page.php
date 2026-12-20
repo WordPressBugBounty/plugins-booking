@@ -118,8 +118,6 @@ function wpbc_do_shortcode__booking_confirm( $attr ){
 		return wpbc_get_preview_for_shortcode( 'booking_confirm', array() );      // FixIn: 9.9.0.39.
 	}
 
-	ob_start();
-
 	$atts = array_change_key_case( (array) $attr, CASE_LOWER );                     // Changes the case of all keys in an array
 
 	$wpbc_atts = shortcode_atts( array(
@@ -134,16 +132,14 @@ function wpbc_do_shortcode__booking_confirm( $attr ){
 	$booking_id  = intval( $booking_resource_id__arr['booking_id'] );
 	$resource_id = intval( $booking_resource_id__arr['resource_id'] );
 
-	if (  empty( $booking_id ) ) {
+	$booking_data = $booking_id > 0 ? wpbc_db_get_booking_details( $booking_id ) : false;
+	if ( ! isset( $booking_data->trash ) || '0' !== (string) $booking_data->trash ) {
 
 		return '<div class="wpbc_after_booking_thank_you_section"><div class="wpbc_ty__container"><div class="wpbc_ty__header"><strong>' . esc_html__('Oops!' ,'booking') . '</strong> '
 		                  . __('We could not find your booking. The link you used may be incorrect or has expired. If you need assistance, please contact our support team.' ,'booking') . '</div></div></div>';
 	} else {
 
-
-		// DB Booking Details
-		$booking_data  = wpbc_db_get_booking_details( $booking_id );      // {... , "form":"text^cost_hint4^\u20ac76.49~text^original_cost_hint4^...","booking_type":"4","remark":"---","cost":"7.65" ... }
-
+		ob_start();
 		// DB Booking Dates
 		$booking_dates = wpbc_db_get_booking_dates(   $booking_id );      // [ {"booking_dates_id":"10236","booking_id":"4195","booking_date":"2023-11-27 18:00:01","approved":"0","type_id":null} ,...]
 
@@ -267,8 +263,19 @@ function wpbc_do_shortcode__booking_confirm( $attr ){
 			//$payment_params['resource_id']         = $payment_params['resource_id'];
 	    }
 
-		// GET PAYMENT FORMS
-		if ( function_exists( 'wpbc_maybe_get_payment_form' ) ) {
+		// A redirected offer already has two priced links. Regenerating it would replace its payment nonce.
+		$params_arr['ty_is_redirect'] = 'message';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only offer authenticated against the booking below.
+		if ( isset( $_GET['wpbc_offer'] ) && $payment_params['is_show_payment_form'] ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The keyed digest binds the rendered offer to this booking.
+			$token = is_string( $_GET['wpbc_offer'] ) ? sanitize_text_field( wp_unslash( $_GET['wpbc_offer'] ) ) : '';
+			$offer = preg_match( '/^[a-f0-9]{64}$/D', $token ) ? get_transient( 'wpbc_offer_' . $token ) : false;
+			if ( ! is_array( $offer ) || ! hash_equals( wpbc_payment_offer_token( $booking_data, $offer ), $token ) ) {
+				ob_end_clean();
+				return '<p>' . esc_html__( 'These payment options have expired or changed. Please contact the booking provider before paying.', 'booking' ) . '</p>';
+			}
+			$params_arr = array_merge( $params_arr, $offer );
+		} elseif ( function_exists( 'wpbc_maybe_get_payment_form' ) ) {
 
 			$response__payment_form__arr = wpbc_maybe_get_payment_form( $payment_params );
 

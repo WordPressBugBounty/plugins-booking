@@ -1,0 +1,32 @@
+/* Tariff | Booking Calendar 2027, design 57. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-stripes.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-vertical-border: 0px;
+	--wpbc-change-gap: 7% 4%;
+	--wpbc-change-radius: 7px;
+	--wpbc_cal-selected-day-color: #23446c;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-header-rule: 1px solid var(--wpbc-line);
+	--wpbc-week-case: uppercase;
+	--wpbc-week-spacing: .045em;
+	--wpbc_cal-text-weekdays-size: clamp(10px, 2.85cqi, 12px);
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 10% 4%;
+	--wpbc-cap-radius: 6px;
+	--wpbc-single-range: "";
+	--wpbc-outline: 1px;
+	--wpbc-range-inset: 6%;
+	--wpbc-range-radius: 6px;
+	--wpbc-end-inset: 0px;
+	--wpbc-book-radius: 6px;
+	--wpbc-number-bg: white;
+	--wpbc-number-pad: 3px;
+	--wpbc-row-rule: inset 0 -1px var(--wpbc-line);
+}

@@ -1,0 +1,96 @@
+/* Arrival | 324 By & from, Circle. Keep Arrow's selection and night
+   stripes. Only the visitor's side of a changeover gets a time. */
+@import url("2027_arrow.css");
+
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el::before {
+	content: none;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) {
+	--wpbc-simple-time-size: clamp(8px, 2.38 * var(--wpbc-silica-unit), 12.5px);
+	--wpbc-simple-time-color: #50637a;
+	--wpbc-simple-edge: 83%;
+	--wpbc-simple-lift: calc(.25 * var(--wpbc-simple-time-size));
+	--wpbc-simple-time-y: calc((var(--wpbc-june-height) - var(--wpbc-simple-line)) / 2 - var(--wpbc-simple-offset));
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time):has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability) {
+	--wpbc-simple-lift: 0px;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.check_out_time {
+	--wpbc-simple-time-color: var(--wpbc-simple-arrival);
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time_date2approve, .check_out_time_date2approve) {
+	--wpbc-simple-time-color: var(--wpbc_cal-pending-text-color);
+}
+
+/* The line stops outside the label. Arrow already mirrors it in RTL. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell:has(a[data-wpbc-changeover-time]) .wpbc-cell-box .wpbc-diagonal-el {
+	background: linear-gradient(115deg,
+		var(--wpbc-june-morning, transparent) calc(100% - var(--wpbc-simple-edge)),
+		transparent calc(100% - var(--wpbc-simple-edge)) var(--wpbc-simple-edge),
+		var(--wpbc-june-afternoon, transparent) var(--wpbc-simple-edge));
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar .date-cell-content > a[data-wpbc-changeover-time] {
+	position: relative;
+	top: calc(-1 * var(--wpbc-simple-lift));
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar .date-cell-content > a[data-wpbc-changeover-time]::after {
+	content: attr(data-wpbc-changeover-time);
+	content: attr(data-wpbc-changeover-time) / attr(data-wpbc-changeover-label);
+	position: absolute;
+	top: calc(50% + var(--wpbc-simple-lift) + var(--wpbc-simple-time-y));
+	transform: translateY(-50%);
+	color: var(--wpbc-simple-time-color);
+	font-size: var(--wpbc-simple-time-size);
+	font-weight: 600;
+	letter-spacing: -.035em;
+	line-height: 1;
+	white-space: nowrap;
+	direction: ltr;
+	pointer-events: none;
+}
+/* Leave room for both minutes and the meridiem. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar a[data-wpbc-changeover-time*=":"][data-wpbc-changeover-time*=" "]::after {
+	scale: .82 1;
+}
+@container wpbc_c__datepick-one-month (width < 396px) {
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) {
+		--wpbc-simple-edge: 94%;
+	}
+	/* All visible months share the same date height. */
+	.bk_calendar_frame .datepick-inline:has(a[data-wpbc-changeover-time]) table.wpbc_calendar {
+		--wpbc-simple-priced-height: min(100 * var(--wpbc-silica-unit) / 7 - 2px, 48px);
+	}
+}
+/* Lift the stripe and time together above the price. On phones leave
+   long times below the circle so they never cross its curved edge. */
+@container wpbc_c__datepick-one-month (width >= 300px) {
+	.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+		--wpbc-simple-offset: clamp(3px, .8 * var(--wpbc-silica-unit), 5px);
+	}
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.datepick-current-day, .datepick-days-cell-over):is(.check_in_time, .check_out_time) {
+		--wpbc-simple-edge: 50%;
+		--wpbc-simple-time-color: var(--wpbc-june-ink);
+		--wpbc-simple-time-y: calc(.5 * var(--wpbc_cal-text-general-size) + .6 * var(--wpbc-simple-time-size) - var(--wpbc-simple-lift));
+	}
+}
+@container wpbc_c__datepick-one-month (width < 300px) {
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar a[data-wpbc-changeover-time*=":"][data-wpbc-changeover-time*=" "]::after {
+		scale: .73 1;
+	}
+	/* A single month can expand just the affected weeks. Side-by-side
+	   months need the same space even when only one shows a time. */
+	.bk_calendar_frame .datepick-inline.datepick-multi:has(a[data-wpbc-changeover-time]) table.wpbc_calendar,
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar tr:has(a[data-wpbc-changeover-time]) {
+		--wpbc-june-row-gap: var(--wpbc-simple-time-gap, 17px);
+	}
+	.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+		--wpbc-simple-time-gap: 29px;
+	}
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar tr:has(a[data-wpbc-changeover-time]) {
+		--wpbc-simple-offset: -8px;
+		--wpbc-simple-price-gap: 12px;
+	}
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) {
+		--wpbc-simple-lift: 0px;
+	}
+}

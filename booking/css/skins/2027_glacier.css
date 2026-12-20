@@ -1,0 +1,11 @@
+/* Glacier | Arrival palette. */
+@import url("2027_arrival_duo.css");
+@import url("../calendar-2027-palettes.css");
+
+:root {
+	--wpbc-palette-approved-tint: #CFECEE;
+	--wpbc_cal-approved-text-color: #1E5F69;
+	--wpbc_cal-pending-day-color: #E9E2F7;
+	--wpbc_cal-pending-text-color: #634E88;
+	--wpbc_cal-selected-day-color: #135365;
+}

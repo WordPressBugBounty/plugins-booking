@@ -1,0 +1,35 @@
+/* Axis | Booking Calendar 2027, design 54. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc_cal-selected-day-color: #183d61;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-year: #14263d;
+	--wpbc-year-weight: 550;
+	--wpbc-week-case: uppercase;
+	--wpbc-week-spacing: .045em;
+	--wpbc_cal-text-weekdays-size: clamp(10px, 2.85cqi, 12px);
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 10px;
+	--wpbc-cap-width: auto;
+	--wpbc-cap-ratio: auto;
+	--wpbc-cap-gap: 14% 8%;
+	--wpbc-cap-radius: 7px;
+	--wpbc-book-radius: 25px;
+	--wpbc_cal-approved-day-color: #dbe5ed;
+	--wpbc_cal-pending-day-color: #f1e2d5;
+}
+
+@container wpbc_c__datepick-one-month (width >= 360px) {
+	.datepick-inline:not(.datepick-rtl) td.check_in_time a[data-wpbc-changeover-time]::after,
+	.datepick-inline.datepick-rtl td.check_out_time a[data-wpbc-changeover-time]::after {
+		content: "\2190\00a0" attr(data-wpbc-changeover-time) / attr(data-wpbc-changeover-label);
+	}
+	.datepick-inline:not(.datepick-rtl) td.check_out_time a[data-wpbc-changeover-time]::after,
+	.datepick-inline.datepick-rtl td.check_in_time a[data-wpbc-changeover-time]::after {
+		content: attr(data-wpbc-changeover-time) "\00a0\2192" / attr(data-wpbc-changeover-label);
+	}
+}

@@ -1,0 +1,25 @@
+/* Facet | Booking Calendar 2027, design 52. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+
+.datepick-inline {
+	--wpbc-single-range: "";
+	--wpbc-change-gap: 9% max(6%, 50% - .41 * var(--wpbc-height));
+	--wpbc-change-radius: 50%;
+	--wpbc_cal-selected-day-color: #2152a5;
+	--wpbc-nav: flex-end;
+	--wpbc-heading: flex-start;
+	--wpbc-heading-padding: 0 72px 0 0;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-end-inset: 0px;
+	--wpbc-outline: 1px;
+	--wpbc-range-radius: 10px;
+	--wpbc-cap-width: min(76%, .74 * var(--wpbc-height));
+	--wpbc-book-radius: 8px;
+}
+
+/* Keep the bottom corners behind the price or capacity label. */
+.datepick-inline td:has(.date-content-bottom > span) {
+	--wpbc-cap-width: min(90%, .78 * var(--wpbc-height));
+	--wpbc-cap-radius: 30%;
+}

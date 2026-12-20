@@ -1,0 +1,29 @@
+/* Use one month-wide pattern per week. Each cell shows its own slice,
+ * including the border area, so fractional day widths do not reset the
+ * stripes. The check-in layer starts halfway across its date. */
+.datepick-inline td:nth-child(2) { --wpbc-stripe-column: 1; }
+.datepick-inline td:nth-child(3) { --wpbc-stripe-column: 2; }
+.datepick-inline td:nth-child(4) { --wpbc-stripe-column: 3; }
+.datepick-inline td:nth-child(5) { --wpbc-stripe-column: 4; }
+.datepick-inline td:nth-child(6) { --wpbc-stripe-column: 5; }
+.datepick-inline td:nth-child(7) { --wpbc-stripe-column: 6; }
+.datepick-inline.datepick-rtl {
+	--wpbc-stripe-origin: right;
+}
+.datepick-inline .wpbc-co-in {
+	--wpbc-stripe-half: .5;
+}
+.datepick-inline :is(td.full_day_booking, .wpbc-co-out, .wpbc-co-in) {
+	--wpbc-hatching: repeating-linear-gradient(
+		var(--wpbc-stripe-angle, var(--wpbc-direction)),
+		var(--wpbc-stripe) 0 var(--wpbc-stripe-width, 1.6px),
+		transparent var(--wpbc-stripe-width, 1.6px) 5px
+	);
+	--wpbc-book-bg: var(--wpbc-hatching);
+}
+@supports (width: 1cqi) {
+	.bk_calendar_frame .datepick-inline :is(td.full_day_booking, .wpbc-co-out, .wpbc-co-in) {
+		--wpbc-stripe-offset: calc((var(--wpbc-stripe-column, 0) + var(--wpbc-stripe-half, 0)) * -100cqi / 7);
+		--wpbc-book-bg: var(--wpbc-hatching) var(--wpbc-stripe-origin, left) var(--wpbc-stripe-offset) top 0 / 100cqi 100% no-repeat border-box;
+	}
+}

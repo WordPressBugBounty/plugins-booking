@@ -420,7 +420,7 @@ function wpbc_booking_activate() {
 	// -----------------------------------------------------------------------------------------------------------------
     // Options
 	// -----------------------------------------------------------------------------------------------------------------
-	$default_options_to_add = wpbc_get_default_options();
+	$default_options_to_add = wpbc_get_default_options( '', false, $is_new_install );
 	// Existing installations retain their saved value; add_bk_option() never overwrites it during upgrades.
 	if ( $is_new_install ) {
 		$default_options_to_add['booking_form_accent_enabled'] = 'On';
@@ -685,6 +685,52 @@ function wpbc_booking_activate() {
 }
 add_bk_action( 'wpbc_activation',  'wpbc_booking_activate' );
 
+/**
+ * Choose a bundled calendar skin without reading or changing the saved setting.
+ *
+ * @param bool   $is_new_install Whether core detected a genuinely new installation.
+ * @param string $demo_edition   Managed demo edition from wpbc_get_version_type__and_mu(),
+ *                               or an empty string for a customer site.
+ * @return string Plugin-relative stylesheet path.
+ */
+function wpbc_activation__get_default_calendar_skin( $is_new_install, $demo_edition ) {
+	if ( '' === $demo_edition ) {
+		// Keep the historical missing-option fallback on existing customer sites.
+		return $is_new_install ? '/css/skins/2027_veil.css' : '/css/skins/25_5__square_1.css';
+	}
+
+	$demo_skins = array(
+		'personal'  => '/css/skins/2027_quote.css',
+		'biz_s'     => '/css/skins/2027_reed.css',
+		'biz_m'     => '/css/skins/2027_wedge.css',
+		'biz_l'     => '/css/skins/2027_veil.css',
+		'multiuser' => '/css/skins/2027_arrival.css',
+	);
+
+	// Free demos and unrecognized demo editions keep Veil.
+	return isset( $demo_skins[ $demo_edition ] ) ? $demo_skins[ $demo_edition ] : '/css/skins/2027_veil.css';
+}
+
+/**
+ * Restore the edition's calendar skin when a managed live demo is reinitialized.
+ *
+ * Both core and standalone Pro activation dispatch this action. Use the option
+ * wrapper so MultiUser demo activation writes to the active owner.
+ *
+ * @return void
+ */
+function wpbc_activation__restore_demo_calendar_skin() {
+	if ( ! wpbc_is_this_demo() ) {
+		return;
+	}
+
+	$skin = wpbc_get_default_options( 'booking_skin' );
+	if ( false !== $skin ) {
+		update_bk_option( 'booking_skin', $skin );
+	}
+}
+add_bk_action( 'wpbc_other_versions_activation', 'wpbc_activation__restore_demo_calendar_skin' );
+
 
 /**
  * Determine whether the commercial registration data must survive full data removal.
@@ -836,15 +882,15 @@ add_bk_action( 'wpbc_deactivation',  'wpbc_booking_deactivate' );
 
 
 /**
- * Default Options
+ * Get the registered option defaults or the MultiUser cleanup list.
  *
- * Exmaple of getting options for deleting in MU:
+ * @param string $option_name                      Optional name of a single default to return.
+ * @param bool   $is_get_multiuser_general_options Return the MultiUser cleanup list instead of defaults.
+ * @param bool   $is_new_install                   First-install state captured before core activation creates tables.
  *
- * $option_name = '';
- * $is_get_multiuser_general_options = true;
- * $options_for_delete = wpbc_get_default_options( $option_name, $is_get_multiuser_general_options );
+ * @return mixed Default value, false for an unknown name, or the requested array.
  */
-function wpbc_get_default_options( $option_name = '', $is_get_multiuser_general_options = false ) {
+function wpbc_get_default_options( $option_name = '', $is_get_multiuser_general_options = false, $is_new_install = false ) {
         
     $is_demo         = wpbc_is_this_demo();
     $is_free_version = ! class_exists( 'wpdev_bk_personal' );
@@ -866,8 +912,8 @@ function wpbc_get_default_options( $option_name = '', $is_get_multiuser_general_
 
     $default_options['booking_admin_cal_count'] = ($is_demo) ? '3' : '2';       
  $mu_option4delete[]='booking_admin_cal_count';                                 // $multiuser_general_option[] = implode( '', array_keys( array_slice( $default_options, -1 ) ) );
-    $default_options['booking_skin'] = '/css/skins/25_5__square_1.css';           // FixIn: 10.11.4.2.
- $mu_option4delete[]='booking_skin';
+	$default_options['booking_skin'] = wpbc_activation__get_default_calendar_skin( $is_new_install, $is_demo ? wpbc_get_version_type__and_mu() : '' );
+	$mu_option4delete[] = 'booking_skin';
 	// FixIn: 9.6.3.5.
     $default_options['booking_listing_default_view_mode'] = 'vm_booking_listing';	// 'vm_calendar';		// FixIn: 9.6.3.5.
  $mu_option4delete[]='booking_listing_default_view_mode';

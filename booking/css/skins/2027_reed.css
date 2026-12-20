@@ -1,0 +1,18 @@
+/* Reed | Booking Calendar 2027, design 41. */
+@import url("../calendar-2027-minimal.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-stripes.css");
+@import url("../calendar-2027-vertical.css");
+
+.datepick-inline {
+	--wpbc-stripe-angle: 90deg;
+	--wpbc-stripe-width: 2px;
+	--wpbc-change-gap: 9% max(6%, 50% - .41 * var(--wpbc-height));
+	--wpbc-change-radius: 50%;
+	--wpbc-change-line: 1px;
+	--wpbc_cal-selected-day-color: #2152a5;
+	--wpbc-nav-border: 1px solid var(--wpbc-line);
+	--wpbc-year: #14263d;
+	--wpbc-year-weight: 550;
+	--wpbc-book-radius: 35px;
+}

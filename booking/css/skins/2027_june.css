@@ -1,0 +1,538 @@
+/* June | Booking Calendar 2027. Calendar skins are loaded directly after calendar.css. */
+@import url("24_9__light.css");
+@import url("../calendar-2027-slots.css");
+@import url("../calendar-2027-popup.css");
+
+:root {
+	--wpbc_cal-day-cell-border-radius: 10px;
+	--wpbc_cal-day-cell-border-width: 0px;
+	--wpbc_cal-day-cells-padding: 0px;
+	--wpbc_cal-day-bg-color-opacity: 100%;
+	--wpbc_cal-selected-day-bg-color-opacity: 100%;
+	--wpbc_cal-text-general-size: clamp(13px, 4.8cqi, 17px);
+	--wpbc_cal-text-header-size: clamp(16px, 5.5cqi, 21px);
+	--wpbc_cal-text-weekdays-size: clamp(10px, 3.5cqi, 13px);
+	--wpbc_cal-text-cost-size: clamp(8px, 2.85cqi, 12px);
+	--wpbc_cal-main-background-color: #fff;
+	--wpbc_cal-header-text-color: #182944;
+	--wpbc_cal-text-prev-next-links-color: #485d78;
+	--wpbc_cal-text-weekdays-color: #5c6d86;
+	--wpbc_cal-available-day-color: #fff;
+	--wpbc_cal-available-text-color: #182944;
+	--wpbc_cal-unavailable-day-color: #eef0f4;
+	--wpbc_cal-unavailable-text-color: #54647e;
+	--wpbc_cal-approved-day-color: #f9e6e5;
+	--wpbc_cal-approved-text-color: #763a3c;
+	--wpbc_cal-pending-day-color: #f7e9cd;
+	--wpbc_cal-pending-text-color: #7f5e1d;
+	--wpbc_cal-timespartly-day-color: #fff;
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-available-text-color);
+	--wpbc_cal-selected-day-color: #3a506e;
+	--wpbc_cal-selected-text-color: #fff;
+	--wpbc_cal-range-day-color: #edf3fc;
+	--wpbc_cal-range-text-color: #3a506e;
+	--wpbc_cal-hover-day-color: #edf3fc;
+	--wpbc_cal-hover-text-color: #3a506e;
+	--wpbc-june-approved-line: #d85a51;
+	--wpbc-june-pending-line: #d79513;
+}
+
+.datepick-inline:is(.bk_calendar_frame *, .block_hints *, [id="datepick-div"]) {
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) {
+	box-sizing: border-box;
+	/* The popup's containing block is the page, not the month. */
+	padding: clamp(8px, var(--wpbc-popup-width, 100%) * .0325, 18px);
+	border-radius: 16px;
+	box-shadow: 0 0 0 1px #192c4510, 0 3px 9px #19345604;
+}
+.bk_calendar_frame .datepick-inline.datepick-multi {
+	padding-inline: 0;
+	align-items: flex-start;
+}
+.bk_calendar_frame .datepick-multi .datepick-one-month {
+	padding: 0 clamp(8px, 2cqi, 20px) 12px;
+}
+
+/* Match the parent skin's .booking_form_div typography outside the form. */
+#datepick-div.datepick-inline,
+#datepick-div.datepick-inline :is(.datepick-one-month, .datepick-header) {
+	font-size: var(--wpbc_cal-text-general-size);
+}
+
+/* The picker swaps the links for RTL and may leave one wrapper empty. */
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links {
+	direction: ltr;
+	justify-content: flex-end;
+	gap: 3px;
+	box-sizing: border-box;
+	position: relative;
+	z-index: 2;
+	pointer-events: none;
+}
+.bk_calendar_frame .datepick-multi .calendar-links {
+	padding-inline: clamp(8px, 2cqi, 20px);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links :is(.datepick-prev, .datepick-next) {
+	flex: 0 0 38px;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links :is(.datepick-prev, .datepick-next) a {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	pointer-events: auto;
+	border-radius: 50%;
+	font-size: 0;
+	line-height: 1;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links a::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border: solid currentColor;
+	border-width: 1.5px 1.5px 0 0;
+	transform: rotate(45deg);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links > :first-child a::before {
+	transform: rotate(-135deg);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .calendar-links a:hover {
+	background: var(--wpbc_cal-hover-day-color);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) a:focus-visible {
+	outline: 2px solid currentColor !important;
+	outline-offset: -2px;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .datepick-one-month .datepick-header {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	flex-wrap: wrap;
+	box-sizing: border-box;
+	padding: 0 82px 0 0;
+	margin: 0 0 1cqi;
+	min-height: 40px;
+	line-height: 1.25;
+	font-weight: 600;
+	letter-spacing: -.025em;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]).datepick-rtl .datepick-one-month .datepick-header {
+	justify-content: flex-end;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .datepick-header span {
+	line-height: 1.25;
+	font-weight: inherit;
+	overflow-wrap: anywhere;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) .datepick-header span + span {
+	color: var(--wpbc_cal-text-weekdays-color);
+	font-weight: 400;
+}
+.datepick-inline table.wpbc_calendar {
+	table-layout: fixed;
+	border-spacing: 0;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar .datepick-title-row th {
+	font-weight: 500;
+	line-height: 2.5;
+	text-transform: none;
+	color: var(--wpbc_cal-text-weekdays-color);
+}
+
+/* Measure the seven columns inside each month. Keep a little extra height
+   for prices on phones. The shortcode can still cap the cell's max-height. */
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar {
+	--wpbc-june-row-gap: 4px;
+	--wpbc-june-band-height: calc(100% - var(--wpbc-june-row-gap));
+	--wpbc-june-band-left: linear-gradient(to left, transparent 50%, var(--wpbc_cal-range-day-color) 50%);
+	--wpbc-june-band-right: linear-gradient(to right, transparent 50%, var(--wpbc_cal-range-day-color) 50%);
+	--wpbc-june-end-radius: 50%;
+	--wpbc-june-height: clamp(36px, 100cqi / 7 - var(--wpbc-june-row-gap), 60px);
+	--wpbc-june-label-gap: clamp(1px, 1.5cqi - 3px, 3px);
+}
+.bk_calendar_frame .datepick-inline:has(.date-content-bottom:not(:empty)) table.wpbc_calendar {
+	--wpbc-june-height: clamp(40px, 100cqi / 7 - 2px, 64px);
+	--wpbc-june-end-radius: clamp(6px, 2.5cqi, 12px);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar td.datepick-days-cell .wpbc-cell-box {
+	width: calc(100% - 2px);
+	height: var(--wpbc-june-height);
+	aspect-ratio: auto;
+	margin: calc(var(--wpbc-june-row-gap) / 2) auto;
+	box-sizing: border-box;
+}
+
+/* Equal space above and below keeps the date on the cell's centerline.
+   The picker omits prices on disabled days, so neither band sizes to its text. */
+.datepick-inline table.wpbc_calendar .datepick-days-cell .date-cell-content {
+	position: relative;
+	flex: 1 1 0;
+	height: auto;
+	min-height: 0;
+	font-weight: var(--wpbc-june-preview-weight, 500);
+	z-index: 1;
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell .date-cell-content > :is(a, span) {
+	flex: none;
+	color: var(--wpbc-june-ink, var(--wpbc_cal-available-text-color));
+	font-weight: inherit;
+	font-size: var(--wpbc_cal-text-general-size);
+	line-height: 1;
+	text-decoration: none;
+}
+.datepick-inline table.wpbc_calendar .date-cell-content :is(.date-content-top, .date-content-bottom) {
+	flex: 1 1 0;
+	min-height: 0;
+	justify-content: flex-start;
+	color: var(--wpbc-june-hint-ink, var(--wpbc_cal-text-weekdays-color));
+}
+.datepick-inline table.wpbc_calendar .date-cell-content .date-content-bottom > span {
+	margin-top: var(--wpbc-june-label-gap);
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell .date-content-bottom span {
+	flex: none;
+	max-width: 100%;
+	font-size: var(--wpbc_cal-text-cost-size);
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: -.025em;
+	color: inherit;
+	white-space: nowrap;
+}
+
+/* When both hints are present, keep the price below and move capacity
+   above. Reserve the leading half of the upper band for time-slot dots. */
+.bk_calendar_frame .date-cell-content .wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability {
+	position: absolute;
+	inset-inline: 0;
+	bottom: calc(100% + var(--wpbc_cal-text-general-size) + var(--wpbc-june-label-gap));
+}
+.bk_calendar_frame .date-cell-content:has(.wpbc_time_dots) .wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability {
+	inset-inline-start: 50%;
+	--wpbc-june-label-width: 0px;
+}
+.bk_calendar_frame .date-cell-content:has(.wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability) .date-content-top {
+	width: 50%;
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell .date-content-bottom .wpbc_in_date_hint__availability_title {
+	display: block;
+	flex: 0 1 auto;
+	max-width: var(--wpbc-june-label-width, 100%);
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Keep the label accessible when only the capacity number fits. */
+@container wpbc_c__datepick-one-month (width < 350px) {
+	.datepick-inline .wpbc_in_date_hint__availability {
+		--wpbc-june-label-width: 0px;
+	}
+}
+@container wpbc_c__datepick-one-month (width < 280px) {
+	:is(.bk_calendar_frame, [id="datepick-div"]) .datepick-one-month .datepick-header {
+		--wpbc_cal-text-header-size: 15px;
+	}
+	/* Leave room for currency and decimals in narrow columns. */
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar {
+		--wpbc-june-price-scale: .92;
+	}
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar .date-content-bottom .wpbc_in_date_hint__cost {
+		scale: var(--wpbc-june-price-scale) 1;
+	}
+}
+@container wpbc_c__datepick-one-month (width < 255px) {
+	.bk_calendar_frame .datepick-inline table.wpbc_calendar {
+		--wpbc-june-price-scale: .8;
+	}
+}
+
+/* Non-bookable dates alone have a strike. Bookings retain their own symbols. */
+.datepick-inline td.datepick-unselectable {
+	--wpbc-june-ink: var(--wpbc_cal-unavailable-text-color);
+}
+.datepick-inline table.wpbc_calendar td.datepick-unselectable:not(.date_approved, .date2approve, .check_in_time, .check_out_time) .date-cell-content > span {
+	text-decoration: line-through;
+}
+.datepick-inline td.datepick-other-month {
+	--wpbc_cal-unavailable-day-color: transparent;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.times_clock.datepick-unselectable .wpbc-cell-box {
+	background: var(--wpbc_cal-unavailable-day-color);
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.times_clock.datepick-unselectable .date-cell-content > span {
+	text-decoration: line-through;
+}
+.datepick-inline td.date_approved:not(.timespartly) {
+	--wpbc-june-ink: var(--wpbc_cal-approved-text-color);
+}
+.datepick-inline td.date2approve:not(.timespartly) {
+	--wpbc-june-ink: var(--wpbc_cal-pending-text-color);
+}
+.datepick-inline td.datepick-today .date-cell-content > :is(a, span)::before {
+	content: "";
+	position: absolute;
+	top: -6px;
+	inset-inline-end: 10%;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.datepick-inline td.datepick-today .date-cell-content:has(.wpbc_time_dots, .wpbc_in_date_hint__cost + .wpbc_in_date_hint__availability) > a::before {
+	top: 50%;
+	transform: translateY(-50%);
+	inset-inline-end: 3%;
+}
+
+/* The stock picker prints one row of middle dots, without per-slot status. */
+.datepick-inline table.wpbc_calendar .timespartly .date-content-top .wpbc_time_dots {
+	color: var(--wpbc-june-dot, var(--wpbc-june-slot-color, var(--wpbc_cal-text-weekdays-color)));
+}
+.datepick-inline td.times_clock.date_approved:not(.date2approve) {
+	--wpbc-june-slot-color: var(--wpbc_cal-approved-text-color);
+	--wpbc-june-slot-edge: var(--wpbc_cal-approved-day-color);
+}
+.datepick-inline td.times_clock.date2approve:not(.date_approved) {
+	--wpbc-june-slot-color: var(--wpbc_cal-pending-text-color);
+	--wpbc-june-slot-edge: var(--wpbc_cal-pending-day-color);
+}
+
+.datepick-inline td.datepick-days-cell-over:not(.datepick-unselectable),
+.datepick-inline td.datepick-days-cell:not(.datepick-current-day):has(a:focus-visible) {
+	--wpbc-june-ink: var(--wpbc_cal-hover-text-color);
+	--wpbc-june-free: var(--wpbc_cal-hover-day-color);
+}
+.datepick-inline td.datepick-days-cell-over:not(.datepick-unselectable, .datepick-current-day) .wpbc-cell-box {
+	outline: 1px solid var(--wpbc_cal-selected-day-color);
+	outline-offset: -1px;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) td.datepick-current-day {
+	--wpbc-june-ink: var(--wpbc_cal-selected-text-color);
+	--wpbc-june-hint-ink: var(--wpbc_cal-selected-text-color);
+	--wpbc-june-dot: var(--wpbc_cal-selected-text-color);
+	--wpbc_cal-timespartly-text-color: var(--wpbc_cal-selected-text-color);
+	--wpbc_cal-day-cell-border-radius: var(--wpbc-june-end-radius);
+	opacity: 1 !important;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) td.datepick-current-day .date-cell-content {
+	font-weight: 700;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell.times_clock.datepick-current-day .date-cell-content > a {
+	color: var(--wpbc_cal-selected-text-color);
+}
+/* In multiple selection only the first and last dates get endpoint classes.
+   Keep isolated picks as buttons. A range redraw can drop the inline
+   opacity, so also check neighboring dates across week boundaries. */
+.bk_calendar_frame .datepick-inline td.datepick-current-day:not(.selected_check_in_out):is([style*="opacity"], :has(+ .datepick-current-day)),
+.bk_calendar_frame .datepick-inline .datepick-current-day + td.datepick-current-day:not(.selected_check_in_out),
+.bk_calendar_frame .datepick-inline tr:has(> .datepick-current-day:last-child) + tr > td.datepick-current-day:first-child:not(.selected_check_in_out),
+.bk_calendar_frame .datepick-inline tr:has(+ tr > .datepick-current-day:first-child) > td.datepick-current-day:last-child:not(.selected_check_in_out) {
+	--wpbc_cal-selected-day-color: var(--wpbc_cal-range-day-color);
+	--wpbc_cal-selected-text-color: var(--wpbc_cal-range-text-color);
+	--wpbc_cal-day-cell-border-radius: 0px;
+	--wpbc-june-selected-width: 100%;
+	--wpbc-june-selected-fill: var(--wpbc-june-middle-fill, none);
+	--wpbc-june-selected-background: var(--wpbc-june-middle-background, var(--wpbc_cal-range-day-color));
+	--wpbc-june-selected-shadow: none;
+	--wpbc-june-end-price-scale: var(--wpbc-june-price-scale, 1);
+}
+/* Only join neighbors in the same state. A single hover next to a
+   completed range must leave its endpoints alone. */
+.bk_calendar_frame .datepick-inline td.datepick-current-day:has(+ .datepick-current-day),
+.bk_calendar_frame .datepick-inline td.datepick-days-cell-over:has(+ .datepick-days-cell-over) {
+	--wpbc-june-band: var(--wpbc-june-band-right);
+}
+.bk_calendar_frame .datepick-inline .datepick-days-cell-over + td.datepick-days-cell-over:not(.datepick-current-day),
+.bk_calendar_frame .datepick-inline .datepick-current-day + td.datepick-current-day {
+	--wpbc-june-band: var(--wpbc-june-band-left);
+}
+.bk_calendar_frame .datepick-rtl td.datepick-current-day:has(+ .datepick-current-day),
+.bk_calendar_frame .datepick-rtl td.datepick-days-cell-over:has(+ .datepick-days-cell-over) {
+	--wpbc-june-band: var(--wpbc-june-band-left);
+}
+.bk_calendar_frame .datepick-rtl .datepick-days-cell-over + td.datepick-days-cell-over:not(.datepick-current-day),
+.bk_calendar_frame .datepick-rtl .datepick-current-day + td.datepick-current-day {
+	--wpbc-june-band: var(--wpbc-june-band-right);
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar td.datepick-current-day:not(.check_in_time, .check_out_time) {
+	border-radius: 0;
+	/* calendar.css resets all table cell backgrounds with !important. */
+	background: var(--wpbc-june-selected-fill, var(--wpbc-june-band, none)) center / 100% var(--wpbc-june-band-height) no-repeat !important;
+}
+.datepick-inline:is(.bk_calendar_frame *, [id="datepick-div"]) table.wpbc_calendar td.datepick-current-day:not(.check_in_time, .check_out_time) .wpbc-cell-box {
+	width: var(--wpbc-june-selected-width, min(100% - 2px, var(--wpbc-june-height)));
+	background: var(--wpbc-june-selected-background, var(--wpbc_cal-selected-day-color));
+	box-shadow: var(--wpbc-june-selected-shadow, var(--wpbc-june-end-shadow, none));
+}
+
+/* Fixed and anchored previews both highlight the proposed dates. Require
+   a second highlight, even when the dates straddle a week or month. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell-over:not(.datepick-current-day, .datepick-unselectable, .check_in_time, .check_out_time):is(
+	.datepick-days-cell-over + td, :has(+ .datepick-days-cell-over),
+	tr:has(~ tr .datepick-days-cell-over) td, tr:has(.datepick-days-cell-over) ~ tr td,
+	.datepick-one-month:has(~ .datepick-one-month .datepick-days-cell-over) td,
+	.datepick-one-month:has(.datepick-days-cell-over) ~ .datepick-one-month td
+) {
+	--wpbc-june-ink: var(--wpbc-june-preview-ink, var(--wpbc_cal-range-text-color));
+	--wpbc-june-hint-ink: var(--wpbc-june-ink);
+	--wpbc-june-dot: var(--wpbc-june-ink);
+	--wpbc_cal-hover-text-color: var(--wpbc-june-ink);
+	border-radius: 0;
+	background: var(--wpbc-june-preview-fill, var(--wpbc-june-middle-fill, none)) center / 100% var(--wpbc-june-band-height) no-repeat !important;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell-over:not(.datepick-current-day, .datepick-unselectable):is(
+	.datepick-days-cell-over + td, :has(+ .datepick-days-cell-over),
+	tr:has(~ tr .datepick-days-cell-over) td, tr:has(.datepick-days-cell-over) ~ tr td,
+	.datepick-one-month:has(~ .datepick-one-month .datepick-days-cell-over) td,
+	.datepick-one-month:has(.datepick-days-cell-over) ~ .datepick-one-month td
+) .wpbc-cell-box {
+	--wpbc-june-preview-weight: 700;
+	width: var(--wpbc-june-preview-width, 100%);
+	border-radius: var(--wpbc-june-preview-radius, 0);
+	background: var(--wpbc-june-preview-background, var(--wpbc-june-middle-background, var(--wpbc_cal-range-day-color)));
+	box-shadow: var(--wpbc-june-preview-shadow, none);
+	outline: none;
+	/* Changeovers keep their full-width diagonal over this box. */
+	--wpbc-june-free: var(--wpbc-june-changeover-fill, var(--wpbc_cal-range-day-color));
+	--wpbc-june-changeover-shadow: inset 0 -2px var(--wpbc_cal-range-text-color);
+}
+
+/* Only the outer dates get caps. The half-band stops at row breaks. */
+.bk_calendar_frame .datepick-inline td.datepick-days-cell-over:not(.datepick-current-day, .datepick-unselectable, .check_in_time, .check_out_time):is(
+	:not(
+		.datepick-days-cell-over ~ td,
+		tr:has(.datepick-days-cell-over) ~ tr td,
+		.datepick-one-month:has(.datepick-days-cell-over) ~ .datepick-one-month td
+	),
+	:not(
+		:has(~ .datepick-days-cell-over),
+		tr:has(~ tr .datepick-days-cell-over) td,
+		.datepick-one-month:has(~ .datepick-one-month .datepick-days-cell-over) td
+	)
+) {
+	--wpbc-june-preview-fill: var(--wpbc-june-band, none);
+	--wpbc-june-preview-width: min(100% - 2px, var(--wpbc-june-height));
+	--wpbc-june-preview-radius: var(--wpbc-june-end-radius);
+	--wpbc-june-preview-background: var(--wpbc_cal-selected-day-color);
+	--wpbc-june-preview-ink: var(--wpbc_cal-selected-text-color);
+	--wpbc-june-preview-shadow: var(--wpbc-june-end-shadow, none);
+	--wpbc-june-preview-price-scale: var(--wpbc-june-end-price-scale, 1);
+}
+
+/* Join a timed endpoint to the full days in this row. Retain the outline
+   when the calendar is configured to show slots on a plain background. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.times_clock:where(
+	:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over)
+):where(
+	.full_day_booking.datepick-unselectable + td,
+	:has(+ .full_day_booking.datepick-unselectable)
+) .wpbc-cell-box {
+	width: 100%;
+	border-radius: var(--wpbc-june-slot-radius, var(--wpbc_cal-day-cell-border-radius));
+	box-shadow: inset 0 0 0 1px var(--wpbc-june-slot-edge, var(--wpbc_cal-unavailable-day-color));
+}
+
+/* Round only the outer edges of consecutive bookings. Keep the seam
+   flush with a neighboring changeover, including in a right-to-left week. */
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.full_day_booking:not(.datepick-current-day) .wpbc-cell-box {
+	width: 100%;
+}
+.bk_calendar_frame .full_day_booking.datepick-unselectable + td.times_clock:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box,
+.bk_calendar_frame .times_clock:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over) + td.full_day_booking.datepick-unselectable .wpbc-cell-box,
+.bk_calendar_frame .datepick-inline table.wpbc_calendar :is(.full_day_booking, .check_in_time) + td.full_day_booking:not(.datepick-current-day) .wpbc-cell-box {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+.bk_calendar_frame td.times_clock:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over):has(+ .full_day_booking.datepick-unselectable) .wpbc-cell-box,
+.bk_calendar_frame td.full_day_booking.datepick-unselectable:has(+ .times_clock:not(.datepick-unselectable, .datepick-current-day, .datepick-days-cell-over)) .wpbc-cell-box,
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.full_day_booking:not(.datepick-current-day):has(+ :is(.full_day_booking, .check_out_time)) .wpbc-cell-box {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+/* Use the picker's existing diagonal layer for both halves. A departing
+   booking occupies the morning. An arriving booking occupies the afternoon.
+   The two statuses can be different and neither depends on the other. */
+.wpbc_change_over_triangle {
+	--wpbc-june-split: to bottom right;
+}
+.datepick-inline.datepick-rtl {
+	--wpbc-june-split: to left;
+}
+.wpbc_change_over_triangle .datepick-inline.datepick-rtl {
+	--wpbc-june-split: to bottom left;
+}
+.datepick-inline td.check_out_time_date_approved {
+	--wpbc-june-morning: var(--wpbc_cal-approved-day-color);
+	--wpbc-june-seam: var(--wpbc-june-approved-line);
+}
+.datepick-inline td.check_in_time_date_approved {
+	--wpbc-june-afternoon: var(--wpbc_cal-approved-day-color);
+	--wpbc-june-seam: var(--wpbc-june-approved-line);
+}
+.datepick-inline td.check_out_time_date2approve {
+	--wpbc-june-morning: var(--wpbc_cal-pending-day-color);
+	--wpbc-june-seam: var(--wpbc-june-pending-line);
+}
+.datepick-inline td.check_in_time_date2approve {
+	--wpbc-june-afternoon: var(--wpbc_cal-pending-day-color);
+	--wpbc-june-seam: var(--wpbc-june-pending-line);
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time) {
+	--wpbc-june-ink: var(--wpbc_cal-available-text-color);
+	--wpbc-june-hint-ink: var(--wpbc_cal-text-weekdays-color);
+	font-weight: 400;
+}
+.bk_calendar_frame .datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time) .wpbc-cell-box {
+	width: 100%;
+	border-radius: 0;
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time) .wpbc-diagonal-el {
+	--wpbc-june-empty: var(--wpbc-june-free, var(--wpbc_cal-available-day-color));
+	box-shadow: var(--wpbc-june-changeover-shadow, none);
+	background: linear-gradient(var(--wpbc-june-split, to right),
+		var(--wpbc-june-morning, var(--wpbc-june-empty)) calc(50% - 1px),
+		var(--wpbc-june-seam, var(--wpbc-june-empty)) 50%,
+		var(--wpbc-june-afternoon, var(--wpbc-june-empty)) calc(50% + 1px));
+}
+.datepick-inline table.wpbc_calendar td:is(.check_in_time, .check_out_time) .wpbc-diagonal-el svg {
+	display: none;
+}
+.bk_calendar_frame .datepick-inline .datepick-one-month table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time):is(.datepick-current-day, .datepick-days-cell-over) .wpbc-cell-box .wpbc-diagonal-el {
+	display: block;
+}
+.bk_calendar_frame .datepick-inline td.datepick-current-day:is(.check_in_time, .check_out_time) .wpbc-diagonal-el {
+	--wpbc-june-free: var(--wpbc-june-changeover-fill, var(--wpbc_cal-range-day-color));
+	--wpbc-june-changeover-shadow: inset 0 -2px var(--wpbc_cal-range-text-color);
+}
+.datepick-inline td:is(.check_in_time, .check_out_time) .date-cell-content {
+	text-shadow: 0 0 2px white, 0 0 4px white;
+}
+.datepick-inline table.wpbc_calendar td.datepick-days-cell:is(.check_in_time, .check_out_time) .date-cell-content > :is(a, span) {
+	font-weight: inherit;
+	text-shadow: inherit;
+}
+/* The legend sits outside the month container. Its labels must not scale
+   with the width of the whole settings page. */
+.block_hints.datepick {
+	--wpbc_cal-text-general-size: 13px;
+	--wpbc_cal_legend-day-cell-height: 34px;
+	--wpbc_cal_legend-day-cell-width: var(--wpbc_cal_legend-day-cell-height);
+	--wpbc_cal_legend-day-cell-font-size: 13px;
+}
+.block_hints.datepick .wpdev_hint_with_text .block_text {
+	color: var(--wpbc_cal-text-weekdays-color);
+	line-height: 1.4;
+}
+.block_hints.datepick .wpdev_hint_with_text .datepick-inline {
+	margin-top: 0;
+}
+.block_hints .datepick-inline .date_available:not(.timespartly) .wpbc-cell-box {
+	box-shadow: inset 0 0 0 1px #dbe1ea;
+}
