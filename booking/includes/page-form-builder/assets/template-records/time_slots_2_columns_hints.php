@@ -184,7 +184,7 @@ $wpbc_time_slots_2_columns_hints_left_section = $wpbc_time_slots_2_columns_hints
 		$wpbc_time_slots_2_columns_hints_column(
 			'100%',
 			array(
-				$wpbc_time_slots_2_columns_hints_static_text( 'static_text-2', 'Select a date', 'div',  true ),
+				$wpbc_time_slots_2_columns_hints_static_text( 'static_text-2', 'Select a date', 'div', true ),
 				$wpbc_time_slots_2_columns_hints_static_text( 'static_text-14g-2', 'Choose a date for your booking.', 'small' ),
 				$wpbc_time_slots_2_columns_hints_field(
 					'calendar',

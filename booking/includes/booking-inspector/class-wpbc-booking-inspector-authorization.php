@@ -104,7 +104,18 @@ final class WPBC_Booking_Inspector_Authorization {
 		$effective_resource_ids = isset( $booking['effective_resource_ids'] ) && is_array( $booking['effective_resource_ids'] )
 			? array_values( array_unique( array_filter( array_map( 'absint', $booking['effective_resource_ids'] ) ) ) )
 			: array();
-		$authorized_resource_ids = $this->resource_repository->get_authorized_resource_ids( $effective_resource_ids );
+		// Every date may use a child. Authorize the primary Resource too, without
+		// adding an artificial allocation to the schedule returned to callers.
+		$primary_resource_id = isset( $booking['booking_type'] ) ? absint( $booking['booking_type'] ) : 0;
+		if ( ! $primary_resource_id || empty( $effective_resource_ids ) ) {
+			return $this->get_not_found_error();
+		}
+		$required_resource_ids = $effective_resource_ids;
+		if ( ! in_array( $primary_resource_id, $required_resource_ids, true ) ) {
+			$required_resource_ids[] = $primary_resource_id;
+		}
+		sort( $required_resource_ids, SORT_NUMERIC );
+		$authorized_resource_ids = $this->resource_repository->get_authorized_resource_ids( $required_resource_ids );
 		if ( is_wp_error( $authorized_resource_ids ) ) {
 			return $authorized_resource_ids;
 		}
@@ -112,7 +123,7 @@ final class WPBC_Booking_Inspector_Authorization {
 		sort( $effective_resource_ids, SORT_NUMERIC );
 		$authorized_resource_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $authorized_resource_ids ) ) ) );
 		sort( $authorized_resource_ids, SORT_NUMERIC );
-		if ( empty( $effective_resource_ids ) || $effective_resource_ids !== $authorized_resource_ids ) {
+		if ( $required_resource_ids !== $authorized_resource_ids ) {
 			return $this->get_not_found_error();
 		}
 

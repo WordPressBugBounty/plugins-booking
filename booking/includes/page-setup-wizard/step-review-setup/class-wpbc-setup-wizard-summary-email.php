@@ -24,7 +24,7 @@ final class WPBC_Setup_Wizard_Summary_Email {
 	const MAX_EXPANDED_DAYS_OFF_ITEMS = 5;
 
 	/** Number of seconds an unchanged sent fingerprint remains suppressed. */
-	const SENT_DEDUPLICATION_TTL = 1 * MINUTE_IN_SECONDS;
+	const SENT_DEDUPLICATION_TTL = 15 * MINUTE_IN_SECONDS;
 
 	/** Email address used by the released Setup Wizard feedback workflow. */
 	const RECIPIENT = 'feedback_setup@wpbookingcalendar.com';

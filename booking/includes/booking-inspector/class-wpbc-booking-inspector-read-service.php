@@ -132,14 +132,15 @@ final class WPBC_Booking_Inspector_Read_Service {
 			&& function_exists( 'wpbc_is_user_can' )
 			&& wpbc_is_user_can( 'edit_booking', $current_user_id );
 		if ( $can_reschedule ) {
-			$booking_dto['rescheduling'] = array(
-				'source_context_token' => ( new WPBC_Booking_Rescheduling_Source_Context() )->issue(
-					$booking,
-					$date_rows,
-					$request['source'],
-					$authorization_context['effective_resource_ids']
-				),
+			$source_token = ( new WPBC_Booking_Rescheduling_Source_Context() )->issue(
+				$booking,
+				$date_rows,
+				$request['source'],
+				$authorization_context['effective_resource_ids']
 			);
+			if ( '' !== $source_token ) {
+				$booking_dto['rescheduling'] = array( 'source_context_token' => $source_token );
+			}
 		}
 
 		return array(

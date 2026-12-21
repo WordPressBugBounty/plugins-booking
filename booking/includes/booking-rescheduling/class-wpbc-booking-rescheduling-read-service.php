@@ -168,6 +168,9 @@ final class WPBC_Booking_Rescheduling_Read_Service {
 			$request['source'],
 			$authorization_context['effective_resource_ids']
 		);
+		if ( '' === $source_token ) {
+			return WPBC_Booking_Rescheduling_Source_Context::get_stale_error();
+		}
 		$site_timezone  = function_exists( 'wp_timezone_string' ) ? wp_timezone_string() : '';
 		if ( '' === $site_timezone && function_exists( 'wp_timezone' ) ) {
 			$site_timezone = wp_timezone()->getName();

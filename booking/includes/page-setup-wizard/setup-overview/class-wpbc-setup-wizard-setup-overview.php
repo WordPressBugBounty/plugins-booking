@@ -503,8 +503,8 @@ final class WPBC_Setup_Wizard_Setup_Overview {
 	/** @return string Date Selection settings URL. */
 	private function get_date_selection_url() {
 		return function_exists( 'wpbc_settings_calendar__get_section_url' )
-			? wpbc_settings_calendar__get_section_url( 'selection' )
-			: admin_url( 'admin.php?page=wpbc-settings&tab=calendar_settings&wpbc_calendar_section=selection' );
+			? wpbc_settings_calendar__get_section_url( 'days_selection' )
+			: admin_url( 'admin.php?page=wpbc-settings&tab=calendar_settings&wpbc_calendar_section=days_selection' );
 	}
 
 	/** @return string Booking Form settings URL. */

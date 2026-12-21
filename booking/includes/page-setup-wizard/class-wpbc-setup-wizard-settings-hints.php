@@ -119,7 +119,7 @@ final class WPBC_Setup_Wizard_Settings_Hints {
 					array( __( 'WP Booking Calendar', 'booking' ), $root_url ),
 					array( __( 'Settings', 'booking' ), $settings_url ),
 					array( __( 'Calendar', 'booking' ), $this->get_calendar_url() ),
-					array( __( 'Days Selection', 'booking' ), $this->get_calendar_section_url( 'selection' ) ),
+					array( __( 'Days Selection', 'booking' ), $this->get_calendar_section_url( 'days_selection' ) ),
 				);
 
 			case 'services':

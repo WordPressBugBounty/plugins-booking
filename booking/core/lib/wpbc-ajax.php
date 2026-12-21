@@ -14,7 +14,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;                                             // Exit if accessed directly
 
-
+require_once __DIR__ . '/wpbc-ajax-authorization.php';
 
 // ---------------------------------------------------------------------------------------------------------------------
 //    A j a x    H o o k s    f o r    s p e c i f i c    A c t i o n s    /////
@@ -58,32 +58,19 @@ function wpbc_ajax_UPDATE_APPROVE() {
 
 	global $wpdb;
 
-	if ( ! wpbc_check_nonce_in_admin_panel() ) {
-		return false;    // FixIn: 7.2.1.10.
-	}
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
-	make_bk_action( 'check_multiuser_params_for_client_side_by_user_id', sanitize_text_field( wp_unslash( $_POST['user_id'] ) ) );
-
-	// Approve or Reject?
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
-	$is_approve_or_pending = ( 1 == $_POST["is_approve_or_pending"] ) ? '1' : '0';
-
-	$booking_id = isset( $_POST['booking_id'] ) ? sanitize_text_field( wp_unslash( $_POST['booking_id'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */         // Booking ID.
-
-	$approved_id = explode( '|', $booking_id );
-	$approved_id = wpbc_clean_digit_or_csd( $approved_id );    // FixIn: 8.4.5.15.
+	$is_approve_or_pending = wpbc_ajax_booking_switch( 'is_approve_or_pending' );
+	$approved_id           = wpbc_ajax_require_booking_action( '1' === $is_approve_or_pending ? 'set_booking_approved' : 'set_booking_pending' );
 
 	$denyreason     = isset( $_POST['denyreason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['denyreason'] ) ) : '';      /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 	$is_send_emeils = isset( $_POST['is_send_emeils'] ) ? sanitize_text_field( wp_unslash( $_POST['is_send_emeils'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 
-	if ( ( count( $approved_id ) > 0 ) && ( false !== $approved_id ) ) {
+	if ( ! empty( $approved_id ) ) {
 
-		$approved_id_str = join( ',', $approved_id );
-		$approved_id_str = wpbc_clean_digit_or_csd( $approved_id_str );
+		$approved_id_str = implode( ',', $approved_id );
+		$placeholders    = implode( ',', array_fill( 0, count( $approved_id ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}bookingdates SET approved = %s WHERE booking_id IN ( {$approved_id_str} )", $is_approve_or_pending ) ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One placeholder per authorized booking.
+		if ( false === $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}bookingdates SET approved = %d WHERE booking_id IN ($placeholders)", array_merge( array( $is_approve_or_pending ), $approved_id ) ) ) ) {
 			?>
 			<script type="text/javascript">
 				var my_message = '<?php echo esc_js( get_debuge_error( 'Error during updating to DB', __FILE__, __LINE__ ) ); ?>';
@@ -93,8 +80,7 @@ function wpbc_ajax_UPDATE_APPROVE() {
 			die();
 		}
 
-		$my_user_id = isset( $_POST['user_id'] ) ? intval( $_POST['user_id'] ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-		$curr_user  = get_user_by( 'id', $my_user_id );
+		$curr_user  = wp_get_current_user();
 		$user_info  = $curr_user->first_name . ' ' . $curr_user->last_name . ' (' . $curr_user->user_email . ')';        // get_user_meta( $curr_user->ID, 'nickname' ).
         wpbc_db__add_log_info( explode(',',$approved_id_str),
 	        				( ( $is_approve_or_pending == '1' ) ? __( 'Approved by:', 'booking' ) : __( 'Declined by:', 'booking' ) )
@@ -150,12 +136,9 @@ function wpbc_ajax_UPDATE_APPROVE() {
 function wpbc_ajax_TRASH_RESTORE() {
     global $wpdb;
     
-    if ( ! wpbc_check_nonce_in_admin_panel() ) return false;  // FixIn: 7.2.1.10.
-
-	$my_user_id = isset( $_POST['user_id'] ) ? intval( $_POST['user_id'] ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-    make_bk_action('check_multiuser_params_for_client_side_by_user_id', $my_user_id );
-
-	$booking_id = isset( $_POST['booking_id'] ) ? sanitize_text_field( wp_unslash( $_POST['booking_id'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */         // Booking ID.
+	$is_trash    = (int) wpbc_ajax_booking_switch( 'is_trash' );
+	$approved_id = wpbc_ajax_require_booking_action( $is_trash ? 'move_booking_to_trash' : 'restore_booking_from_trash' );
+	$booking_id  = implode( '|', $approved_id );
 
 	$denyreason = isset( $_POST['denyreason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['denyreason'] ) ) : '';      /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 
@@ -165,15 +148,9 @@ function wpbc_ajax_TRASH_RESTORE() {
 
 	$is_send_emeils = isset( $_POST['is_send_emeils'] ) ? sanitize_text_field( wp_unslash( $_POST['is_send_emeils'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 
-	$approved_id = explode( '|', $booking_id );
-	$approved_id = wpbc_clean_digit_or_csd( $approved_id );    // FixIn: 8.4.5.15.
-
-	$is_trash = isset( $_POST['is_trash'] ) ? intval( $_POST['is_trash'] ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
-
-	if ( ( count( $approved_id ) > 0 ) && ( $approved_id != false ) && ( $approved_id != '' ) ) {
-
-        $approved_id_str = join( ',', $approved_id);
-        $approved_id_str = wpbc_clean_like_string_for_db( $approved_id_str );
+	if ( ! empty( $approved_id ) ) {
+		$approved_id_str = implode( ',', $approved_id );
+		$placeholders    = implode( ',', array_fill( 0, count( $approved_id ), '%d' ) );
 
         do_action( 'wpbc_booking_trash', $booking_id, $is_trash );                                						// FixIn: .8.7.6.2.
 
@@ -188,7 +165,7 @@ function wpbc_ajax_TRASH_RESTORE() {
 		}
 		// FixIn: 10.12.1.5.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( "UPDATE {$wpdb->prefix}booking SET trash = {$is_trash} WHERE booking_id IN ({$approved_id_str})" ) ) {
+		if ( false === $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}booking SET trash = %d WHERE booking_id IN ($placeholders)", array_merge( array( $is_trash ), $approved_id ) ) ) ) {
 			?>
 			<script type="text/javascript">
 				var my_message = '<?php echo esc_attr( html_entity_decode( esc_js( get_debuge_error( 'Error during trash booking in DB', __FILE__, __LINE__ ) ), ENT_QUOTES ) ); ?>';
@@ -242,11 +219,7 @@ function wpbc_ajax_DELETE_APPROVE() {
         
     global $wpdb;
     
-    if ( ! wpbc_check_nonce_in_admin_panel() ) return false;  // FixIn: 7.2.1.10.
-	$my_user_id = isset( $_POST['user_id'] ) ? intval( $_POST['user_id'] ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-    make_bk_action('check_multiuser_params_for_client_side_by_user_id', $my_user_id );
-
-	$booking_id = isset( $_POST['booking_id'] ) ? sanitize_text_field( wp_unslash( $_POST['booking_id'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */         // Booking ID.
+	$approved_id = wpbc_ajax_require_booking_action( 'delete_booking_completely' );
 
 	$denyreason = isset( $_POST['denyreason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['denyreason'] ) ) : '';      /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 
@@ -259,13 +232,9 @@ function wpbc_ajax_DELETE_APPROVE() {
 
 	$is_send_emeils = isset( $_POST['is_send_emeils'] ) ? sanitize_text_field( wp_unslash( $_POST['is_send_emeils'] ) ) : '';  /* phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */ /* FixIn: sanitize_unslash */
 
-	$approved_id    = explode( '|', $booking_id );
-	$approved_id    = wpbc_clean_digit_or_csd( $approved_id );    // FixIn: 8.4.5.15.
-
-    if ( (count($approved_id)>0) && ($approved_id !=false) && ($approved_id !='')) {
-
-        $approved_id_str = join( ',', $approved_id);
-        $approved_id_str = wpbc_clean_like_string_for_db( $approved_id_str );
+	if ( ! empty( $approved_id ) ) {
+		$approved_id_str = implode( ',', $approved_id );
+		$placeholders    = implode( ',', array_fill( 0, count( $approved_id ), '%d' ) );
 
         do_action( 'wpbc_booking_delete', $approved_id_str );															// FixIn: 8.7.6.3.
 
@@ -274,7 +243,7 @@ function wpbc_ajax_DELETE_APPROVE() {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( "DELETE FROM {$wpdb->prefix}bookingdates WHERE booking_id IN ({$approved_id_str})" ) ) {
+		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}bookingdates WHERE booking_id IN ($placeholders)", $approved_id ) ) ) {
 			?>
 			<script type="text/javascript">
 				var my_message = '<?php echo esc_attr( html_entity_decode( esc_js( get_debuge_error( 'Error during deleting dates in DB', __FILE__, __LINE__ ) ), ENT_QUOTES ) ); ?>';
@@ -285,7 +254,7 @@ function wpbc_ajax_DELETE_APPROVE() {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( "DELETE FROM {$wpdb->prefix}booking WHERE booking_id IN ({$approved_id_str})" ) ) {
+		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}booking WHERE booking_id IN ($placeholders)", $approved_id ) ) ) {
 			?>
 			<script type="text/javascript">
 				var my_message = '<?php echo esc_attr( html_entity_decode( esc_js( get_debuge_error( 'Error during deleting booking in  DB', __FILE__, __LINE__ ) ), ENT_QUOTES ) ); ?>';
@@ -336,14 +305,22 @@ function wpbc_ajax_DELETE_BK_FORM() {
 
 function wpbc_ajax_USER_SAVE_WINDOW_STATE() {
 
-	if ( ! wpbc_check_nonce_in_admin_panel() ) {
-		return false;
+	$is_closed = (int) wpbc_ajax_booking_switch( 'is_closed' );
+	$window    = isset( $_POST['window'] ) && is_string( $_POST['window'] ) ? wp_unslash( $_POST['window'] ) : '';
+	if ( ! preg_match( '/^[a-zA-Z0-9_.:-]+$/D', $window ) ) {
+		wpbc_ajax_deny_booking_request();
 	}
-	$my_user_id   = isset( $_POST['user_id'] ) ? intval( $_POST['user_id'] ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-	$my_window    = isset( $_POST['window'] ) ? sanitize_textarea_field( wp_unslash( $_POST['window'] ) ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-	$my_is_closed = isset( $_POST['is_closed'] ) ? intval( $_POST['is_closed'] ) : 0; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
 
-	update_user_option( $my_user_id, 'booking_win_' . $my_window, $my_is_closed );
+	// wpbc_open_meta_box_section() appends "_metabox". Avoid reporting a failed
+	// notice nonce to WordPress for a valid metabox toggle or panel reopen.
+	$is_notice_close = $is_closed && '_metabox' !== substr( $window, -strlen( '_metabox' ) );
+	$is_dismiss      = $is_notice_close && wpbc_ajax_has_booking_nonce( 'wpbc_dismiss_window_nonce' );
+	if ( ! $is_dismiss && ! wpbc_ajax_has_booking_nonce( 'wpbc_ajax_admin_nonce' ) ) {
+		wpbc_ajax_deny_booking_request();
+	}
+
+	$user_id = wpbc_ajax_require_preference_owner();
+	update_user_option( $user_id, 'booking_win_' . $window, $is_closed );
 
 	wp_send_json_success();          // FixIn: 7.2.1.10.2  //Fix "400 Bad Request" error showing. At some situations,  if Ajax request  does not return anything,  its will  generate an issue.
 }
@@ -351,37 +328,22 @@ function wpbc_ajax_USER_SAVE_WINDOW_STATE() {
 
 /** Save Custom User Data */
 function wpbc_ajax_USER_SAVE_CUSTOM_DATA() {
-            
-    if ( ! wpbc_check_nonce_in_admin_panel() ) return false;
-    /*  Exmaple of $_POST:
-        [data_name] => add_booking_calendar_options
-        [data_value] => calendar_months_count=1&calendar_months_num_in_1_row=1&calendar_width=500px&calendar_cell_height
-     */
-	// "&" was set by jQuery.param( data_params ) in client side.
 
-	$my_user_id    = isset( $_POST['user_id'] ) ? intval( $_POST['user_id'] ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-	$my_data_name  = isset( $_POST['data_name'] ) ? sanitize_textarea_field( wp_unslash( $_POST['data_name'] ) ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
-	$my_data_value = isset( $_POST['data_value'] ) ? sanitize_textarea_field( wp_unslash( $_POST['data_value'] ) ) : ''; /* phpcs:ignore WordPress.Security.NonceVerification.Missing */
+	if ( ! wpbc_ajax_has_booking_nonce( 'wpbc_ajax_admin_nonce' ) || ! wpbc_ajax_can_access_booking_page( 'booking_user_role_addbooking' ) ) {
+		wpbc_ajax_deny_booking_request();
+	}
+	$user_id = wpbc_ajax_require_preference_owner();
+	if ( ! isset( $_POST['data_name'], $_POST['data_value'] ) || 'add_booking_calendar_options' !== $_POST['data_name'] || ! is_string( $_POST['data_value'] ) ) {
+		wpbc_ajax_deny_booking_request();
+	}
 
-	$post_param   = explode( '&', $my_data_value );
-	$data_to_save = array();
-    foreach ( $post_param as $param ) {
-        $param_data = explode( '=', $param );
-                
-        $data_to_save[ $param_data[0] ] = ( isset( $param_data[1] ) ) ? esc_attr( $param_data[1] ) : '';
-    }
-    /*  Exmaple: 
-        Array
-        (
-            [calendar_months_count] => 1
-            [calendar_months_num_in_1_row] => 1
-            [calendar_width] => 500px
-            [calendar_cell_height] => 
-        )
-     */
+	$data_to_save = wpbc_ajax_parse_calendar_preferences( wp_unslash( $_POST['data_value'] ) );
+	if ( empty( $data_to_save ) ) {
+		wpbc_ajax_deny_booking_request();
+	}
 
-	// Save Custom User Data.
-	update_user_option( $my_user_id, 'booking_custom_' . $my_data_name, serialize( $data_to_save ) );
+	// Existing calendar readers expect a serialized array inside the user option.
+	update_user_option( $user_id, 'booking_custom_add_booking_calendar_options', serialize( $data_to_save ) );
 
     ?>  <script type="text/javascript">            
             var my_message = '<?php echo  esc_js( __('Saved' ,'booking') ) ; ?>';
@@ -390,8 +352,7 @@ function wpbc_ajax_USER_SAVE_CUSTOM_DATA() {
             setTimeout(function ( ) {location.reload(true);} ,1500);
             <?php } ?>
         </script> <?php
-    die();
-    
+	wp_die( '' );
 }
 
 

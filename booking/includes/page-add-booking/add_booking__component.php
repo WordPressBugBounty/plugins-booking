@@ -490,7 +490,7 @@ class WPBC_Add_Booking_Component {
 	 */
 	public static function get_saved_user_calendar_settings() {
 
-		$user_calendar_options = get_user_option( 'booking_custom_' . 'add_booking_calendar_options', wpbc_get_current_user_id() );
+		$user_calendar_options = get_user_option( 'booking_custom_' . 'add_booking_calendar_options', get_current_user_id() );
 
 		if ( false === $user_calendar_options ) {
 			$user_calendar_options = array();

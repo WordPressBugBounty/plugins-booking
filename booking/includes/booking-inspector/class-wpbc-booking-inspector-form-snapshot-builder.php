@@ -122,9 +122,7 @@ final class WPBC_Booking_Inspector_Form_Snapshot_Builder {
 		$resource_id     = absint( $resource_id );
 		$form_name       = $this->normalize_form_key( $form_name );
 		$stored_form     = is_scalar( $stored_form ) ? (string) $stored_form : '';
-		$form_definition = '' !== $form_name
-			? $this->load_form_definition( $resource_id, $form_name )
-			: array();
+		$form_definition = $this->load_historical_form_definition( $resource_id, $form_name );
 		$fields = $this->structured_field_resolver->resolve_definition_fields(
 			$form_definition,
 			$stored_form,
@@ -235,7 +233,7 @@ final class WPBC_Booking_Inspector_Form_Snapshot_Builder {
 			return $snapshot;
 		}
 
-		$form_definition = $this->load_form_definition( $resource_id, $snapshot['form_key'] );
+		$form_definition = $this->load_historical_form_definition( $resource_id, $snapshot['form_key'] );
 		if ( empty( $form_definition ) ) {
 			return $snapshot;
 		}
@@ -497,7 +495,31 @@ final class WPBC_Booking_Inspector_Form_Snapshot_Builder {
 	}
 
 	/**
-	 * Load the exact BFB or Advanced Mode definition for one form key.
+	 * Resolve only the form named by a historical booking or legacy snapshot.
+	 * A fallback suitable for a new submission cannot describe a saved booking.
+	 *
+	 * @param int    $resource_id Authorized booking Resource ID.
+	 * @param string $form_name   Normalized stored form key.
+	 * @return array Exact published definition or an empty array for stored-value recovery.
+	 */
+	private function load_historical_form_definition( $resource_id, $form_name ) {
+		if ( '' === $form_name ) {
+			return array();
+		}
+
+		$definition = $this->form_definition_repository->get_form_definition(
+			$resource_id,
+			$form_name,
+			array(
+				'form_status'        => 'published',
+				'require_exact_form' => true,
+			)
+		);
+		return isset( $definition['form_key'] ) && $form_name === $definition['form_key'] ? $definition : array();
+	}
+
+	/**
+	 * Load the BFB or Advanced Mode definition for a new submission.
 	 *
 	 * @param int    $resource_id Booking Resource ID.
 	 * @param string $form_name   Exact form key.

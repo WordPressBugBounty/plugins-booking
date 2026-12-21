@@ -414,6 +414,9 @@ final class WPBC_Booking_Rescheduling_Interaction_Policy {
 		}
 
 		$effective_hierarchy = $this->repository->get_resource_hierarchy_context( $effective_resource_id );
+		if ( empty( $effective_hierarchy ) ) {
+			return false;
+		}
 		if ( ! empty( $effective_hierarchy['is_parent'] ) ) {
 			return $primary_resource_id === $effective_resource_id;
 		}

@@ -122,6 +122,11 @@ final class WPBC_Timeline_Booking_Resizing_Context_Service {
 			)
 			: array();
 
+		$source_token = $this->source_context->issue( $booking, $date_rows, $request['source'], $effective_resource_ids, $interaction_context );
+		if ( '' === $source_token ) {
+			return WPBC_Booking_Rescheduling_Source_Context::get_stale_error();
+		}
+
 		return array(
 			'resize_context' => array_merge(
 				array(
@@ -129,13 +134,7 @@ final class WPBC_Timeline_Booking_Resizing_Context_Service {
 					'booking_id'           => absint( $request['booking_id'] ),
 					'target_resource_id'   => isset( $booking['booking_type'] ) ? absint( $booking['booking_type'] ) : 0,
 					'interaction_source'   => 'resize',
-					'source_context_token' => $this->source_context->issue(
-						$booking,
-						$date_rows,
-						$request['source'],
-						$effective_resource_ids,
-						$interaction_context
-					),
+					'source_context_token' => $source_token,
 					'proposal_revision'    => 1,
 				),
 				$eligibility

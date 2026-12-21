@@ -197,11 +197,14 @@ final class WPBC_Booking_Rescheduling_Repository {
 	 *
 	 * @param int $resource_id Authorized Resource ID.
 	 *
-	 * @return array{resource_id:int,parent_id:int,child_count:int,is_parent:bool,is_child:bool} Hierarchy context.
+	 * @return array Hierarchy context, or an empty array if the Resource disappeared.
 	 */
 	public function get_resource_hierarchy_context( $resource_id ) {
 		$resource_id = absint( $resource_id );
-		if ( ! $resource_id || ! class_exists( 'wpdev_bk_biz_l' ) ) {
+		if ( ! $resource_id ) {
+			return array();
+		}
+		if ( ! class_exists( 'wpdev_bk_biz_l' ) ) {
 			return array(
 				'resource_id' => $resource_id,
 				'parent_id'   => 0,
@@ -211,11 +214,12 @@ final class WPBC_Booking_Rescheduling_Repository {
 			);
 		}
 
+		$parent_id = function_exists( 'wpbc_get_parent_resource' ) ? wpbc_get_parent_resource( $resource_id ) : false;
+		if ( false === $parent_id ) {
+			return array();
+		}
 		$child_count = function_exists( 'wpbc_get_child_resources_number' )
 			? absint( wpbc_get_child_resources_number( $resource_id ) )
-			: 0;
-		$parent_id   = function_exists( 'wpbc_get_parent_resource' )
-			? absint( wpbc_get_parent_resource( $resource_id ) )
 			: 0;
 
 		return array(

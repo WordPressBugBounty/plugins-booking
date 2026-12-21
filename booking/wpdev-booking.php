@@ -7,7 +7,7 @@ Author: wpdevelop, oplugins
 Author URI: https://wpbookingcalendar.com/
 Text Domain: booking
 Domain Path: /languages/
-Version: 12.1
+Version: 12.1.1
 License: GPLv2 or later
 */
 
@@ -34,13 +34,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 if ( ! defined( 'WP_BK_VERSION_NUM' ) ) {
-	define( 'WP_BK_VERSION_NUM', '12.1' );
+	define( 'WP_BK_VERSION_NUM', '12.1.1' );
 }
 if ( ! defined( 'WP_BK_PRO_BFB_ONLY_VERSION' ) ) {
 	define( 'WP_BK_PRO_BFB_ONLY_VERSION', '11.4' );                                                                     // First Pro version that no longer loads legacy Booking Form settings pages.
 }
 if ( ! defined( 'WP_BK_MINOR_UPDATE' ) ) {
-	define( 'WP_BK_MINOR_UPDATE', ! true );
+	define( 'WP_BK_MINOR_UPDATE', true );
 }
 
 /**
@@ -79,8 +79,12 @@ if ( ! defined( 'WPBC_ENABLE_11_6_FEATURES' ) ) {
  */
 if ( ! defined( 'WPBC_ENABLE_12_0_TIMELINE' ) ) {
 	define( 'WPBC_ENABLE_12_0_TIMELINE', true );
-	define( 'WPBC_ENABLE_TIMELINE_TIME_ROWS_DEV', true );
-	define( 'WPBC_ENABLE_12_0_BOOKING_NEW_INSPECTOR', true );
+}
+if ( ! defined( 'WPBC_ENABLE_TIMELINE_TIME_ROWS_DEV' ) ) {
+	define( 'WPBC_ENABLE_TIMELINE_TIME_ROWS_DEV', true === WPBC_ENABLE_12_0_TIMELINE );
+}
+if ( ! defined( 'WPBC_ENABLE_12_0_BOOKING_NEW_INSPECTOR' ) ) {
+	define( 'WPBC_ENABLE_12_0_BOOKING_NEW_INSPECTOR', true === WPBC_ENABLE_12_0_TIMELINE );
 }
 
 /**

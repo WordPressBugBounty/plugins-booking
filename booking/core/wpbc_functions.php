@@ -1201,7 +1201,7 @@ function wpbc_db_update_number_new_bookings( $id_of_new_bookings, $is_new = '0',
 						</h3>
 						<?php if ( $params['is_show_minimize'] ) { ?>
 						<div  	title="<?php esc_attr_e('Click to toggle','booking'); ?>" class="handlediv"
-								onclick="javascript:wpbc_verify_window_opening(<?php echo esc_attr( wpbc_get_current_user_id() ); ?>, '<?php echo esc_attr( $my_close_open_win_id ); ?>');"
+								onclick="javascript:wpbc_verify_window_opening(<?php echo esc_attr( get_current_user_id() ); ?>, '<?php echo esc_attr( $my_close_open_win_id ); ?>');"
 						><br/></div>
 						<?php } ?>
 					</div>

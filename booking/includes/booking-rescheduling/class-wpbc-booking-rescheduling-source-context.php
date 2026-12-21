@@ -27,14 +27,14 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 	 * @param array<int,int>                 $effective_resource_ids Server-resolved Resource IDs.
 	 * @param array<string,mixed>            $interaction_context    Optional server-derived interaction binding.
 	 *
-	 * @return string Opaque signed source token.
+	 * @return string Opaque signed source token, or an empty string if a Resource disappeared.
 	 */
 	public function issue( $booking, $date_rows, $source, $effective_resource_ids, $interaction_context = array() ) {
 		$issued_at  = time();
 		$expires_at = $issued_at + self::LIFETIME;
 		$signature  = $this->sign( $booking, $date_rows, $source, $effective_resource_ids, $issued_at, $expires_at, $interaction_context );
 
-		return 'v1.' . $issued_at . '.' . $expires_at . '.' . $signature;
+		return '' === $signature ? '' : 'v1.' . $issued_at . '.' . $expires_at . '.' . $signature;
 	}
 
 	/**
@@ -52,18 +52,18 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 	public function verify( $token, $booking, $date_rows, $source, $effective_resource_ids, $interaction_context = array() ) {
 		$token = is_scalar( $token ) ? trim( (string) $token ) : '';
 		if ( ! preg_match( '/^v1\.([1-9]\d*)\.([1-9]\d*)\.([a-f0-9]{64})$/', $token, $matches ) ) {
-			return $this->get_stale_error();
+			return self::get_stale_error();
 		}
 
 		$issued_at  = absint( $matches[1] );
 		$expires_at = absint( $matches[2] );
 		if ( ! $issued_at || $expires_at <= $issued_at || ( $expires_at - $issued_at ) > self::LIFETIME || time() > $expires_at ) {
-			return $this->get_stale_error();
+			return self::get_stale_error();
 		}
 
 		$expected = $this->sign( $booking, $date_rows, $source, $effective_resource_ids, $issued_at, $expires_at, $interaction_context );
 
-		return hash_equals( $expected, $matches[3] ) ? true : $this->get_stale_error();
+		return hash_equals( $expected, $matches[3] ) ? true : self::get_stale_error();
 	}
 
 	/**
@@ -77,7 +77,7 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 	 * @param int                            $expires_at             Expiry Unix time.
 	 * @param array<string,mixed>            $interaction_context    Optional server-derived interaction binding.
 	 *
-	 * @return string Lowercase hexadecimal HMAC.
+	 * @return string Lowercase hexadecimal HMAC or an empty string for unavailable Resources.
 	 */
 	private function sign( $booking, $date_rows, $source, $effective_resource_ids, $issued_at, $expires_at, $interaction_context ) {
 		$effective_resource_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $effective_resource_ids ) ) ) );
@@ -87,6 +87,9 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 		$shape_context        = ( new WPBC_Booking_Rescheduling_Shape_Classifier() )->classify( $date_rows, $effective_resource_ids, $appointment_snapshot );
 		$shape_id             = is_wp_error( $shape_context ) ? 'unsupported' : sanitize_key( $shape_context['shape'] );
 		$resource_hierarchy   = $this->get_resource_hierarchy_snapshot( $repository, $booking, $effective_resource_ids );
+		if ( empty( $resource_hierarchy ) ) {
+			return '';
+		}
 		$policy_context       = function_exists( 'wpbc__calendar__js_params__get_days_selection_arr' )
 			? wpbc__calendar__js_params__get_days_selection_arr()
 			: array();
@@ -178,7 +181,7 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 	 * @param array<string,mixed>                  $booking               Fresh authorized booking.
 	 * @param array<int,int>                       $effective_resource_ids Effective Resource IDs.
 	 *
-	 * @return array<int,array<string,mixed>> Ordered hierarchy snapshot.
+	 * @return array<int,array<string,mixed>> Ordered hierarchy snapshot, empty if any lookup fails.
 	 */
 	private function get_resource_hierarchy_snapshot( $repository, $booking, $effective_resource_ids ) {
 		$resource_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $effective_resource_ids ) ) ) );
@@ -190,7 +193,10 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 
 		$hierarchy_snapshot = array();
 		foreach ( $resource_ids as $resource_id ) {
-			$hierarchy_context   = $repository->get_resource_hierarchy_context( $resource_id );
+			$hierarchy_context = $repository->get_resource_hierarchy_context( $resource_id );
+			if ( empty( $hierarchy_context ) ) {
+				return array();
+			}
 			$hierarchy_snapshot[] = array(
 				'resource_id' => $resource_id,
 				'parent_id'   => isset( $hierarchy_context['parent_id'] ) ? absint( $hierarchy_context['parent_id'] ) : 0,
@@ -208,7 +214,7 @@ final class WPBC_Booking_Rescheduling_Source_Context {
 	 *
 	 * @return WP_Error Safe stale error.
 	 */
-	private function get_stale_error() {
+	public static function get_stale_error() {
 		return new WP_Error(
 			'wpbc_booking_rescheduling_source_stale',
 			__( 'The booking changed after it was opened. Reload the booking and try again.', 'booking' ),

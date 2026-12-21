@@ -602,9 +602,10 @@ function wpbc_extract__content_form_from_bfb_pair__for_field_names_listing( $bfb
 /**
  * Maybe get booking form pair from BFB using the same resolver chain as front-end rendering.
  *
- * @param int    $resource_id
- * @param string $form_name
- * @param array  $ctx
+ * @param int    $resource_id Booking Resource ID.
+ * @param string $form_name   Requested form key.
+ * @param array  $ctx         Resolver context. Historical reads set require_exact_form
+ *                            to reject substitution of another published form.
  *
  * @return array
  */
@@ -694,6 +695,9 @@ function wpbc_get__bfb_booking_form_pair__for_field_names_listing( $resource_id 
 	}
 
 	$bfb_pair = wpbc_bfb_get_booking_form_pair( $bfb_loader_args );
+	if ( ! empty( $ctx['require_exact_form'] ) && ( ! isset( $bfb_pair['form_slug'] ) || $form_name !== $bfb_pair['form_slug'] ) ) {
+		return array();
+	}
 
 	$pair = array(
 		'form'    => wpbc_extract__advanced_form_from_bfb_pair__for_field_names_listing( $bfb_pair ),

@@ -132,6 +132,9 @@ final class WPBC_Timeline_Booking_Movement_Context_Service {
 				$movement_context['source_context']
 			)
 			: '';
+		if ( $movement_available && '' === $source_context_token ) {
+			return WPBC_Booking_Rescheduling_Source_Context::get_stale_error();
+		}
 
 		return array(
 			'movement_context' => array(

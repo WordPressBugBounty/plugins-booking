@@ -156,14 +156,14 @@ class WPBC_Dismiss {
 			echo ' }); </script>';
         }
 
-        wp_nonce_field('wpbc_ajax_admin_nonce',  "wpbc_admin_panel_dismiss_window_nonce" ,  true , true );
+		wp_nonce_field( 'wpbc_dismiss_window_nonce', 'wpbc_admin_panel_dismiss_window_nonce' );
         // Show Hide link
         ?><a class="<?php echo esc_attr( $this->html_class ); ?>"  style="<?php echo esc_attr( $this->css ); ?>"
 			 title="<?php echo esc_attr( $this->hint ); ?>"
 			 href="javascript:void(0)"
              onclick="javascript: event.preventDefault(); if ( typeof( wpbc_hide_window ) == 'function' ) {
 				 	wpbc_hide_window('<?php echo esc_attr( $this->element_id ); ?>');
-				 	wpbc_dismiss_window(<?php echo esc_attr( wpbc_get_current_user_id() ); ?>, '<?php echo esc_attr( $this->element_id ); ?>');
+					wpbc_dismiss_window(<?php echo esc_attr( get_current_user_id() ); ?>, '<?php echo esc_attr( $this->element_id ); ?>');
 				 	jQuery( this ).hide(); <?php
 				 	if ( ! empty( $this->dismiss_css_class ) ) {
 					    echo "jQuery('" . esc_attr($this->dismiss_css_class) . "').slideUp(500);";

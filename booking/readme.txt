@@ -5,7 +5,7 @@ Tags: booking calendar, bookings, appointments, reservations, booking form
 Requires at least: 5.3
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 12.1
+Stable tag: 12.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,14 @@ This new functionality brings a more modern, user-friendly, and flexible way to 
 
 
 == Changelog ==
+= 12.1.1 =
+- Changes in **all** versions:
+	* **Fix**: Setup Wizard now waits 15 minutes before sending an identical summary again and links directly to Days Selection.
+	* **Fix**: Booking Inspector now uses saved booking fields when the original custom form is unavailable, preventing unrelated fields from appearing on older bookings.
+	* **Fix**: Preserved custom Timeline and Add New Booking Inspector settings when either feature is enabled or disabled separately.
+	* **Fix**: Prevented schedule changes when a required booking resource is missing or unavailable to the current user.
+	* **Security**: Strengthened permission checks for booking approvals, trash, restore, deletion and personal settings. MultiUser also checks ownership of every selected booking and its assigned resources. Thank you  for notification  of Gunawan Firmansyah.
+
 = 12.1 =
 - Changes in **all** versions:
 	* **Improvement**: New installations use the Veil calendar skin by default. Updates keep your current calendar skin.

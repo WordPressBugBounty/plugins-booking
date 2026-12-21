@@ -12,6 +12,8 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;                                             // Exit if accessed directly
 
+require_once __DIR__ . '/../../core/lib/wpbc-ajax-authorization.php';
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  Main Ajax handler
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,9 +95,24 @@ function wpbc_ajax_WPBC_AJX_BOOKING_ACTIONS() {
 	$request_prefix = 'action_params';
 	$request_params = $user_request->get_sanitized__in_request__value_or_default( $request_prefix  );		 			// NOT Direct: 	$_REQUEST['action_params']['resource_id']
 
-
-
-
+	// Use the same ownership policy as the legacy Timeline for these transitions.
+	$action = $request_params['booking_action'];
+	if ( in_array( $action, array( 'set_booking_pending', 'set_booking_approved', 'move_booking_to_trash', 'restore_booking_from_trash', 'delete_booking_completely', 'empty_trash' ), true ) ) {
+		$user_id = wpbc_get_current_user_id();
+		if ( 'empty_trash' === $action ) {
+			if ( ! wpbc_ajax_can_access_booking_page( 'booking_user_role_booking' ) || ! wpbc_is_user_can( $action, $user_id ) ) {
+				wpbc_ajax_deny_booking_request();
+			}
+		} else {
+			// Validate the original selection before any lossy integer conversion.
+			$selection = isset( $_POST['action_params']['booking_id'] ) ? wp_unslash( $_POST['action_params']['booking_id'] ) : array();
+			$ids       = wpbc_ajax_authorize_booking_selection( $selection, $action );
+			// Preserve the original scalar/array contract for integrations and responses.
+			if ( $ids !== wpbc_ajax_parse_booking_ids( $request_params['booking_id'] ) ) {
+				wpbc_ajax_deny_booking_request();
+			}
+		}
+	}
 
 	$action_result = array();
 
@@ -962,15 +979,10 @@ function wpbc_ajax_WPBC_AJX_BOOKING_ACTIONS() {
 	 */
 	function wpbc_booking_do_action__empty_trash( $params ){
 
-		make_bk_action('check_multiuser_params_for_client_side_by_user_id', $params['user_id'] );
-
-		// Is send email  for this action ----------------------------------------------------------------------------------
-		$is_send_emeils = wpbc_ajx__user_request_option__is_send_emails( $params['user_id']  );
-
 		// Get bookings ID to delete -------------------------------------------------------------------------------
 		global $wpdb;
 
-		$sql = "SELECT * FROM {$wpdb->prefix}booking as bk WHERE bk.trash = 1";  // FixIn: 10.12.1.5.
+		$sql = "SELECT bk.booking_id FROM {$wpdb->prefix}booking as bk WHERE bk.trash = 1";
 
 		$sql = apply_bk_filter( 'update_where_sql_for_getting_bookings_in_multiuser', $sql, $params['user_id'] );                    // Get booking resources of this user only: $user_id
 
@@ -985,6 +997,11 @@ function wpbc_ajax_WPBC_AJX_BOOKING_ACTIONS() {
 		foreach ( $bookings_in_trash as $booking_obj ) {
 			$bookings_id_in_trash_arr[] = $booking_obj->booking_id;
 		}
+		if ( ! empty( $bookings_id_in_trash_arr ) && ! wpbc_ajax_booking_selection_is_accessible( $bookings_id_in_trash_arr ) ) {
+			wpbc_ajax_deny_booking_request();
+		}
+		make_bk_action( 'check_multiuser_params_for_client_side_by_user_id', $params['user_id'] );
+		$is_send_emeils = wpbc_ajx__user_request_option__is_send_emails( $params['user_id'] );
 		$booking_is_csd = implode( ',', $bookings_id_in_trash_arr );
 
 		// Empty trash  ------------------------------------------------------------------------------------------------

@@ -114,7 +114,7 @@ function wpbc_add_new_booking_toolbar( $args = array() ) {
             ?><span class="advanced_booking_filter" style="display:none;"><div class="clear" style="width:100%;border-bottom:1px solid #ccc;height:10px;"></div><?php
 			*/
                 // Get possible saved previous "Custom User Calendar data"
-                $user_calendar_options = get_user_option( 'booking_custom_' . 'add_booking_calendar_options', wpbc_get_current_user_id() );
+                $user_calendar_options = get_user_option( 'booking_custom_' . 'add_booking_calendar_options', get_current_user_id() );
 
                 if ( $user_calendar_options === false ) {                       // Default, if no saved previously.
                     $user_calendar_options = array();
@@ -795,7 +795,7 @@ function wpbc_toolbar_btn__calendar_options_save() {
 			data_params.calendar_cell_height = jQuery('#calendar_cell_height').val();
 			data_params.calendar_cell_heightunits = jQuery('#calendar_cell_heightunits').val();
 			var ajax_data_params = jQuery.param( data_params );
-                        wpbc_save_custom_user_data(<?php echo esc_js( wpbc_get_current_user_id() ); ?>
+                        wpbc_save_custom_user_data(<?php echo esc_js( get_current_user_id() ); ?>
                                                 , '<?php echo 'add_booking_calendar_options'; ?>'
                                                 , ajax_data_params
                                                 , 1
