@@ -5,7 +5,7 @@ Tags: booking calendar, bookings, appointments, reservations, booking form
 Requires at least: 5.3
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 12.1.1
+Stable tag: 12.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,10 @@ This new functionality brings a more modern, user-friendly, and flexible way to 
 
 
 == Changelog ==
+= 12.1.2 =
+- Changes in **all** versions:
+	* **Security**: Fixed an issue where invalid booking times could cause excessive server resource usage during booking submission.
+
 = 12.1.1 =
 - Changes in **all** versions:
 	* **Fix**: Setup Wizard now waits 15 minutes before sending an identical summary again and links directly to Days Selection.

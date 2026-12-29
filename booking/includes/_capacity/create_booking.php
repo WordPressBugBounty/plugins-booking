@@ -521,6 +521,54 @@ function wpbc_booking_save( $request_params ){
 	$local_params['dates_only_sql_arr'] = wpbc_convert_dates_str__dd_mm_yyyy__to__yyyy_mm_dd( $re_cleaned_params["dates_ddmmyy_csv"] );
 	$local_params['dates_only_sql_arr'] = explode( ',', $local_params['dates_only_sql_arr'] );
 
+	// Verify the signed public workflow before parsing any submitted form fields or calculating booking times.
+	$classic_context              = array();
+	$has_verified_classic_context = false;
+	if ( ! empty( $re_cleaned_params['classic_booking_context_token'] ) && function_exists( 'wpbc_classic_booking_context_validate_submission' ) ) {
+		$classic_context = wpbc_classic_booking_context_validate_submission(
+			$re_cleaned_params['classic_booking_context_token'],
+			$re_cleaned_params['resource_id'],
+			$local_params['dates_only_sql_arr'],
+			$re_cleaned_params['custom_form'],
+			$re_cleaned_params['aggregate_resource_id_arr']
+		);
+		if ( is_wp_error( $classic_context ) ) {
+			$ajx_data_arr['status']                          = 'error';
+			$ajx_data_arr['status_error']                    = $classic_context->get_error_code();
+			$ajx_data_arr['ajx_after_action_message']        = $classic_context->get_error_message();
+			$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
+			return array( 'ajx_data' => $ajx_data_arr );
+		}
+
+		$has_verified_classic_context = true;
+		$re_cleaned_params['allow_past'] = ! empty( $classic_context['allow_past'] ) ? 1 : 0;
+		// Pass only the signed canonical set into final availability and persistence decisions.
+		$re_cleaned_params['aggregate_resource_id_arr'] = implode( ',', $classic_context['aggregate_resource_ids'] );
+	}
+
+	if ( $is_public_booking_create_request && ! $has_verified_classic_context ) {
+		$ajx_data_arr['status']                          = 'error';
+		$ajx_data_arr['status_error']                    = 'classic_booking_context_required';
+		$ajx_data_arr['ajx_after_action_message']        = wpbc_classic_booking_context_get_visitor_message( 'message_booking_form_context_required', $re_cleaned_params['resource_id'] );
+		$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
+		return array( 'ajx_data' => $ajx_data_arr );
+	}
+
+	if ( $has_verified_classic_context ) {
+		$workflow_context_error = wpbc_booking_create_validate_required_workflow(
+			$classic_context,
+			$has_verified_appointment_context,
+			$has_verified_resource_selector_context
+		);
+		if ( is_wp_error( $workflow_context_error ) ) {
+			$ajx_data_arr['status']                          = 'error';
+			$ajx_data_arr['status_error']                    = $workflow_context_error->get_error_code();
+			$ajx_data_arr['ajx_after_action_message']        = $workflow_context_error->get_error_message();
+			$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
+			return array( 'ajx_data' => $ajx_data_arr );
+		}
+	}
+
 	$local_params['structured_booking_data_arr'] = wpbc_get_parsed_booking_data_arr( $re_cleaned_params["form_data"], $re_cleaned_params["resource_id"], array( 'get' => 'value' ) );
 	$local_params['all_booking_data_arr']        = wpbc_get_parsed_booking_data_arr( $re_cleaned_params["form_data"], $re_cleaned_params["resource_id"] );
 	$local_params['time_override_arr']           = wpbc_get_booking_time_override__as_arr( $re_cleaned_params, $local_params['dates_only_sql_arr'] );
@@ -543,8 +591,15 @@ function wpbc_booking_save( $request_params ){
 			'value'         => $local_params['time_override_arr']['end'],
 		);
 	}
-	//  Important! : [ 64800, 72000 ]
-	$local_params['time_as_seconds_arr'] = wpbc_get_in_booking_form__time_to_book_as_seconds_arr( $local_params['structured_booking_data_arr'] );
+	$local_params['time_as_seconds_arr'] = wpbc_get_in_booking_form__time_to_book_as_seconds_arr( $local_params['structured_booking_data_arr'], true );
+	if ( is_wp_error( $local_params['time_as_seconds_arr'] ) ) {
+		$ajx_data_arr['status']                          = 'error';
+		$ajx_data_arr['status_error']                    = $local_params['time_as_seconds_arr']->get_error_code();
+		$ajx_data_arr['ajx_after_action_message']        = $local_params['time_as_seconds_arr']->get_error_message();
+		$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
+		return array( 'ajx_data' => $ajx_data_arr );
+	}
+
 	$local_params['appointment_service'] = array();
 	if ( ! empty( $re_cleaned_params['service_id'] ) && function_exists( 'wpbc_appointment_services_repository' ) ) {
 		$range_time_value = isset( $local_params['structured_booking_data_arr']['rangetime'] ) ? $local_params['structured_booking_data_arr']['rangetime'] : '';
@@ -618,52 +673,6 @@ function wpbc_booking_save( $request_params ){
 													wpbc_transform__seconds__in__24_hours_his( $time_as_seconds_arr[0] ),
 													wpbc_transform__seconds__in__24_hours_his( $time_as_seconds_arr[1] )
 											);
-	$classic_context              = array();
-	$has_verified_classic_context = false;
-	if ( ! empty( $re_cleaned_params['classic_booking_context_token'] ) && function_exists( 'wpbc_classic_booking_context_validate_submission' ) ) {
-		$classic_context = wpbc_classic_booking_context_validate_submission(
-			$re_cleaned_params['classic_booking_context_token'],
-			$re_cleaned_params['resource_id'],
-			$local_params['dates_only_sql_arr'],
-			$re_cleaned_params['custom_form'],
-			$re_cleaned_params['aggregate_resource_id_arr']
-		);
-		if ( is_wp_error( $classic_context ) ) {
-			$ajx_data_arr['status']                          = 'error';
-			$ajx_data_arr['status_error']                    = $classic_context->get_error_code();
-			$ajx_data_arr['ajx_after_action_message']        = $classic_context->get_error_message();
-			$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
-			return array( 'ajx_data' => $ajx_data_arr );
-		}
-
-		$has_verified_classic_context = true;
-		$re_cleaned_params['allow_past'] = ! empty( $classic_context['allow_past'] ) ? 1 : 0;
-		// Pass only the signed canonical set into final availability and persistence decisions.
-		$re_cleaned_params['aggregate_resource_id_arr'] = implode( ',', $classic_context['aggregate_resource_ids'] );
-	}
-
-	if ( $is_public_booking_create_request && ! $has_verified_classic_context ) {
-		$ajx_data_arr['status']                          = 'error';
-		$ajx_data_arr['status_error']                    = 'classic_booking_context_required';
-		$ajx_data_arr['ajx_after_action_message']        = wpbc_classic_booking_context_get_visitor_message( 'message_booking_form_context_required', $re_cleaned_params['resource_id'] );
-		$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
-		return array( 'ajx_data' => $ajx_data_arr );
-	}
-
-	if ( $has_verified_classic_context ) {
-		$workflow_context_error = wpbc_booking_create_validate_required_workflow(
-			$classic_context,
-			$has_verified_appointment_context,
-			$has_verified_resource_selector_context
-		);
-		if ( is_wp_error( $workflow_context_error ) ) {
-			$ajx_data_arr['status']                          = 'error';
-			$ajx_data_arr['status_error']                    = $workflow_context_error->get_error_code();
-			$ajx_data_arr['ajx_after_action_message']        = $workflow_context_error->get_error_message();
-			$ajx_data_arr['ajx_after_action_message_status'] = 'warning';
-			return array( 'ajx_data' => $ajx_data_arr );
-		}
-	}
 
 	if (
 		   ( ! empty( $local_params['time_override_arr'] ) )
@@ -1735,61 +1744,49 @@ function wpbc_clear_request_form_context() {
 
 
 	/**
-	 * Get time for booking from  the booking form, as array  of seconds: [ 0, 24 * 60 * 60 ]  OR   [ 10*60*60, 14*60*60 ].    If timefields not exist,  then get time for full day  booking.
-	 * @param $booking_form_data__arr
+	 * Resolve the booking boundaries, preserving the full-day default and legacy time-field precedence.
 	 *
-	 * @return array            [ 0, 24 * 60 * 60 ]  OR   [ 10*60*60, 14*60*60 ]        <- start  and end time in seconds
-	 *
-	 * Example:
-	 *
-	 *          // Firstly, we need to Get parsed booking form:     [ name = "John", secondname = "Smith", email = "john.smith@server.com", visitors = "2",... ]
-	 *          $structured_booking_data_arr = wpbc_get_parsed_booking_data_arr( $params["form_data"], $params["resource_id"], array( 'get' => 'value' ) );
-	 *
-	 *          // Now get start/end times as seconds:              [ 64800, 72000 ]
-	 *          $time_as_seconds_arr = wpbc_get_in_booking_form__time_to_book_as_seconds_arr( $structured_booking_data_arr );
+	 * @param array $booking_form_data__arr Parsed form values keyed by field name.
+	 * @param bool  $reject_invalid         Reject malformed selections on save. Stored forms skip invalid fields.
+	 * @return int[]|WP_Error Start and end seconds, or a validation error in strict mode.
 	 */
-	function wpbc_get_in_booking_form__time_to_book_as_seconds_arr( $booking_form_data__arr ){
+	function wpbc_get_in_booking_form__time_to_book_as_seconds_arr( $booking_form_data__arr, $reject_invalid = false ) {
+		$selected_time_fields = wpbc_get__selected_time_fields__in_booking_form__as_arr( $booking_form_data__arr, $reject_invalid );
+		if ( is_wp_error( $selected_time_fields ) ) {
+			return $selected_time_fields;
+		}
 
-		$selected_time_fields = wpbc_get__selected_time_fields__in_booking_form__as_arr( $booking_form_data__arr );
+		$start    = 0;
+		$end      = DAY_IN_SECONDS;
+		$duration = 0;
+		foreach ( $selected_time_fields as $field ) {
+			$seconds = $field['times_as_seconds'];
+			switch ( $field['name'] ) {
+				case 'rangetime':
+					$start = $seconds[0];
+					$end   = $seconds[1];
+					break;
+				case 'starttime':
+					$start = $seconds[0];
+					break;
+				case 'endtime':
+					$end = $seconds[0];
+					break;
+				case 'durationtime':
+					$duration = $seconds[0];
+					break;
+			}
+		}
 
-        // 2.2 Get selected SECONDS to  book ---------------------------------------------------------------------------
-		$time_as_seconds_arr = array( 0, 24 * 60 * 60 );                                    // Full day  booking by  default
+		// Keep the existing midnight start and end-of-day conventions. A validated duration spans at most one day.
+		if ( 0 !== $start && DAY_IN_SECONDS === $end && $duration > 0 ) {
+			$end = $start + $duration;
+			if ( $end > DAY_IN_SECONDS ) {
+				$end -= DAY_IN_SECONDS;
+			}
+		}
 
-		foreach ( $selected_time_fields as $time_fields_obj ) {                             // { times_as_seconds: [ 21600, 23400 ], value_option_24h: '06:00 - 06:30', name: 'rangetime'}
-
-			if ( false !== strpos( $time_fields_obj['name'], 'rangetime' ) ) {
-                $time_as_seconds_arr[ 0 ] = $time_fields_obj['times_as_seconds'][ 0 ];
-                $time_as_seconds_arr[ 1 ] = $time_fields_obj['times_as_seconds'][ 1 ];
-                //break;                                                                      // If we have range-time then  skip  this loop
-            }
-			if ( false !== strpos( $time_fields_obj['name'], 'starttime' ) ) {
-                $time_as_seconds_arr[ 0 ] = $time_fields_obj['times_as_seconds'][ 0 ];
-            }
-			if ( false !== strpos( $time_fields_obj['name'], 'endtime' ) ) {
-                $time_as_seconds_arr[ 1 ] = $time_fields_obj['times_as_seconds'][ 0 ];
-            }
-        }
-
-		// For duration time we need to  make a new loop,  because we need to be sure that was defined START_TIME before this,
-        // and end time was NOT defined,  e.g. ==  (otherwise it's means that  we already  used END_TIME or RANGE_TIME)
-        if (
-               (           ( 0 ) !== $time_as_seconds_arr[ 0 ] )
-            && ( (24 * 60 * 60 ) === $time_as_seconds_arr[ 1 ] )
-        ){
-			foreach ( $selected_time_fields as $time_fields_obj ) {      // { times_as_seconds: [ 21600 ], value_option_24h: '06:00', name: 'durationtime'}
-
-				if ( false !== strpos( $time_fields_obj['name'], 'durationtime' ) ) {
-                    $time_as_seconds_arr[ 1 ] = $time_as_seconds_arr[ 0 ] + $time_fields_obj['times_as_seconds'][ 0 ];
-					// FixIn: 10.14.7.1.
-					while ( $time_as_seconds_arr[1] > ( 24 * 60 * 60 ) ) {
-						$time_as_seconds_arr[1] = $time_as_seconds_arr[1] - ( 24 * 60 * 60 );
-					}
-                    break;
-                }
-            }
-        }
-
-		return $time_as_seconds_arr;
+		return array( $start, $end );
 	}
 
 
@@ -2079,84 +2076,99 @@ function wpbc_clear_request_form_context() {
 	}
 
 
-		/**
-		 * Get all time fields in the booking form as array  of objects
-		 *
-		 * @param booking_form_data__arr =     [
-		 *                                                     selected_short_dates_hint = "September 27, 2023 - September 28, 2023"
-		 *                                                     days_number_hint = "2"
-		 *                                                     rangetime = "16:00 - 18:00"
-		 *                                                     starttime = "21:00"
-		 *                                                     durationtime = "00:30"
-		 *                                                     name = "John"
-		 *                                                     secondname = "Smith"
-		 *                                                     email = "john.smith@server.com"
-		 *                                                     visitors = "1"
-		 *                                                     children = "0"
-		 *                                                     details = ""
-	     *                                              ]
-		 * @returns []
-		 *
-		 *        Example:
-		 *                    [
-		 *                        [
-		 *                            name = "rangetime"
-		 *                            value_option_24h = "16:00 - 18:00"
-		 *                            times_as_seconds = [ 57600,  64800 ]
-		 *                        ]
-		 *                        [
-		 *                            name = "starttime"
-		 *                            value_option_24h = "21:00"
-		 *                            times_as_seconds =  [ 75600 ]
-		 *                        ]
-		 *                        [
-		 *                            name = "durationtime"
-		 *                            value_option_24h = "00:30"
-		 *                            times_as_seconds =  [ 1800 ]
-		 *                        ]
-		 *                     ]
-		 */
-		function wpbc_get__selected_time_fields__in_booking_form__as_arr( $booking_form_data__arr ){
+	/**
+	 * Validate one clock or duration before converting it to whole seconds.
+	 *
+	 * @param string $value Submitted or stored time, with optional surrounding spaces.
+	 * @param string $field Clock boundary (starttime or endtime) or durationtime.
+	 * @return int|false Seconds within one day, or false for an invalid value.
+	 */
+	function wpbc_booking_form_time_to_seconds( $value, $field ) {
+		// Appointment Services serializes start and end clocks with a zero seconds suffix.
+		if ( ! preg_match( '/^([0-9]{1,2}):([0-5][0-9])(:00)?$/D', trim( $value ), $matches ) ) {
+			return false;
+		}
 
-			/**
-			 * Fields with  []  like this   select[name="rangetime1[]"]
-			 * it's when we have 'multiple' in shortcode:   [select* rangetime multiple  "06:00 - 06:30" ... ]
-			 */
-			$time_fields_arr = array( 'rangetime', 'starttime', 'endtime', 'durationtime' );
+		$hours   = (int) $matches[1];
+		$minutes = (int) $matches[2];
+		if ( $hours > 24 || ( 24 === $hours && ( 0 !== $minutes || 'starttime' === $field ) ) ) {
+			return false;
+		}
+		if ( 'durationtime' === $field && ( isset( $matches[3] ) || ( 0 === $hours && 0 === $minutes ) ) ) {
+			return false;
+		}
 
-			$time_fields_obj_arr = array();
+		return $hours * HOUR_IN_SECONDS + $minutes * MINUTE_IN_SECONDS;
+	}
 
-			// Loop all Time Fields
-			for ( $ctf = 0; $ctf < count( $time_fields_arr ); $ctf ++ ) {
+	/**
+	 * Parse one booking time field, validating every range in a multiple selection.
+	 *
+	 * @param string $field Time field name.
+	 * @param mixed  $value Parsed form value. Multiple ranges use a comma separator.
+	 * @return int[]|false One time or the first selected range in seconds, or false for invalid input.
+	 */
+	function wpbc_booking_form_time_field_seconds( $field, $value ) {
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+		if ( 'rangetime' !== $field ) {
+			$seconds = wpbc_booking_form_time_to_seconds( $value, $field );
+			return false === $seconds ? false : array( $seconds );
+		}
 
-				$time_field = $time_fields_arr[ $ctf ];
-				if ( isset( $booking_form_data__arr[ $time_field ] ) ) {
+		$first_range = array();
+		foreach ( explode( ',', $value ) as $range ) {
+			$parts = explode( '-', $range, 3 );
+			if ( 2 !== count( $parts ) ) {
+				return false;
+			}
+			$start = wpbc_booking_form_time_to_seconds( $parts[0], 'starttime' );
+			$end   = wpbc_booking_form_time_to_seconds( $parts[1], 'endtime' );
+			if ( false === $start || false === $end ) {
+				return false;
+			}
+			// The booking lifecycle uses the first interval and retains the complete selection in form data.
+			if ( empty( $first_range ) ) {
+				$first_range = array( $start, $end );
+			}
+		}
 
-					$value_option_seconds_arr = explode( '-', $booking_form_data__arr[ $time_field ] );
-					$times_as_seconds_arr = array();
+		return $first_range;
+	}
 
-					foreach ( $value_option_seconds_arr as $time_val ) {
-						$time_val = trim( $time_val );
-						if ( ! empty( $time_val ) ) {
-							$start_end_times_arr    = explode( ':', $time_val );
-							$time_in_seconds        = intval( $start_end_times_arr[0] ) * 60 * 60 + intval( $start_end_times_arr[1] ) * 60;
-							$times_as_seconds_arr[] = $time_in_seconds;
-						}
-					}
-
-					if (! empty($times_as_seconds_arr)) {
-
-						$time_fields_obj_arr[] = array(
-														'name'             => $time_field,
-														'value_option_24h' => $booking_form_data__arr[ $time_field ],
-														'times_as_seconds' => $times_as_seconds_arr
-													);
-					}
-				}
+	/**
+	 * Collect selected times in precedence order. Empty optional controls have no selection.
+	 *
+	 * @param array $booking_form_data__arr Parsed form values keyed by field name.
+	 * @param bool  $reject_invalid         Return an error on save or skip malformed legacy fields on read.
+	 * @return array|WP_Error Field names, original selections and seconds, or an error in strict mode.
+	 */
+	function wpbc_get__selected_time_fields__in_booking_form__as_arr( $booking_form_data__arr, $reject_invalid = false ) {
+		$selected = array();
+		foreach ( array( 'rangetime', 'starttime', 'endtime', 'durationtime' ) as $field ) {
+			if ( ! array_key_exists( $field, $booking_form_data__arr ) || '' === $booking_form_data__arr[ $field ] ) {
+				continue;
 			}
 
-			return $time_fields_obj_arr;
+			$value   = $booking_form_data__arr[ $field ];
+			$seconds = wpbc_booking_form_time_field_seconds( $field, $value );
+			if ( false === $seconds ) {
+				if ( $reject_invalid ) {
+					return new WP_Error( 'booking_time_invalid', __( 'Please select a valid booking time and duration.', 'booking' ) );
+				}
+				continue;
+			}
+
+			$selected[] = array(
+				'name'             => $field,
+				'value_option_24h' => $value,
+				'times_as_seconds' => $seconds,
+			);
 		}
+
+		return $selected;
+	}
 
 
 //TODO: 2023-10-13 16:37
