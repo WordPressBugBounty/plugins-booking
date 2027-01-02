@@ -390,6 +390,38 @@ function wpbc_calendar__add_changeover_time_hints( &$dates, $contract, $time_for
 }
 
 /**
+ * Check explicit calendar dates before any availability queries or day expansion.
+ *
+ * @param mixed $dates          Empty default, one date or two inclusive YYYY-MM-DD endpoints.
+ * @param int   $max_days_count Maximum visible days for the current calendar.
+ * @return bool Whether the calendar loader can safely use this range.
+ */
+function wpbc_calendar__is_valid_load_range( $dates, $max_days_count ) {
+	if ( '' === $dates || array() === $dates ) {
+		return true;
+	}
+	if ( ! is_array( $dates ) || count( $dates ) > 2 || array_values( $dates ) !== $dates ) {
+		return false;
+	}
+
+	// Match the UTC midnights used by wpbc_get_availability_per_days_arr(), including across DST changes.
+	$timestamps = array();
+	foreach ( $dates as $index => $date ) {
+		if ( ! is_string( $date ) || '' === wpbc_sanitize_date( $date ) || '0000' === substr( $date, 0, 4 ) ) {
+			return false;
+		}
+		$timestamp = strtotime( $date . ' 00:00:00 UTC' );
+		if ( false === $timestamp || gmdate( 'Y-m-d', $timestamp ) !== $date ) {
+			return false;
+		}
+		$timestamps[ $index ] = $timestamp;
+	}
+
+	$end = isset( $timestamps[1] ) ? $timestamps[1] : $timestamps[0];
+	return $end >= $timestamps[0] && ( $end - $timestamps[0] ) < $max_days_count * DAY_IN_SECONDS;
+}
+
+/**
  * Response to Ajax request,  about loading calendar data
  *
  * @return void
@@ -428,7 +460,6 @@ function ajax_WPBC_AJX_CALENDAR_LOAD() {   // phpcs:ignore WordPress.NamingConve
 									'classic_booking_context_token' => array( 'validate' => 'strong', 'default' => '' ),
 									'aggregate_resource_id_str' => array( 'validate' => 'digit_or_csd', 'default' => '' ),        // Comma separated string of resource ID,  which was used in 'aggregate' parameter.
 									'aggregate_type'            => array( 'validate' => 's', 'default' => 'all' ),                 //  'all' | 'bookings_only'   // FixIn: 9.8.15.10.
-									'dates_to_check'            => array( 'validate' => 'array', 'default' => '' ),                 //  'all' | 'bookings_only'   // FixIn: 9.8.15.10.
 									'skip_general_availability' => array( 'validate' => 'd', 'default' => 0 ),
 									'wpbc_settings_calendar_preview'                => array( 'validate' => 'd', 'default' => 0 ),
 									'wpbc_settings_calendar_preview_changeover'      => array( 'validate' => array( 'On', 'Off' ), 'default' => 'Off' ),
@@ -469,7 +500,16 @@ function ajax_WPBC_AJX_CALENDAR_LOAD() {   // phpcs:ignore WordPress.NamingConve
 											)
 					);
 	$request_prefix = 'calendar_request_params';
+	// Validate the wire shape directly. The generic array sanitizer assumes every member is a string.
+	$dates_to_check = wpbc_get_direct_value_in_request( 'dates_to_check', $request_prefix );
+	$dates_to_check = false === $dates_to_check ? '' : $dates_to_check;
+	$max_days_count = (int) wpbc_get_max_visible_days_in_calendar();
+	if ( ! wpbc_calendar__is_valid_load_range( $dates_to_check, $max_days_count ) ) {
+		wp_send_json_error( array( 'message' => __( 'The requested date range is invalid.', 'booking' ) ), 400 );
+	}
+
 	$request_params = $user_request->get_sanitized__in_request__value_or_default( $request_prefix  );		 		    // NOT Direct: 	$_REQUEST['search_params']['resource_id']
+	$request_params['dates_to_check'] = $dates_to_check;
 	if ( ! empty( $request_params['classic_booking_context_token'] ) && function_exists( 'wpbc_classic_booking_context_validate_submission' ) ) {
 		$classic_context = wpbc_classic_booking_context_validate_submission(
 			$request_params['classic_booking_context_token'],
@@ -482,10 +522,13 @@ function ajax_WPBC_AJX_CALENDAR_LOAD() {   // phpcs:ignore WordPress.NamingConve
 			$request_params['allow_past'] = ! empty( $classic_context['allow_past'] ) ? 1 : 0;
 			// Use the signed canonical set so equivalent wire shapes cannot change availability input.
 			$request_params['aggregate_resource_id_str'] = implode( ',', $classic_context['aggregate_resource_ids'] );
-			$request_params['dates_to_check'] = array(
-				$classic_context['calendar_dates_start'],
-				$classic_context['calendar_dates_end'],
-			);
+			// A signed form can replace a short request with a wider or previously cached range.
+			$request_params['dates_to_check'] = '' === $classic_context['calendar_dates_start']
+				? ''
+				: array( $classic_context['calendar_dates_start'], $classic_context['calendar_dates_end'] );
+			if ( ! wpbc_calendar__is_valid_load_range( $request_params['dates_to_check'], $max_days_count ) ) {
+				wp_send_json_error( array( 'message' => __( 'The requested date range is invalid.', 'booking' ) ), 400 );
+			}
 		} else {
 			$request_params['allow_past'] = 0;
 		}
@@ -512,7 +555,6 @@ function ajax_WPBC_AJX_CALENDAR_LOAD() {   // phpcs:ignore WordPress.NamingConve
 	make_bk_action( 'check_pending_unpaid_bookings__do_auto_cancel', $request_params['resource_id'] );
 
 	$skip_booking_id = wpbc_get_booking_id__from_hash_in_url( $request_params['booking_hash'] );                        // Booking ID  ( like 1101 )  to skip in calendar
-	$max_days_count  = wpbc_get_max_visible_days_in_calendar();                          // 365  - number of visible days
 	// Resource ID from  aggregate parameter  in booking shortcode!
 	$aggregate_resource_id_arr = explode( ',', $request_params['aggregate_resource_id_str'] );
 	$aggregate_resource_id_arr = array_filter( $aggregate_resource_id_arr );                                            // All entries of array equal to FALSE (0, '', '0' ) will be removed.

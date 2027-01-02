@@ -517,7 +517,8 @@ class WPBC_FE_Attr_Postprocessor {
 		$start = (string) $start;
 		$end   = (string) $end;
 
-		$days = (int) wpbc_get_max_visible_days_in_calendar();
+		// Both endpoints count toward the calendar load limit.
+		$days = max( 0, (int) wpbc_get_max_visible_days_in_calendar() - 1 );
 
 		$tz = wp_timezone(); // WordPress site timezone (DateTimeZone).
 
